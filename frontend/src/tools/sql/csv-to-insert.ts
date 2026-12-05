@@ -97,10 +97,10 @@ function formatCellValue(
 
 const csvToInsertTool: TextToolDefinition = {
   id: 'csv-to-insert',
-  name: 'CSV → SQL INSERT',
+  name: 'CSV to SQL INSERT Converter',
   category: 'SQL',
   description: 'Convert CSV data into SQL INSERT INTO statements.',
-  keywords: ['csv to sql insert', 'sql', 'csv', 'insert', 'table', 'import', 'values'],
+  keywords: ['CSV → SQL INSERT', 'csv to sql insert', 'sql', 'csv', 'insert', 'table', 'import', 'values'],
   kind: 'text',
   inputLabel: 'CSV Input',
   outputLabel: 'SQL INSERT',

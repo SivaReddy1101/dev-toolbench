@@ -38,10 +38,10 @@ function formatMatchedNode(node: globalThis.Node, serializer: XMLSerializer): st
 
 const xpathTesterTool: TextToolDefinition = {
   id: 'xpath-tester',
-  name: 'XPath Tester (Query XML)',
-  category: 'XML Workbench',
+  name: 'XPath Query Tester',
+  category: 'XML Tools',
   description: 'Evaluate XPath 1.0 expressions against XML documents.',
-  keywords: ['xpath 1.0 tester', 'xml', 'xpath', 'query', 'selector', 'dom', 'xmldom'],
+  keywords: ['XPath Tester (Query XML)', 'xpath 1.0 tester', 'xml', 'xpath', 'query', 'selector', 'dom', 'xmldom'],
   kind: 'text',
   reference: XPATH_REFERENCE,
   inputLabel: 'XML Input',

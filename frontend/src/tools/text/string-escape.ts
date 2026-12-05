@@ -63,10 +63,10 @@ function unescapeString(input: string, lang: EscapeLang): string {
 
 const stringEscapeTool: TextToolDefinition = {
   id: 'string-escape',
-  name: 'Escape Text for Code (JS, C#, SQL…)',
-  category: 'Text Utilities',
+  name: 'String Escaper for Code',
+  category: 'Code Generation',
   description: 'Escape or unescape strings for JS/TS, C#, Python, or Regular Expressions.',
-  keywords: ['string escape / unescape', 'escape', 'unescape', 'string', 'javascript', 'csharp', 'python', 'regex'],
+  keywords: ['Escape Text for Code (JS, C#, SQL…)', 'string escape / unescape', 'escape', 'unescape', 'string', 'javascript', 'csharp', 'python', 'regex'],
   kind: 'text',
   inputPlaceholder: 'Enter text to escape or unescape...',
   outputPlaceholder: 'Result will appear here...',

@@ -27,10 +27,10 @@ export function simulate(rgb: number[], m: number[]): string {
 
 const tool: TextToolDefinition = {
   id: 'colour-blindness',
-  name: 'Check Colours for Colour-Blind Users',
+  name: 'Colour Blindness Simulator',
   category: 'CSS & Colour',
   description: 'See how a palette looks with protanopia, deuteranopia, tritanopia and full colour blindness. One hex colour per line.',
-  keywords: ['colour-blindness simulator (colours)', 'colour blind', 'color blind', 'accessibility', 'a11y', 'protanopia', 'deuteranopia', 'tritanopia', 'palette'],
+  keywords: ['Check Colours for Colour-Blind Users', 'colour-blindness simulator (colours)', 'colour blind', 'color blind', 'accessibility', 'a11y', 'protanopia', 'deuteranopia', 'tritanopia', 'palette'],
   kind: 'text',
   inputMode: 'compact',
   allowSwap: false,

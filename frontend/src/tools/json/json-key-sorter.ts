@@ -20,10 +20,10 @@ function sortKeysRecursive(value: unknown, desc: boolean): unknown {
 
 const jsonKeySorterTool: TextToolDefinition = {
   id: 'json-key-sorter',
-  name: 'Sort JSON Keys A→Z',
+  name: 'JSON Key Sorter',
   category: 'JSON Tools',
   description: 'Recursively sort all object keys in JSON ascending or descending.',
-  keywords: ['json key sorter', 'json', 'sort', 'keys', 'alphabetical', 'order', 'asc', 'desc'],
+  keywords: ['Sort JSON Keys A→Z', 'json key sorter', 'json', 'sort', 'keys', 'alphabetical', 'order', 'asc', 'desc'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON here, e.g. {"z":1,"a":{"d":2,"c":3}}',
   outputPlaceholder: 'Sorted JSON will appear here...',

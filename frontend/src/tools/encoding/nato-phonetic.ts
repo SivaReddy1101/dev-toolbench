@@ -27,10 +27,10 @@ export function toNato(text: string, markCase: boolean): string {
 
 const tool: TextToolDefinition = {
   id: 'nato-phonetic',
-  name: 'Spell It Out (NATO Alfa, Bravo…)',
+  name: 'NATO Phonetic Alphabet Speller',
   category: 'Encoding & Decoding',
   description: 'Spell out codes, IDs and passwords as Alfa Bravo Charlie… for reading over the phone.',
-  keywords: ['nato phonetic alphabet', 'nato', 'phonetic', 'alphabet', 'spell', 'alfa', 'bravo', 'radio'],
+  keywords: ['Spell It Out (NATO Alfa, Bravo…)', 'nato phonetic alphabet', 'nato', 'phonetic', 'alphabet', 'spell', 'alfa', 'bravo', 'radio'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'AB12-xy',

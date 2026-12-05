@@ -30,10 +30,10 @@ export function paginate(query: string, o: { dialect: string; style: string; pag
 
 const tool: TextToolDefinition = {
   id: 'sql-pagination',
-  name: 'Add Paging to a SQL Query',
+  name: 'SQL Pagination Helper',
   category: 'SQL',
   description: 'Add paging to a SELECT for PostgreSQL, MySQL, SQLite, SQL Server or Oracle: LIMIT/OFFSET, OFFSET…FETCH, ROW_NUMBER() or fast keyset paging.',
-  keywords: ['sql pagination generator', 'sql', 'pagination', 'paging', 'limit', 'offset', 'fetch', 'row_number', 'keyset', 'seek', 'top'],
+  keywords: ['Add Paging to a SQL Query', 'sql pagination generator', 'sql', 'pagination', 'paging', 'limit', 'offset', 'fetch', 'row_number', 'keyset', 'seek', 'top'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'SELECT id, name FROM customers WHERE active = 1',

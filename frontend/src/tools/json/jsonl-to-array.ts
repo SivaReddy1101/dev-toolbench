@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const jsonlToArrayTool: TextToolDefinition = {
   id: 'jsonl-to-array',
-  name: 'JSON Lines → JSON Array',
+  name: 'JSON Lines to JSON Array',
   category: 'JSON Tools',
   description: 'Convert JSON Lines (NDJSON) to a JSON array, or convert a JSON array to JSON Lines.',
-  keywords: ['jsonl to array', 'jsonl', 'ndjson', 'json', 'array', 'convert', 'lines'],
+  keywords: ['JSON Lines → JSON Array', 'jsonl to array', 'jsonl', 'ndjson', 'json', 'array', 'convert', 'lines'],
   kind: 'text',
   inputPlaceholder: 'Paste JSONL lines or a JSON array here...',
   outputPlaceholder: 'Converted output will appear here...',

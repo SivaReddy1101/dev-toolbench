@@ -20,10 +20,10 @@ export function rangeToCidrs(start: number, end: number): string[] {
 
 const tool: TextToolDefinition = {
   id: 'ipv4-range-expander',
-  name: 'IPv4 Range → CIDR Blocks / Address List',
-  category: 'Network & API',
+  name: 'IPv4 Range to CIDR Converter',
+  category: 'IP & Network',
   description: 'Turn a start–end IPv4 range into the smallest set of CIDR blocks, or list every address in it. Also expands a CIDR into its range.',
-  keywords: ['ipv4 range expander', 'range to cidr', 'cidr', 'ip list', 'expand', 'firewall', 'allow list'],
+  keywords: ['IPv4 Range → CIDR Blocks / Address List', 'ipv4 range expander', 'range to cidr', 'cidr', 'ip list', 'expand', 'firewall', 'allow list'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'Range',

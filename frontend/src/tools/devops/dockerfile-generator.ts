@@ -120,10 +120,10 @@ function buildStaticDockerfile(version: string, port: number): string {
 
 const tool: TextToolDefinition = {
   id: 'dockerfile-generator',
-  name: 'Dockerfile Maker',
-  category: 'DevOps',
+  name: 'Dockerfile Generator',
+  category: 'Config File Generators',
   description: 'Generate production-ready multi-stage Dockerfiles for Node, Python, Go, or Static/Nginx apps.',
-  keywords: ['multi-stage dockerfile generator', 'docker', 'dockerfile', 'container', 'multi-stage', 'node', 'python', 'go', 'nginx'],
+  keywords: ['Dockerfile Maker', 'multi-stage dockerfile generator', 'docker', 'dockerfile', 'container', 'multi-stage', 'node', 'python', 'go', 'nginx'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

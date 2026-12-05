@@ -16,11 +16,11 @@ function human(ms: number): string {
 
 const tool: TextToolDefinition = {
   id: 'eta-calculator',
-  name: 'Finish Time (ETA) Calculator',
-  category: 'Date & Numbers',
+  name: 'ETA Calculator',
+  category: 'Date & Time',
   description:
     'Work out when a job will finish: total items, how many are already done, and the speed (items per minute, hour…). Gives time remaining and the finish time.',
-  keywords: ['eta calculator', 'eta', 'estimated time', 'finish time', 'progress', 'remaining time', 'throughput'],
+  keywords: ['Finish Time (ETA) Calculator', 'eta calculator', 'eta', 'estimated time', 'finish time', 'progress', 'remaining time', 'throughput'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

@@ -16,10 +16,10 @@ function sortKeysDeep(value: unknown): unknown {
 
 const jsonFormatterTool: TextToolDefinition = {
   id: 'json-formatter',
-  name: 'JSON Pretty Print / Beautify, Minify & Validate',
+  name: 'JSON Formatter & Validator',
   category: 'JSON Tools',
   description: 'Format, minify, validate, and sort keys in JSON text.',
-  keywords: ['json formatter', 'pretty json', 'json beautifier', 'json viewer', 'pretty print', 'json', 'format', 'pretty', 'minify', 'validate', 'beautify', 'lint'],
+  keywords: ['JSON Pretty Print / Beautify, Minify & Validate', 'json formatter', 'pretty json', 'json beautifier', 'json viewer', 'pretty print', 'json', 'format', 'pretty', 'minify', 'validate', 'beautify', 'lint'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON here, e.g. {"hello":"world","items":[1,2,3]}',
   outputPlaceholder: 'Formatted JSON will appear here...',

@@ -11,10 +11,10 @@ export function placeholderSvg(w: number, h: number, bg: string, fg: string, tex
 
 const tool: TextToolDefinition = {
   id: 'placeholder-image',
-  name: 'Placeholder Image Maker',
-  category: 'Images & Visuals',
+  name: 'Placeholder Image Generator',
+  category: 'Images',
   description: 'Make an offline placeholder image (e.g. 1200×630) as SVG, a data URI, an <img> tag or CSS background — no external placeholder service needed.',
-  keywords: ['placeholder image generator', 'placeholder', 'image', 'dummy', 'svg', 'mock', 'data uri', 'wireframe'],
+  keywords: ['Placeholder Image Maker', 'placeholder image generator', 'placeholder', 'image', 'dummy', 'svg', 'mock', 'data uri', 'wireframe'],
   kind: 'text',
   generatorMode: true,
   outputLabel: 'Placeholder',

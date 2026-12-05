@@ -383,11 +383,11 @@ function decodeCsr(root: Asn1Node): Record<string, unknown> {
 
 const x509DecoderTool: TextToolDefinition = {
   id: 'x509-decoder',
-  name: 'Read an SSL Certificate / CSR',
-  category: 'Security',
+  name: 'SSL Certificate & CSR Decoder',
+  category: 'Encryption & Keys',
   description:
     'Decode PEM or DER-encoded X.509 certificates and PKCS#10 CSRs (subject, issuer, serial, validity, public key, SANs).',
-  keywords: ['x.509 certificate & csr decoder', 'x509', 'certificate', 'csr', 'pem', 'der', 'asn1', 'ssl', 'tls', 'san'],
+  keywords: ['Read an SSL Certificate / CSR', 'x.509 certificate & csr decoder', 'x509', 'certificate', 'csr', 'pem', 'der', 'asn1', 'ssl', 'tls', 'san'],
   kind: 'text',
   inputLabel: 'PEM / Base64 / Hex DER',
   outputLabel: 'Decoded Certificate / CSR',

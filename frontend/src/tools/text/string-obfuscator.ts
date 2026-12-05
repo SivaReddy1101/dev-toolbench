@@ -13,10 +13,10 @@ export function obfuscate(value: string, keepStart: number, keepEnd: number, mas
 
 const tool: TextToolDefinition = {
   id: 'string-obfuscator',
-  name: 'Mask Secrets (Show Only First/Last Characters)',
-  category: 'Text Utilities',
+  name: 'Secret Masker',
+  category: 'Passwords, Tokens & Auth',
   description: 'Hide most of a token, key, card or email so it can be shared safely: sk-abc…xyz → sk-a**********xyz. One value per line.',
-  keywords: ['string obfuscator', 'mask', 'redact', 'hide', 'secret', 'api key', 'token', 'pii'],
+  keywords: ['Mask Secrets (Show Only First/Last Characters)', 'string obfuscator', 'mask', 'redact', 'hide', 'secret', 'api key', 'token', 'pii'],
   kind: 'text',
   inputPlaceholder: 'Paste values to mask, one per line',
   options: [

@@ -6,10 +6,10 @@ function escapeRegExp(value: string): string {
 
 const lineNumberingTool: TextToolDefinition = {
   id: 'line-numbering',
-  name: 'Add Line Numbers',
-  category: 'Text Utilities',
+  name: 'Line Number Adder',
+  category: 'Text Editing',
   description: 'Add or remove line numbers with a custom starting number and separator.',
-  keywords: ['line numbering', 'line', 'number', 'numbering', 'prefix', 'remove'],
+  keywords: ['Add Line Numbers', 'line numbering', 'line', 'number', 'numbering', 'prefix', 'remove'],
   kind: 'text',
   inputPlaceholder: 'Paste lines here...',
   outputPlaceholder: 'Numbered lines will appear here...',

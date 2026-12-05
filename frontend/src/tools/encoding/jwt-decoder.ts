@@ -22,11 +22,11 @@ function formatClaimTimestamp(label: string, value: unknown): string | null {
 
 const jwtDecoderTool: TextToolDefinition = {
   id: 'jwt-decoder',
-  name: 'Read a JWT Token',
-  category: 'Encoding & Decoding',
+  name: 'JWT Decoder',
+  category: 'Passwords, Tokens & Auth',
   description:
     'Decode JWT header and payload JSON offline, including human-readable exp/iat/nbf timestamps.',
-  keywords: ['jwt decoder', 'jwt', 'token', 'decode', 'json', 'claims', 'exp', 'iat', 'nbf'],
+  keywords: ['Read a JWT Token', 'jwt decoder', 'jwt', 'token', 'decode', 'json', 'claims', 'exp', 'iat', 'nbf'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste JWT token (eyJhbGciOi...)...',

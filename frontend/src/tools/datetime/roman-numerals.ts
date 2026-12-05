@@ -33,10 +33,10 @@ export function fromRoman(s: string): number {
 
 const tool: TextToolDefinition = {
   id: 'roman-numerals',
-  name: 'Roman Numerals ↔ Numbers',
-  category: 'Date & Numbers',
+  name: 'Roman Numeral Converter',
+  category: 'Numbers & Maths',
   description: 'Convert numbers 1–3999 to Roman numerals and back. One value per line; direction is detected.',
-  keywords: ['roman', 'numeral', 'mcmxcix', 'number', 'convert'],
+  keywords: ['Roman Numerals ↔ Numbers', 'roman', 'numeral', 'mcmxcix', 'number', 'convert'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: '2026\nMCMXCIX',

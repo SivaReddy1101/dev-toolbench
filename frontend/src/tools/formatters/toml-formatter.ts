@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tomlFormatterTool: TextToolDefinition = {
   id: 'toml-formatter',
-  name: 'TOML Pretty Print & Validate',
-  category: 'Formatters',
+  name: 'TOML Formatter & Validator',
+  category: 'Code Formatters',
   description: 'Format and validate TOML configuration files.',
-  keywords: ['toml formatter', 'toml', 'pretty', 'beautify', 'format', 'validate', 'config', 'cargo', 'pyproject'],
+  keywords: ['TOML Pretty Print & Validate', 'toml formatter', 'toml', 'pretty', 'beautify', 'format', 'validate', 'config', 'cargo', 'pyproject'],
   kind: 'text',
   inputPlaceholder: 'Paste TOML here, e.g. [package]\nname = "app"',
   outputPlaceholder: 'Formatted TOML will appear here...',

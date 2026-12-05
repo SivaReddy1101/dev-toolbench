@@ -26,10 +26,10 @@ function buildSentence(wordOffset: number, wordCount: number): string {
 
 const loremIpsumTool: TextToolDefinition = {
   id: 'lorem-ipsum',
-  name: 'Dummy Text (Lorem Ipsum)',
-  category: 'Text Utilities',
+  name: 'Lorem Ipsum Generator',
+  category: 'Characters & Symbols',
   description: 'Generate placeholder Lorem Ipsum paragraphs, sentences, or words.',
-  keywords: ['lorem ipsum generator', 'lorem', 'ipsum', 'placeholder', 'dummy', 'text', 'generator'],
+  keywords: ['Dummy Text (Lorem Ipsum)', 'lorem ipsum generator', 'lorem', 'ipsum', 'placeholder', 'dummy', 'text', 'generator'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

@@ -42,10 +42,10 @@ function formatBytes(bytes: number): string {
 
 const jsonSizeCalculatorTool: TextToolDefinition = {
   id: 'json-size-calculator',
-  name: 'JSON Size & Biggest Parts',
+  name: 'JSON Size Analyser',
   category: 'JSON Tools',
   description: 'Calculate raw bytes, minified bytes, key count, array count, and max depth of JSON.',
-  keywords: ['json size calculator', 'json', 'size', 'bytes', 'depth', 'keys', 'arrays', 'stats', 'analyzer'],
+  keywords: ['JSON Size & Biggest Parts', 'json size calculator', 'json', 'size', 'bytes', 'depth', 'keys', 'arrays', 'stats', 'analyzer'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON here to inspect its size and structure...',
   outputPlaceholder: 'JSON size and structure report will appear here...',

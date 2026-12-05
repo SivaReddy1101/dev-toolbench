@@ -20,10 +20,10 @@ function caesarShift(input: string, shift: number): string {
 
 const rot13Tool: TextToolDefinition = {
   id: 'rot13',
-  name: 'ROT13 / Caesar Shift Cipher',
+  name: 'ROT13 & Caesar Cipher',
   category: 'Encoding & Decoding',
   description: 'Apply ROT13 or a custom Caesar cipher shift to ASCII letters.',
-  keywords: ['rot13 / caesar cipher', 'rot13', 'caesar', 'cipher', 'shift', 'rotate'],
+  keywords: ['ROT13 / Caesar Shift Cipher', 'rot13 / caesar cipher', 'rot13', 'caesar', 'cipher', 'shift', 'rotate'],
   kind: 'text',
   inputPlaceholder: 'Enter text to rotate...',
   options: [

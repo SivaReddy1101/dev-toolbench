@@ -111,10 +111,10 @@ function extractAllValidJson(input: string): unknown[] {
 
 const llmJsonExtractorTool: TextToolDefinition = {
   id: 'llm-json-extractor',
-  name: 'Pull JSON Out of an AI Reply',
+  name: 'JSON Extractor for AI Replies',
   category: 'AI Helpers',
   description: 'Extract and parse valid JSON from markdown code fences or surrounding LLM prose.',
-  keywords: ['llm json extractor', 'llm', 'json', 'extract', 'markdown', 'fence', 'parse', 'cleanup', 'ai'],
+  keywords: ['Pull JSON Out of an AI Reply', 'llm json extractor', 'llm', 'json', 'extract', 'markdown', 'fence', 'parse', 'cleanup', 'ai'],
   kind: 'text',
   inputPlaceholder: 'Paste LLM response containing ```json ... ``` or inline JSON...',
   outputPlaceholder: 'Extracted JSON will appear here...',

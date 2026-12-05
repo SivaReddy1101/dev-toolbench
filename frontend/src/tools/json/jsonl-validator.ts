@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const jsonlValidatorTool: TextToolDefinition = {
   id: 'jsonl-validator',
-  name: 'Check JSON Lines File',
+  name: 'JSON Lines Checker',
   category: 'JSON Tools',
   description: 'Validate each line of a JSON Lines (NDJSON) file and report line numbers for errors.',
-  keywords: ['jsonl validator', 'jsonl', 'ndjson', 'validate', 'lint', 'lines', 'json'],
+  keywords: ['Check JSON Lines File', 'jsonl validator', 'jsonl', 'ndjson', 'validate', 'lint', 'lines', 'json'],
   kind: 'text',
   inputPlaceholder: 'Paste JSONL lines here...',
   outputPlaceholder: 'Validation results will appear here...',

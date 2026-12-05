@@ -10,10 +10,10 @@ function formatEnvValue(value: string, quoteValues: boolean): string {
 
 const tool: TextToolDefinition = {
   id: 'env-generator',
-  name: '.env File Maker',
-  category: 'DevOps',
+  name: '.env File Generator',
+  category: 'Config File Generators',
   description: 'Generate clean .env and redacted .env.example files from KEY=VALUE pairs.',
-  keywords: ['.env & .env.example generator', 'env', 'dotenv', 'secrets', 'config', 'environment', 'redact'],
+  keywords: ['.env File Maker', '.env & .env.example generator', 'env', 'dotenv', 'secrets', 'config', 'environment', 'redact'],
   kind: 'text',
   options: [
     {

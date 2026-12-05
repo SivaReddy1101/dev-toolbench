@@ -17,10 +17,10 @@ function extractQueryString(input: string): string {
 
 const queryStringParserTool: TextToolDefinition = {
   id: 'query-string-parser',
-  name: 'URL Query String ↔ JSON',
+  name: 'Query String to JSON Converter',
   category: 'Data Conversion',
   description: 'Convert between URL query strings and JSON objects.',
-  keywords: ['query string ↔ json', 'query', 'querystring', 'url', 'searchparams', 'json', 'params'],
+  keywords: ['URL Query String ↔ JSON', 'query string ↔ json', 'query', 'querystring', 'url', 'searchparams', 'json', 'params'],
   kind: 'text',
   options: [
     {

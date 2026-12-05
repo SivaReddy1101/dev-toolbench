@@ -87,10 +87,10 @@ function minifySql(sql: string): string {
 
 const sqlFormatterTool: TextToolDefinition = {
   id: 'sql-formatter',
-  name: 'SQL Pretty Print / Beautify & Minify',
-  category: 'Formatters',
+  name: 'SQL Formatter & Minifier',
+  category: 'Code Formatters',
   description: 'Format or minify SQL queries across multiple SQL dialects.',
-  keywords: ['sql formatter', 'sql', 'pretty', 'beautify', 'format', 'minify', 'postgresql', 'mysql', 'sqlite', 'tsql', 'query'],
+  keywords: ['SQL Pretty Print / Beautify & Minify', 'sql formatter', 'sql', 'pretty', 'beautify', 'format', 'minify', 'postgresql', 'mysql', 'sqlite', 'tsql', 'query'],
   kind: 'text',
   inputPlaceholder: 'Paste SQL here, e.g. select id, name from users where active = 1',
   outputPlaceholder: 'Formatted SQL will appear here...',

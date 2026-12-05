@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'github-actions-generator',
-  name: 'GitHub Actions Workflow Maker',
-  category: 'DevOps',
+  name: 'GitHub Actions Workflow Generator',
+  category: 'Config File Generators',
   description: 'Generate GitHub Actions CI workflow YAML for Node.js, Python, or Docker builds.',
-  keywords: ['github actions ci generator', 'github', 'actions', 'ci', 'cd', 'workflow', 'yaml', 'node', 'python', 'docker'],
+  keywords: ['GitHub Actions Workflow Maker', 'github actions ci generator', 'github', 'actions', 'ci', 'cd', 'workflow', 'yaml', 'node', 'python', 'docker'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

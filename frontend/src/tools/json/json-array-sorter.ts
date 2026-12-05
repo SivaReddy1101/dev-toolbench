@@ -33,10 +33,10 @@ function compareValues(a: unknown, b: unknown): number {
 
 const jsonArraySorterTool: TextToolDefinition = {
   id: 'json-array-sorter',
-  name: 'Sort a JSON Array',
+  name: 'JSON Array Sorter',
   category: 'JSON Tools',
   description: 'Sort a JSON array by element value or by an object property.',
-  keywords: ['json array sorter', 'json', 'array', 'sort', 'order', 'property', 'asc', 'desc'],
+  keywords: ['Sort a JSON Array', 'json array sorter', 'json', 'array', 'sort', 'order', 'property', 'asc', 'desc'],
   kind: 'text',
   inputPlaceholder: 'Paste a JSON array, e.g. [{"name":"Bob","age":30},{"name":"Alice","age":25}]',
   outputPlaceholder: 'Sorted JSON array will appear here...',

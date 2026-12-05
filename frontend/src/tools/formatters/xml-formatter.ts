@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const xmlFormatterTool: TextToolDefinition = {
   id: 'xml-formatter',
-  name: 'XML Pretty Print / Beautify, Minify & Validate',
-  category: 'XML Workbench',
+  name: 'XML Formatter & Validator',
+  category: 'XML Tools',
   description: 'Format, minify, and validate XML documents.',
-  keywords: ['xml formatter', 'pretty xml', 'xml beautifier', 'pretty print', 'xml', 'format', 'minify', 'validate', 'pretty', 'beautify'],
+  keywords: ['XML Pretty Print / Beautify, Minify & Validate', 'xml formatter', 'pretty xml', 'xml beautifier', 'pretty print', 'xml', 'format', 'minify', 'validate', 'pretty', 'beautify'],
   kind: 'text',
   inputPlaceholder: 'Paste XML here, e.g. <root><item id="1">Hello</item></root>',
   outputPlaceholder: 'Formatted XML will appear here...',

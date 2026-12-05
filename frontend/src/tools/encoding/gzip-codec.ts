@@ -22,10 +22,10 @@ function base64ToBytes(encoded: string): Uint8Array {
 
 const gzipCodecTool: TextToolDefinition = {
   id: 'gzip-codec',
-  name: 'GZip Compress / Decompress',
+  name: 'GZip Compressor & Decompressor',
   category: 'Encoding & Decoding',
   description: 'Compress UTF-8 text to Base64-encoded GZip or decompress Base64 GZip back to text.',
-  keywords: ['gzip', 'compress', 'decompress', 'fflate', 'base64', 'zlib'],
+  keywords: ['GZip Compress / Decompress', 'gzip', 'compress', 'decompress', 'fflate', 'base64', 'zlib'],
   kind: 'text',
   inputPlaceholder: 'Enter text to compress or Base64-encoded GZip string to decompress...',
   options: [

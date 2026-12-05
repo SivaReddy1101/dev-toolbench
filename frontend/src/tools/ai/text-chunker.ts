@@ -84,10 +84,10 @@ function chunkText(text: string, chunkSize: number, overlap: number, separator: 
 
 const textChunkerTool: TextToolDefinition = {
   id: 'text-chunker',
-  name: 'Split Text into Chunks (for AI / RAG)',
+  name: 'Text Chunker for AI (RAG)',
   category: 'AI Helpers',
   description: 'Split long documents into overlapping chunks for RAG and LLM pipelines.',
-  keywords: ['text chunker', 'chunk', 'split', 'rag', 'overlap', 'document', 'embedding', 'llm', 'text'],
+  keywords: ['Split Text into Chunks (for AI / RAG)', 'text chunker', 'chunk', 'split', 'rag', 'overlap', 'document', 'embedding', 'llm', 'text'],
   kind: 'text',
   inputPlaceholder: 'Paste document or text to split into chunks...',
   outputPlaceholder: 'Chunked output will appear here...',

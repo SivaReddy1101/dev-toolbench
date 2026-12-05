@@ -123,10 +123,10 @@ function extractRowsFromXmlObj(parsed: unknown): Record<string, unknown>[] {
 
 const xmlCsvTool: TextToolDefinition = {
   id: 'xml-csv',
-  name: 'XML ↔ CSV',
+  name: 'XML to CSV Converter',
   category: 'Data Conversion',
   description: 'Convert between XML records and CSV tables.',
-  keywords: ['xml', 'csv', 'convert', 'table', 'rows'],
+  keywords: ['XML ↔ CSV', 'xml', 'csv', 'convert', 'table', 'rows'],
   kind: 'text',
   options: [
     {

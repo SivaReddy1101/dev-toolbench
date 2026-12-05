@@ -274,10 +274,10 @@ function explainPatternTokens(pattern: string): string[] {
 
 const regexExplainerTool: TextToolDefinition = {
   id: 'regex-explainer',
-  name: 'Explain a Regex in Words',
+  name: 'Regex Explainer',
   category: 'Regex',
   description: 'Explain a regular expression token by token in plain English, including anchors, classes, quantifiers, groups, lookarounds, and flags.',
-  keywords: ['regex explainer', 'regex', 'regexp', 'explain', 'pattern', 'tokens', 'lookahead', 'quantifier', 'flags'],
+  keywords: ['Explain a Regex in Words', 'regex explainer', 'regex', 'regexp', 'explain', 'pattern', 'tokens', 'lookahead', 'quantifier', 'flags'],
   kind: 'text',
   reference: REGEX_REFERENCE,
   allowSwap: false,

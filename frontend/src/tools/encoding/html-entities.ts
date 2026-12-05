@@ -1,4 +1,5 @@
 import type { TextToolDefinition, ToolOptionValues } from '../types';
+import { CODE_TO_ENTITY, ENTITY_TO_CODE } from '../../data/html-entity-names';
 
 const ENCODE_MAP: Record<string, string> = {
   '&': '&amp;',
@@ -8,22 +9,32 @@ const ENCODE_MAP: Record<string, string> = {
   "'": '&#39;',
 };
 
-const NAMED_DECODE_MAP: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: '\u00a0',
-};
+type Scope = 'special' | 'named' | 'decimal' | 'hex';
 
-function encodeHtmlEntities(input: string): string {
-  return input.replace(/[&<>"']/g, (ch) => ENCODE_MAP[ch] ?? ch);
+/** & < > " ' always; with a wider scope also every non-ASCII character (names where HTML has one). */
+function encodeHtmlEntities(input: string, scope: Scope = 'special'): string {
+  let out = '';
+  for (const ch of input) {
+    if (ENCODE_MAP[ch]) {
+      out += ENCODE_MAP[ch];
+      continue;
+    }
+    const cp = ch.codePointAt(0)!;
+    if (scope === 'special' || cp < 128) {
+      out += ch;
+      continue;
+    }
+    const name = CODE_TO_ENTITY.get(cp);
+    if (scope === 'named' && name) out += `&${name};`;
+    else if (scope === 'hex') out += `&#x${cp.toString(16).toUpperCase()};`;
+    else out += `&#${cp};`;
+  }
+  return out;
 }
 
 function decodeHtmlEntities(input: string): string {
   return input.replace(
-    /&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g,
+    /&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]{1,31});/g,
     (match, entity: string) => {
       if (entity.startsWith('#x') || entity.startsWith('#X')) {
         const codePoint = parseInt(entity.slice(2), 16);
@@ -39,17 +50,18 @@ function decodeHtmlEntities(input: string): string {
         }
         return match;
       }
-      return NAMED_DECODE_MAP[entity.toLowerCase()] ?? match;
+      const cp = ENTITY_TO_CODE[entity];
+      return cp === undefined ? match : String.fromCodePoint(cp);
     },
   );
 }
 
 const htmlEntitiesTool: TextToolDefinition = {
   id: 'html-entities',
-  name: 'HTML Special Characters Encode / Decode (&amp;)',
+  name: 'HTML Entity Encoder & Decoder',
   category: 'Encoding & Decoding',
   description: 'Escape or unescape HTML entities (&, <, >, ", \', and numeric &#...; / &#x...;).',
-  keywords: ['html entities encode / decode', 'html', 'entities', 'escape', 'unescape', 'amp', 'lt', 'gt'],
+  keywords: ['HTML Special Characters Encode / Decode (&amp;)', 'html entities encode / decode', 'html', 'entities', 'escape', 'unescape', 'amp', 'lt', 'gt'],
   kind: 'text',
   inputPlaceholder: 'Enter HTML or text with entities...',
   options: [
@@ -63,6 +75,23 @@ const htmlEntitiesTool: TextToolDefinition = {
         { value: 'decode', label: 'Decode' },
       ],
     },
+    {
+      id: 'scope',
+      label: 'Encode',
+      type: 'select',
+      defaultValue: 'special',
+      choices: [
+        { value: 'special', label: 'Only & < > " \' (safe for HTML)' },
+        { value: 'named', label: 'Also accents & symbols, by name (&eacute; &euro;)' },
+        { value: 'decimal', label: 'Also accents & symbols, as numbers (&#233;)' },
+        { value: 'hex', label: 'Also accents & symbols, as hex (&#xE9;)' },
+      ],
+    },
+  ],
+  examples: [
+    { label: 'HTML snippet', input: '<a href="x?a=1&b=2">Tom & Jerry</a>' },
+    { label: 'Accents & symbols', input: 'Café – 5 € • © 2026', options: { direction: 'encode', scope: 'named' } },
+    { label: 'Decode', input: 'Fish &amp; Chips &ndash; &pound;5 &bull; caf&eacute; &#x2713;', options: { direction: 'decode' } },
   ],
   run(input: string, options: ToolOptionValues) {
     if (!input) {
@@ -71,7 +100,7 @@ const htmlEntitiesTool: TextToolDefinition = {
 
     const direction = options.direction === 'decode' ? 'decode' : 'encode';
     const output =
-      direction === 'encode' ? encodeHtmlEntities(input) : decodeHtmlEntities(input);
+      direction === 'encode' ? encodeHtmlEntities(input, (options.scope as Scope) ?? 'special') : decodeHtmlEntities(input);
     return { output, info: `${output.length} chars` };
   },
 };

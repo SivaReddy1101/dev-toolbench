@@ -21,10 +21,10 @@ function parseUnitValue(token: string, defaultUnit: CssUnit): { value: number; u
 
 const cssUnitConverter: TextToolDefinition = {
   id: 'css-unit-converter',
-  name: 'CSS Units Converter (px, rem, em, pt)',
+  name: 'CSS Unit Converter',
   category: 'CSS & Colour',
   description: 'Convert between px, rem, em, and pt with a configurable root font size.',
-  keywords: ['css unit converter', 'css', 'unit', 'px', 'rem', 'em', 'pt', 'converter', 'font-size'],
+  keywords: ['CSS Units Converter (px, rem, em, pt)', 'css unit converter', 'css', 'unit', 'px', 'rem', 'em', 'pt', 'converter', 'font-size'],
   kind: 'text',
   inputMode: 'compact',
   inputLabel: 'CSS Values (one per line or comma-separated)',

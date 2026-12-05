@@ -62,7 +62,7 @@ function parseTimestampSeconds(raw: string): number {
 const totpGeneratorTool: TextToolDefinition = {
   id: 'totp-generator',
   name: '2FA Code Generator (TOTP)',
-  category: 'Security',
+  category: 'Passwords, Tokens & Auth',
   description:
     'Generate RFC 6238 Time-based One-Time Passwords (TOTP) from a Base32-encoded secret.',
   keywords: ['totp 2fa generator', 'totp', '2fa', 'otp', 'mfa', 'authenticator', 'rfc6238', 'base32'],

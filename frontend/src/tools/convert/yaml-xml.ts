@@ -16,10 +16,10 @@ function normalizeRootForXml(parsed: unknown): unknown {
 
 const yamlXmlTool: TextToolDefinition = {
   id: 'yaml-xml',
-  name: 'YAML ↔ XML',
+  name: 'YAML to XML Converter',
   category: 'Data Conversion',
   description: 'Convert between YAML and XML formats.',
-  keywords: ['yaml', 'yml', 'xml', 'convert'],
+  keywords: ['YAML ↔ XML', 'yaml', 'yml', 'xml', 'convert'],
   kind: 'text',
   options: [
     {

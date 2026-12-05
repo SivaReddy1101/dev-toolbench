@@ -45,10 +45,10 @@ function computeCalendarDiff(start: Date, end: Date): CalendarDiff {
 
 const dateDifferenceTool: TextToolDefinition = {
   id: 'date-difference',
-  name: 'Days Between Two Dates',
-  category: 'Date & Numbers',
+  name: 'Date Difference Calculator',
+  category: 'Date & Time',
   description: 'Calculate the difference between two dates (one per line) in years, months, days, hours, minutes, and seconds.',
-  keywords: ['date difference calculator', 'date', 'difference', 'duration', 'interval', 'age', 'days', 'between'],
+  keywords: ['Days Between Two Dates', 'date difference calculator', 'date', 'difference', 'duration', 'interval', 'age', 'days', 'between'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'Enter two dates, one per line:\n2024-01-01\n2025-06-15T12:30:00Z',

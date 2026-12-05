@@ -88,11 +88,11 @@ function analyzeInput(input: string, mode: 'auto' | 'text' | 'hex'): string {
 
 const bomDetectorTool: TextToolDefinition = {
   id: 'bom-detector',
-  name: 'Detect File Encoding & BOM',
+  name: 'File Encoding & BOM Detector',
   category: 'Encoding & Decoding',
   description:
     'Inspect text or hex bytes for BOM markers (UTF-8, UTF-16 LE/BE, UTF-32) and encoding stats.',
-  keywords: ['bom & encoding inspector', 'bom', 'utf8', 'utf16', 'utf32', 'encoding', 'ascii', 'line endings'],
+  keywords: ['Detect File Encoding & BOM', 'bom & encoding inspector', 'bom', 'utf8', 'utf16', 'utf32', 'encoding', 'ascii', 'line endings'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste text or hex bytes (e.g. EF BB BF 48 69)...',

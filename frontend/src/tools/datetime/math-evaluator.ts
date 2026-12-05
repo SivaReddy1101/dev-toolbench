@@ -141,11 +141,11 @@ function fmt(n: number): string {
 
 const tool: TextToolDefinition = {
   id: 'math-evaluator',
-  name: 'Calculator (Maths Expressions)',
-  category: 'Date & Numbers',
+  name: 'Calculator',
+  category: 'Numbers & Maths',
   description:
     'Work out maths expressions line by line: + - * / % ^, brackets, sqrt, sin, log, round, min/max, pi, e, factorial and variables (x = 5 on one line, x * 2 on the next).',
-  keywords: ['math evaluator', 'calculator', 'expression', 'calc', 'sqrt', 'sin', 'log', 'formula', 'arithmetic'],
+  keywords: ['Calculator (Maths Expressions)', 'math evaluator', 'calculator', 'expression', 'calc', 'sqrt', 'sin', 'log', 'formula', 'arithmetic'],
   kind: 'text',
   inputPlaceholder: 'price = 1299\ntax = 18%\nprice * (1 + 0.18)\nsqrt(2) * pi',
   examples: [

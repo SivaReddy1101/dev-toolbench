@@ -6,10 +6,10 @@ export function escapeForRegex(text: string): string {
 
 const tool: TextToolDefinition = {
   id: 'regex-escape',
-  name: 'Escape Text for Regex',
+  name: 'Regex Escaper',
   category: 'Regex',
   description: 'Escape special characters so text can be matched literally in a regular expression; can also build a pattern from a list (a|b|c).',
-  keywords: ['regex escape', 'regex', 'escape', 'literal', 'quote', 'special characters', 'alternation', 'pattern'],
+  keywords: ['Escape Text for Regex', 'regex escape', 'regex', 'escape', 'literal', 'quote', 'special characters', 'alternation', 'pattern'],
   kind: 'text',
   inputPlaceholder: 'price (USD): $9.99?',
   options: [

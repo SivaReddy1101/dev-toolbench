@@ -20,10 +20,10 @@ function isValidHttpUrl(raw: string): boolean {
 
 const sitemapGenerator: TextToolDefinition = {
   id: 'sitemap-generator',
-  name: 'Sitemap.xml Maker',
-  category: 'SEO',
+  name: 'Sitemap Generator',
+  category: 'SEO & Website',
   description: 'Convert a list of URLs into a valid sitemap.xml document.',
-  keywords: ['xml sitemap generator', 'seo', 'sitemap', 'sitemap.xml', 'xml', 'urls', 'crawler'],
+  keywords: ['Sitemap.xml Maker', 'xml sitemap generator', 'seo', 'sitemap', 'sitemap.xml', 'xml', 'urls', 'crawler'],
   kind: 'text',
   inputLabel: 'URLs (one per line)',
   inputPlaceholder: 'https://example.com/\nhttps://example.com/about\nhttps://example.com/blog',

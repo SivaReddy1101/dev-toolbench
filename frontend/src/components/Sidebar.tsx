@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Clock, Home, Star, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Home, LayoutGrid, Star, X } from 'lucide-react';
 import type { SectionGroup } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
 import type { ToolDefinition } from '../tools/types';
@@ -14,6 +14,12 @@ interface SidebarProps {
   activeCategory: string | null;
   onSelectTool: (id: string) => void;
   onGoHome: () => void;
+  onOpenAll: () => void;
+  isHome: boolean;
+  isAll: boolean;
+  /** Phones: the sidebar is a drawer opened from the header menu button. */
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }
 
 function matches(tool: ToolDefinition, q: string): boolean {
@@ -31,6 +37,11 @@ export function Sidebar({
   activeCategory,
   onSelectTool,
   onGoHome,
+  onOpenAll,
+  isHome,
+  isAll,
+  mobileOpen,
+  onCloseMobile,
 }: SidebarProps) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(loadExpandedCategories()));
   const [filter, setFilter] = useState('');
@@ -79,7 +90,10 @@ export function Sidebar({
       key={`${keyPrefix}${tool.id}`}
       type="button"
       className={`nav-item ${activeToolId === tool.id ? 'active' : ''}`}
-      onClick={() => onSelectTool(tool.id)}
+      onClick={() => {
+        onSelectTool(tool.id);
+        onCloseMobile();
+      }}
       title={tool.description}
     >
       <span className="nav-item-label">{tool.name}</span>
@@ -87,14 +101,16 @@ export function Sidebar({
   );
 
   return (
-    <aside className="sidebar" aria-label="Tool navigation">
+    <>
+    {mobileOpen && <div className="sidebar-backdrop" onClick={onCloseMobile} aria-hidden="true" />}
+    <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`} aria-label="Tool navigation">
       <div className="sidebar-brand">
-        <button
-          type="button"
-          className={`nav-item nav-home ${activeToolId === null ? 'active' : ''}`}
-          onClick={onGoHome}
-        >
+        <button type="button" className={`nav-item nav-home ${isHome ? 'active' : ''}`} onClick={onGoHome}>
           <Home size={16} />
+          <span>Home</span>
+        </button>
+        <button type="button" className={`nav-item nav-home ${isAll ? 'active' : ''}`} onClick={onOpenAll}>
+          <LayoutGrid size={16} />
           <span>All tools</span>
           <span className="nav-category-count">{toolCount}</span>
         </button>
@@ -173,5 +189,6 @@ export function Sidebar({
         {q && filtered.length === 0 && <div className="sidebar-empty">No tools match “{filter}”.</div>}
       </div>
     </aside>
+    </>
   );
 }

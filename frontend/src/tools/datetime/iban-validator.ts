@@ -43,10 +43,10 @@ export function checkIban(raw: string) {
 
 const tool: TextToolDefinition = {
   id: 'iban-validator',
-  name: 'IBAN Validator & Parser',
-  category: 'Date & Numbers',
+  name: 'IBAN Validator',
+  category: 'Numbers & Maths',
   description: 'Check bank account numbers (IBAN) for the right length and check digits, and split them into country, check digits and BBAN. One IBAN per line. Nothing leaves your computer.',
-  keywords: ['iban validator', 'iban', 'bank account', 'bban', 'mod 97', 'sepa', 'swift'],
+  keywords: ['IBAN Validator & Parser', 'iban validator', 'iban', 'bank account', 'bban', 'mod 97', 'sepa', 'swift'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'GB82 WEST 1234 5698 7654 32',

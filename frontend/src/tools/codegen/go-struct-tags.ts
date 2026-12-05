@@ -20,10 +20,10 @@ export function tagName(field: string, style: string): string {
 
 const tool: TextToolDefinition = {
   id: 'go-struct-tags',
-  name: 'Add Tags to Go Struct Fields (json, db…)',
+  name: 'Go Struct Tag Generator',
   category: 'Code Generation',
   description: 'Add or replace json, yaml, db, xml, form and validate tags on every field of a Go struct, in snake_case, camelCase or kebab-case.',
-  keywords: ['go struct tag generator', 'go', 'golang', 'struct', 'tags', 'json', 'yaml', 'db', 'gorm', 'omitempty'],
+  keywords: ['Add Tags to Go Struct Fields (json, db…)', 'go struct tag generator', 'go', 'golang', 'struct', 'tags', 'json', 'yaml', 'db', 'gorm', 'omitempty'],
   kind: 'text',
   inputPlaceholder: 'type User struct {\n\tID        int64\n\tFirstName string\n\tEmail     string `json:"email"`\n\tCreatedAt time.Time\n}',
   options: [

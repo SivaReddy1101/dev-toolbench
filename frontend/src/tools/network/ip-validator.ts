@@ -94,10 +94,10 @@ function classifyIpv6(hextets: number[]): { scope: string; rfc: string } {
 
 const tool: TextToolDefinition = {
   id: 'ip-validator',
-  name: 'Check IP Addresses (IPv4 / IPv6)',
-  category: 'Network & API',
+  name: 'IP Address Validator',
+  category: 'IP & Network',
   description: 'Validate IPv4 and IPv6 addresses and classify them (loopback, private RFC 1918, link-local, public, etc.).',
-  keywords: ['ipv4 / ipv6 validator & classifier', 'ip', 'ipv4', 'ipv6', 'validate', 'rfc1918', 'private', 'loopback', 'link-local', 'public'],
+  keywords: ['Check IP Addresses (IPv4 / IPv6)', 'ipv4 / ipv6 validator & classifier', 'ip', 'ipv4', 'ipv6', 'validate', 'rfc1918', 'private', 'loopback', 'link-local', 'public'],
   kind: 'text',
   inputMode: 'compact',
   allowSwap: false,

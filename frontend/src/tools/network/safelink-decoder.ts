@@ -35,10 +35,10 @@ export function decodeSafelink(link: string): string | null {
 
 const tool: TextToolDefinition = {
   id: 'safelink-decoder',
-  name: 'Outlook Safe Link / Redirect Link Decoder',
-  category: 'Network & API',
+  name: 'Safe Link Decoder',
+  category: 'HTTP & APIs',
   description: 'Get the real address behind Outlook Safe Links, Google /url redirects, Facebook l.php and Proofpoint URL Defense links. One link per line.',
-  keywords: ['outlook safelink decoder', 'safelinks', 'safe links', 'microsoft defender', 'redirect', 'unwrap url', 'proofpoint', 'urldefense'],
+  keywords: ['Outlook Safe Link / Redirect Link Decoder', 'outlook safelink decoder', 'safelinks', 'safe links', 'microsoft defender', 'redirect', 'unwrap url', 'proofpoint', 'urldefense'],
   kind: 'text',
   inputPlaceholder: 'Paste links, one per line, e.g. https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com…',
   examples: [

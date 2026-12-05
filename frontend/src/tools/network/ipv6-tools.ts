@@ -131,10 +131,10 @@ export function compressIpv6(hextets: number[]): string {
 
 const tool: TextToolDefinition = {
   id: 'ipv6-tools',
-  name: 'IPv6 Expand / Shorten',
-  category: 'Network & API',
+  name: 'IPv6 Expander & Shortener',
+  category: 'IP & Network',
   description: 'Expand compressed IPv6 addresses to full 32-hex form or compress them according to RFC 5952.',
-  keywords: ['ipv6 expand & compress', 'ipv6', 'expand', 'compress', 'rfc5952', 'ip', 'network'],
+  keywords: ['IPv6 Expand / Shorten', 'ipv6 expand & compress', 'ipv6', 'expand', 'compress', 'rfc5952', 'ip', 'network'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'IPv6 Address',

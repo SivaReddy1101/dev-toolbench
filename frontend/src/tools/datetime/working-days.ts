@@ -6,10 +6,10 @@ function toUtcMidnight(date: Date): Date {
 
 const workingDaysTool: TextToolDefinition = {
   id: 'working-days',
-  name: 'Working Days Between Dates',
-  category: 'Date & Numbers',
+  name: 'Working Days Calculator',
+  category: 'Date & Time',
   description: 'Count business/working days (Monday–Friday) between two dates (one per line).',
-  keywords: ['working days counter', 'working', 'business', 'days', 'weekdays', 'date', 'schedule', 'mon-fri'],
+  keywords: ['Working Days Between Dates', 'working days counter', 'working', 'business', 'days', 'weekdays', 'date', 'schedule', 'mon-fri'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'Enter start and end dates, one per line:\n2025-01-01\n2025-01-31',

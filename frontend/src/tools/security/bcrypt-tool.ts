@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const bcryptTool: TextToolDefinition = {
   id: 'bcrypt-tool',
-  name: 'Password Hash & Check (bcrypt)',
-  category: 'Security',
+  name: 'Bcrypt Hash Generator & Checker',
+  category: 'Passwords, Tokens & Auth',
   description: 'Generate bcrypt password hashes and verify passwords against existing hashes.',
-  keywords: ['bcrypt hash & verify', 'bcrypt', 'password', 'hash', 'verify', 'salt', 'rounds', 'cost'],
+  keywords: ['Password Hash & Check (bcrypt)', 'bcrypt hash & verify', 'bcrypt', 'password', 'hash', 'verify', 'salt', 'rounds', 'cost'],
   kind: 'text',
   inputLabel: 'Password / Plaintext',
   outputLabel: 'Bcrypt Hash / Verification Result',

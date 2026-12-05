@@ -205,10 +205,10 @@ function minifyHtml(html: string): string {
 
 const htmlFormatterTool: TextToolDefinition = {
   id: 'html-formatter',
-  name: 'HTML Pretty Print / Beautify & Minify',
-  category: 'Formatters',
+  name: 'HTML Formatter & Minifier',
+  category: 'Code Formatters',
   description: 'Format or minify HTML while preserving void tags like <br>, <img>, and <input>.',
-  keywords: ['html formatter', 'html', 'format', 'minify', 'pretty', 'beautify', 'tags'],
+  keywords: ['HTML Pretty Print / Beautify & Minify', 'html formatter', 'html', 'format', 'minify', 'pretty', 'beautify', 'tags'],
   kind: 'text',
   inputPlaceholder: 'Paste HTML here, e.g. <div><p>Hello</p><br><img src="a.png"></div>',
   outputPlaceholder: 'Formatted HTML will appear here...',

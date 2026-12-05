@@ -90,10 +90,10 @@ export function toUnicode(domain: string): string {
 
 const tool: TextToolDefinition = {
   id: 'punycode',
-  name: 'International Domain Names (Punycode)',
+  name: 'Punycode Converter',
   category: 'Encoding & Decoding',
   description: 'Convert international domain names (münchen.de, 例え.jp) to their xn-- ASCII form and back. One per line.',
-  keywords: ['punycode / idn converter', 'punycode', 'idn', 'domain', 'xn--', 'unicode', 'international', 'dns'],
+  keywords: ['International Domain Names (Punycode)', 'punycode / idn converter', 'punycode', 'idn', 'domain', 'xn--', 'unicode', 'international', 'dns'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'münchen.de\nxn--bcher-kva.example',

@@ -160,10 +160,10 @@ function renderHtmlTable(headers: string[], rows: string[][], pretty: boolean): 
 
 const dataToHtmlTableTool: TextToolDefinition = {
   id: 'data-to-html-table',
-  name: 'CSV / JSON / XML → HTML Table',
-  category: 'Data Conversion',
+  name: 'HTML Table Generator',
+  category: 'HTML, Markdown & Tables',
   description: 'Convert CSV, JSON arrays, or XML records into an HTML <table>.',
-  keywords: ['data → html table', 'csv', 'json', 'xml', 'html', 'table', 'convert'],
+  keywords: ['CSV / JSON / XML → HTML Table', 'data → html table', 'csv', 'json', 'xml', 'html', 'table', 'convert'],
   kind: 'text',
   allowSwap: false,
   options: [

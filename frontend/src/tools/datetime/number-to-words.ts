@@ -48,10 +48,10 @@ export function numberToWords(text: string, system: 'international' | 'indian'):
 
 const tool: TextToolDefinition = {
   id: 'number-to-words',
-  name: 'Number to Words (Cheque Amount)',
-  category: 'Date & Numbers',
+  name: 'Number to Words Converter',
+  category: 'Numbers & Maths',
   description: 'Write numbers out in English words, in international (million/billion) or Indian (lakh/crore) style, e.g. for cheques and invoices.',
-  keywords: ['number to words', 'number', 'words', 'spell', 'cheque', 'check', 'amount', 'lakh', 'crore', 'million'],
+  keywords: ['Number to Words (Cheque Amount)', 'number to words', 'number', 'words', 'spell', 'cheque', 'check', 'amount', 'lakh', 'crore', 'million'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: '1234567.89',

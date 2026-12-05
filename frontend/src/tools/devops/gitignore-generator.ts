@@ -119,10 +119,10 @@ const IDE_RULES: string[] = [
 
 const tool: TextToolDefinition = {
   id: 'gitignore-generator',
-  name: '.gitignore File Maker',
-  category: 'DevOps',
+  name: '.gitignore Generator',
+  category: 'Config File Generators',
   description: 'Generate .gitignore files for Node, React, Python, Rust, Go, Java, .NET, OS, and IDEs.',
-  keywords: ['.gitignore generator', 'gitignore', 'git', 'ignore', 'node', 'python', 'rust', 'go', 'java', 'dotnet', 'react'],
+  keywords: ['.gitignore File Maker', '.gitignore generator', 'gitignore', 'git', 'ignore', 'node', 'python', 'rust', 'go', 'java', 'dotnet', 'react'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

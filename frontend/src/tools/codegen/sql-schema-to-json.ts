@@ -276,10 +276,10 @@ function tableToSampleJson(table: SqlTable): Record<string, unknown> {
 
 const sqlSchemaToJsonTool: TextToolDefinition = {
   id: 'sql-schema-to-json',
-  name: 'SQL CREATE TABLE → JSON Schema',
+  name: 'SQL Table to JSON Schema',
   category: 'Code Generation',
   description: 'Parse CREATE TABLE SQL DDL statements into JSON Schema or sample JSON objects.',
-  keywords: ['sql ddl to json schema', 'sql', 'ddl', 'create table', 'json schema', 'sample json', 'database', 'codegen'],
+  keywords: ['SQL CREATE TABLE → JSON Schema', 'sql ddl to json schema', 'sql', 'ddl', 'create table', 'json schema', 'sample json', 'database', 'codegen'],
   kind: 'text',
   inputLabel: 'SQL CREATE TABLE DDL',
   outputLabel: 'JSON Output',

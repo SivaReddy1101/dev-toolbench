@@ -12,9 +12,10 @@ describe('tool registry', () => {
   it('groups tools by category', () => {
     const groups = getToolsByCategory();
     const names = groups.map((g) => g.category);
-    expect(names).toContain('Formatters');
+    expect(names).toContain('Code Formatters');
     expect(names).toContain('Encoding & Decoding');
-    expect(names).toContain('Generators');
+    expect(names).toContain('Generators & IDs');
+    expect(names).not.toContain('Other');
   });
 
   it('searches tools by name and keywords', () => {

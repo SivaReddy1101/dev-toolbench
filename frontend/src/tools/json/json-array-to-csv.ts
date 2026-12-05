@@ -28,10 +28,10 @@ function escapeMarkdownCell(text: string): string {
 
 const jsonArrayToCsvTool: TextToolDefinition = {
   id: 'json-array-to-csv',
-  name: 'JSON Array → CSV / Markdown Table',
+  name: 'JSON Array to CSV or Markdown Table',
   category: 'JSON Tools',
   description: 'Convert a JSON array of objects into a CSV file or Markdown table.',
-  keywords: ['json array to csv / markdown', 'json', 'csv', 'markdown', 'table', 'array', 'export', 'convert'],
+  keywords: ['JSON Array → CSV / Markdown Table', 'json array to csv / markdown', 'json', 'csv', 'markdown', 'table', 'array', 'export', 'convert'],
   kind: 'text',
   inputPlaceholder: 'Paste a JSON array of objects, e.g. [{"id":1,"name":"Alice"},{"id":2,"name":"Bob"}]',
   outputPlaceholder: 'CSV or Markdown table will appear here...',

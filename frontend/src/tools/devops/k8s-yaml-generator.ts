@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'k8s-yaml-generator',
-  name: 'Kubernetes YAML Maker',
-  category: 'DevOps',
+  name: 'Kubernetes YAML Generator',
+  category: 'Config File Generators',
   description: 'Generate Kubernetes Deployment, Service, and optional Ingress manifests.',
-  keywords: ['kubernetes yaml generator', 'kubernetes', 'k8s', 'deployment', 'service', 'ingress', 'yaml', 'manifest'],
+  keywords: ['Kubernetes YAML Maker', 'kubernetes yaml generator', 'kubernetes', 'k8s', 'deployment', 'service', 'ingress', 'yaml', 'manifest'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

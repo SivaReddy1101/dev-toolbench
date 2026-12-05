@@ -4,11 +4,11 @@ type Mode = 'keep-first' | 'keep-last' | 'unique-only' | 'duplicates-only';
 
 const removeDuplicateLinesTool: TextToolDefinition = {
   id: 'remove-duplicate-lines',
-  name: 'Remove Duplicate Lines',
-  category: 'Text Utilities',
+  name: 'Duplicate Line Remover',
+  category: 'Text Editing',
   description:
     'Remove repeated lines keeping the first or last copy, or list only lines that appear once or only the duplicated ones.',
-  keywords: ['duplicate', 'dedupe', 'unique', 'distinct', 'lines', 'remove', 'repeated'],
+  keywords: ['Remove Duplicate Lines', 'duplicate', 'dedupe', 'unique', 'distinct', 'lines', 'remove', 'repeated'],
   kind: 'text',
   inputPlaceholder: 'Paste lines here...',
   outputPlaceholder: 'Unique lines will appear here...',

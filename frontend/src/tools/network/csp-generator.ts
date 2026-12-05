@@ -2,10 +2,10 @@ import type { TextToolDefinition } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'csp-generator',
-  name: 'Content Security Policy Header Maker',
-  category: 'Network & API',
+  name: 'Content Security Policy Generator',
+  category: 'HTTP & APIs',
   description: 'Build a Content-Security-Policy (CSP) HTTP header, HTML meta tag, or Nginx directive.',
-  keywords: ['content-security-policy generator', 'csp', 'content-security-policy', 'security', 'header', 'xss', 'http'],
+  keywords: ['Content Security Policy Header Maker', 'content-security-policy generator', 'csp', 'content-security-policy', 'security', 'header', 'xss', 'http'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

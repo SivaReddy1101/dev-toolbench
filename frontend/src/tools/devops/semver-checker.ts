@@ -4,10 +4,10 @@ import { SEMVER_REFERENCE } from '../../data/references';
 
 const tool: TextToolDefinition = {
   id: 'semver-checker',
-  name: 'Version Number Checker (SemVer)',
-  category: 'DevOps',
+  name: 'Semantic Version Checker',
+  category: 'Shell, Git & Scheduling',
   description: 'Validate Semantic Versioning strings, test version ranges, bump versions, and compare two versions.',
-  keywords: ['semver checker & bumper', 'semver', 'version', 'satisfies', 'range', 'npm', 'bump', 'compare'],
+  keywords: ['Version Number Checker (SemVer)', 'semver checker & bumper', 'semver', 'version', 'satisfies', 'range', 'npm', 'bump', 'compare'],
   kind: 'text',
   reference: SEMVER_REFERENCE,
   inputMode: 'line',

@@ -2,10 +2,10 @@ import type { CustomToolDefinition } from '../types';
 
 const listComparerTool: CustomToolDefinition = {
   id: 'list-comparer',
-  name: 'Compare Two Lists',
-  category: 'Text Utilities',
+  name: 'List Compare',
+  category: 'Text Analysis & Compare',
   description: 'Find items only in A, only in B, or in both lists.',
-  keywords: ['list comparer', 'list', 'compare', 'set', 'intersection', 'difference', 'unique'],
+  keywords: ['Compare Two Lists', 'list comparer', 'list', 'compare', 'set', 'intersection', 'difference', 'unique'],
   kind: 'custom',
   options: [],
   component: () => import('../../components/custom/ListComparerView'),

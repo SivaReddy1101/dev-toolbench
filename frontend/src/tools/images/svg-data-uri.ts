@@ -8,10 +8,10 @@ export function svgToDataUri(svg: string): string {
 
 const tool: TextToolDefinition = {
   id: 'svg-data-uri',
-  name: 'SVG → CSS / Data URI',
-  category: 'Images & Visuals',
+  name: 'SVG to Data URI Converter',
+  category: 'Images',
   description: 'Turn SVG markup into a compact data URI for CSS backgrounds, <img src> or JSX — URL-encoded (smaller than Base64) or Base64.',
-  keywords: ['svg → data uri / css', 'svg', 'data uri', 'css', 'background', 'inline', 'base64', 'icon', 'url encode'],
+  keywords: ['SVG → CSS / Data URI', 'svg → data uri / css', 'svg', 'data uri', 'css', 'background', 'inline', 'base64', 'icon', 'url encode'],
   kind: 'text',
   inputPlaceholder: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2 2 22h20z"/></svg>',
   options: [

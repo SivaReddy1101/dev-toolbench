@@ -103,7 +103,7 @@ export const REGEX_LIBRARY_ENTRIES: RegexLibraryEntry[] = [
   },
   {
     id: 'iso-date',
-    name: 'ISO 8601 Date (YYYY-MM-DD)',
+    name: 'Date Format Converter (ISO, RFC)',
     category: 'dates',
     pattern: '^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$',
     flags: '',
@@ -141,10 +141,10 @@ export const REGEX_LIBRARY_ENTRIES: RegexLibraryEntry[] = [
 
 const regexLibraryTool: TextToolDefinition = {
   id: 'regex-library',
-  name: 'Ready-Made Regex Patterns',
+  name: 'Regex Pattern Library',
   category: 'Regex',
   description: 'Searchable library of common verified regular expression patterns (Email, URL, IPv4, IPv6, UUID, ISO Date, SemVer, JWT, Slug, Hex Colour).',
-  keywords: ['regex pattern library', 'regex', 'library', 'patterns', 'email', 'url', 'ipv4', 'ipv6', 'uuid', 'semver', 'jwt', 'slug'],
+  keywords: ['Ready-Made Regex Patterns', 'ISO 8601 Date (YYYY-MM-DD)', 'regex pattern library', 'regex', 'library', 'patterns', 'email', 'url', 'ipv4', 'ipv6', 'uuid', 'semver', 'jwt', 'slug'],
   kind: 'text',
   generatorMode: true,
   outputLabel: 'Matching Regex Patterns',

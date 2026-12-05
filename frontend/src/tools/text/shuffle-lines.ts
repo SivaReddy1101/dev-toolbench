@@ -2,10 +2,10 @@ import type { TextToolDefinition } from '../types';
 
 const shuffleLinesTool: TextToolDefinition = {
   id: 'shuffle-lines',
-  name: 'Shuffle Lines',
-  category: 'Text Utilities',
+  name: 'Line Shuffler',
+  category: 'Text Editing',
   description: 'Randomly shuffle lines using the Fisher-Yates algorithm.',
-  keywords: ['shuffle', 'random', 'randomize', 'lines', 'fisher-yates'],
+  keywords: ['Shuffle Lines', 'shuffle', 'random', 'randomize', 'lines', 'fisher-yates'],
   kind: 'text',
   inputPlaceholder: 'Paste lines to shuffle...',
   outputPlaceholder: 'Shuffled lines will appear here...',

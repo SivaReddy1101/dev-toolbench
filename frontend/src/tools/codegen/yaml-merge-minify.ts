@@ -84,7 +84,7 @@ function computeDiff(a: unknown, b: unknown, prefix: string, out: DiffSummary): 
 const yamlMergeMinifyTool: TextToolDefinition = {
   id: 'yaml-merge-minify',
   name: 'YAML Merge, Compare & Minify',
-  category: 'Code Generation',
+  category: 'Data Conversion',
   description: 'Deep-merge multi-document YAML, summarize diffs between two YAML docs, or minify YAML.',
   keywords: ['yaml merge / diff / minify', 'yaml', 'merge', 'diff', 'minify', 'multi-document', 'flow'],
   kind: 'text',

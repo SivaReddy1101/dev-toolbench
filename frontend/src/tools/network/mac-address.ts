@@ -16,11 +16,11 @@ export function formatMac(bytes: number[], sep: string, upper: boolean): string 
 
 const tool: TextToolDefinition = {
   id: 'mac-address-generator',
-  name: 'MAC Address Generator & Formatter',
-  category: 'Network & API',
+  name: 'MAC Address Generator',
+  category: 'IP & Network',
   description:
     'Generate random MAC addresses (with an optional vendor prefix, locally administered / unicast bits set correctly) or reformat MACs you paste: colons, dashes, Cisco dots, upper or lower case.',
-  keywords: ['mac address generator', 'mac', 'random mac', 'oui', 'format mac', 'cisco', 'hardware address', 'eui-48'],
+  keywords: ['MAC Address Generator & Formatter', 'mac address generator', 'mac', 'random mac', 'oui', 'format mac', 'cisco', 'hardware address', 'eui-48'],
   kind: 'text',
   generatorMode: true,
   inputPlaceholder: 'Leave empty to generate, or paste MAC addresses (one per line) to reformat them',

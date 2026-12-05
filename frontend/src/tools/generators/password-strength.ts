@@ -77,10 +77,10 @@ function getStrengthRating(effectiveBits: number): string {
 
 const passwordStrengthTool: TextToolDefinition = {
   id: 'password-strength',
-  name: 'How Strong Is My Password?',
-  category: 'Generators',
+  name: 'Password Strength Checker',
+  category: 'Passwords, Tokens & Auth',
   description: 'Analyse password entropy, character classes, common patterns, and estimated crack time offline.',
-  keywords: ['password strength analyser', 'password', 'strength', 'entropy', 'security', 'crack', 'audit'],
+  keywords: ['How Strong Is My Password?', 'password strength analyser', 'password', 'strength', 'entropy', 'security', 'crack', 'audit'],
   kind: 'text',
   inputMode: 'line',
   allowSwap: false,

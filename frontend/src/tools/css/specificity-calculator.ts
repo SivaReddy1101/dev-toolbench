@@ -166,10 +166,10 @@ function compareSpecificity(a: Specificity, b: Specificity): number {
 
 const specificityCalculator: TextToolDefinition = {
   id: 'specificity-calculator',
-  name: 'Which CSS Rule Wins? (Specificity)',
+  name: 'CSS Specificity Calculator',
   category: 'CSS & Colour',
   description: 'Calculate CSS selector specificity as (ID, Class/Attr/Pseudo-class, Element/Pseudo-element).',
-  keywords: ['css specificity calculator', 'css', 'specificity', 'selector', 'cascade', 'weight', 'id', 'class'],
+  keywords: ['Which CSS Rule Wins? (Specificity)', 'css specificity calculator', 'css', 'specificity', 'selector', 'cascade', 'weight', 'id', 'class'],
   kind: 'text',
   reference: SPECIFICITY_REFERENCE,
   inputMode: 'compact',

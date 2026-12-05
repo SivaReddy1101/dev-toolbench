@@ -33,10 +33,10 @@ function formatUsd(amount: number): string {
 
 const aiCostCalculatorTool: TextToolDefinition = {
   id: 'ai-cost-calculator',
-  name: 'AI Usage Cost Calculator',
+  name: 'AI Cost Calculator',
   category: 'AI Helpers',
   description: 'Compare API costs across major LLMs and a custom editable pricing model.',
-  keywords: ['ai cost calculator', 'ai', 'cost', 'pricing', 'calculator', 'openai', 'claude', 'gemini', 'tokens', 'budget'],
+  keywords: ['AI Usage Cost Calculator', 'ai cost calculator', 'ai', 'cost', 'pricing', 'calculator', 'openai', 'claude', 'gemini', 'tokens', 'budget'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

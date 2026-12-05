@@ -49,10 +49,10 @@ const PORT_ENTRIES: PortEntry[] = [
 
 const tool: TextToolDefinition = {
   id: 'port-reference',
-  name: 'Common Port Numbers',
-  category: 'Network & API',
+  name: 'Port Number Lookup',
+  category: 'IP & Network',
   description: 'Search and filter common TCP/UDP network ports and services.',
-  keywords: ['well-known port reference', 'port', 'tcp', 'udp', 'ssh', 'http', 'https', 'dns', 'postgres', 'redis', 'network'],
+  keywords: ['Common Port Numbers', 'well-known port reference', 'port', 'tcp', 'udp', 'ssh', 'http', 'https', 'dns', 'postgres', 'redis', 'network'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

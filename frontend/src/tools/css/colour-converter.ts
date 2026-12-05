@@ -222,10 +222,10 @@ function formatColourBlock(rgb: RGB, label?: string): string {
 
 const colourConverter: TextToolDefinition = {
   id: 'colour-converter',
-  name: 'Colour Converter (HEX, RGB, HSL) & Contrast Check',
+  name: 'Colour Converter & Contrast Checker',
   category: 'CSS & Colour',
   description: 'Convert between HEX, RGB, HSL, and CMYK, and calculate WCAG contrast ratio for two colours.',
-  keywords: ['colour converter & wcag contrast', 'colour', 'color', 'hex', 'rgb', 'hsl', 'cmyk', 'wcag', 'contrast', 'accessibility'],
+  keywords: ['Colour Converter (HEX, RGB, HSL) & Contrast Check', 'colour converter & wcag contrast', 'colour', 'color', 'hex', 'rgb', 'hsl', 'cmyk', 'wcag', 'contrast', 'accessibility'],
   kind: 'text',
   inputMode: 'compact',
   inputLabel: 'Colour (or 2 colours separated by comma/newline for WCAG contrast)',

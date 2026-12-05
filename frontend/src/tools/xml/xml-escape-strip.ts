@@ -59,10 +59,10 @@ function stripXmlComments(input: string): { output: string; removedCount: number
 
 const xmlEscapeStripTool: TextToolDefinition = {
   id: 'xml-escape-strip',
-  name: 'XML Escape / Remove Comments',
-  category: 'XML Workbench',
+  name: 'XML Escape & Comment Remover',
+  category: 'XML Tools',
   description: 'Escape or unescape XML entities, or strip <!-- comments --> from XML.',
-  keywords: ['xml escape / strip comments', 'xml', 'escape', 'unescape', 'entities', 'strip', 'comments', 'sanitize'],
+  keywords: ['XML Escape / Remove Comments', 'xml escape / strip comments', 'xml', 'escape', 'unescape', 'entities', 'strip', 'comments', 'sanitize'],
   kind: 'text',
   inputLabel: 'Input Text / XML',
   outputLabel: 'Output',

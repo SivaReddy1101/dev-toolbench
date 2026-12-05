@@ -122,11 +122,11 @@ function convertHtmlToJsx(html: string): string {
 
 const htmlToJsxTool: TextToolDefinition = {
   id: 'html-to-jsx',
-  name: 'HTML → React JSX',
-  category: 'Data Conversion',
+  name: 'HTML to JSX Converter',
+  category: 'HTML, Markdown & Tables',
   description:
     'Convert HTML to React JSX (className, htmlFor, self-closing void tags, inline style objects).',
-  keywords: ['html → jsx', 'html', 'jsx', 'react', 'classname', 'style', 'convert'],
+  keywords: ['HTML → React JSX', 'html → jsx', 'html', 'jsx', 'react', 'classname', 'style', 'convert'],
   kind: 'text',
   allowSwap: false,
   options: [

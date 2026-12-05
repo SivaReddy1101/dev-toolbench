@@ -26,10 +26,10 @@ function decodeBinaryToText(input: string): string {
 
 const textBinaryTool: TextToolDefinition = {
   id: 'text-binary',
-  name: 'Text ↔ Binary (0s and 1s)',
+  name: 'Text to Binary Converter',
   category: 'Encoding & Decoding',
   description: 'Convert UTF-8 text to 8-bit binary representation or decode binary back to text.',
-  keywords: ['text <-> binary', 'binary', 'bits', '01', 'utf8', 'encode', 'decode'],
+  keywords: ['Text ↔ Binary (0s and 1s)', 'text <-> binary', 'binary', 'bits', '01', 'utf8', 'encode', 'decode'],
   kind: 'text',
   inputPlaceholder: 'Enter text or 8-bit binary (e.g. 01001000 01101001)...',
   options: [

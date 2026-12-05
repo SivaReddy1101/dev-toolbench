@@ -24,10 +24,10 @@ function describeTriplet(digit: number): string {
 
 const tool: TextToolDefinition = {
   id: 'chmod-calculator',
-  name: 'Linux File Permissions (chmod 755…)',
-  category: 'DevOps',
+  name: 'chmod Permission Calculator',
+  category: 'Shell, Git & Scheduling',
   description: 'Convert between octal (e.g. 755), symbolic (e.g. rwxr-xr-x), and chmod commands.',
-  keywords: ['chmod permissions calculator', 'chmod', 'permissions', 'octal', 'symbolic', 'unix', 'linux', 'rwx'],
+  keywords: ['Linux File Permissions (chmod 755…)', 'chmod permissions calculator', 'chmod', 'permissions', 'octal', 'symbolic', 'unix', 'linux', 'rwx'],
   kind: 'text',
   reference: CHMOD_REFERENCE,
   inputMode: 'line',

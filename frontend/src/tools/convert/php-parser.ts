@@ -220,10 +220,10 @@ function parsePrintR(input: string): unknown {
 
 const phpParserTool: TextToolDefinition = {
   id: 'php-parser',
-  name: 'PHP print_r / var_dump → JSON',
+  name: 'PHP print_r & var_dump to JSON',
   category: 'Data Conversion',
   description: 'Parse PHP print_r() or var_dump() output into formatted JSON.',
-  keywords: ['php', 'print_r', 'var_dump', 'json', 'array', 'object', 'parse'],
+  keywords: ['PHP print_r / var_dump → JSON', 'php', 'print_r', 'var_dump', 'json', 'array', 'object', 'parse'],
   kind: 'text',
   allowSwap: false,
   options: [

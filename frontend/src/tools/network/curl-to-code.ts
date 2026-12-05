@@ -156,10 +156,10 @@ function toNodeAxios(req: ParsedCurlRequest): string {
 
 const tool: TextToolDefinition = {
   id: 'curl-to-code',
-  name: 'cURL → Code (Python, Go, C#…)',
-  category: 'Network & API',
+  name: 'cURL to Code Converter',
+  category: 'HTTP & APIs',
   description: 'Convert cURL commands to Python requests, Go net/http, C# HttpClient, or Node axios.',
-  keywords: ['curl to code generator', 'curl', 'python', 'requests', 'go', 'golang', 'csharp', 'c#', 'axios', 'node', 'codegen'],
+  keywords: ['cURL → Code (Python, Go, C#…)', 'curl to code generator', 'curl', 'python', 'requests', 'go', 'golang', 'csharp', 'c#', 'axios', 'node', 'codegen'],
   kind: 'text',
   allowSwap: false,
   inputLabel: 'cURL Command',

@@ -80,10 +80,10 @@ const BOOLEAN_FLAGS = new Set([
 
 const tool: TextToolDefinition = {
   id: 'docker-run-to-compose',
-  name: 'docker run Command → Compose File',
-  category: 'DevOps',
+  name: 'docker run to Compose Converter',
+  category: 'Config File Generators',
   description: 'Convert a docker run CLI command into a structured compose.yml service definition.',
-  keywords: ['docker run to compose.yml', 'docker', 'run', 'compose', 'yaml', 'convert', 'cli'],
+  keywords: ['docker run Command → Compose File', 'docker run to compose.yml', 'docker', 'run', 'compose', 'yaml', 'convert', 'cli'],
   kind: 'text',
   options: [
     {

@@ -3,7 +3,7 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 const tool: TextToolDefinition = {
   id: 'conventional-commit',
   name: 'Git Commit Message Builder',
-  category: 'DevOps',
+  category: 'Shell, Git & Scheduling',
   description: 'Build standardized Conventional Commit messages with type, scope, breaking changes, and body.',
   keywords: ['conventional commit builder', 'git', 'commit', 'conventional', 'feat', 'fix', 'chore', 'semver', 'changelog'],
   kind: 'text',

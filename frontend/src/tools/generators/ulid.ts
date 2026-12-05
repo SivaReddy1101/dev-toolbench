@@ -65,10 +65,10 @@ export function generateMonotonicUlids(count: number, nowMs: number = Date.now()
 
 const ulidTool: TextToolDefinition = {
   id: 'ulid-generator',
-  name: 'ULID Generator (sortable IDs)',
-  category: 'Generators',
+  name: 'ULID Generator',
+  category: 'Generators & IDs',
   description: 'Generate lexicographically sortable Crockford Base32 ULIDs.',
-  keywords: ['ulid generator', 'ulid', 'id', 'identifier', 'monotonic', 'base32', 'crockford', 'sortable'],
+  keywords: ['ULID Generator (sortable IDs)', 'ulid generator', 'ulid', 'id', 'identifier', 'monotonic', 'base32', 'crockford', 'sortable'],
   kind: 'text',
   generatorMode: true,
   outputLabel: 'Generated ULIDs',

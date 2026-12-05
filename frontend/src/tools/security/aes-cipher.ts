@@ -56,11 +56,11 @@ async function deriveAesKey(
 
 const aesCipherTool: TextToolDefinition = {
   id: 'aes-cipher',
-  name: 'Encrypt / Decrypt Text (AES)',
-  category: 'Security',
+  name: 'AES Encryption & Decryption',
+  category: 'Encryption & Keys',
   description:
     'Encrypt and decrypt text using AES-GCM or AES-CBC with PBKDF2-SHA256 key derivation (Base64 salt:iv:ciphertext).',
-  keywords: ['aes encrypt / decrypt', 'aes', 'gcm', 'cbc', 'encrypt', 'decrypt', 'cipher', 'pbkdf2', 'webcrypto'],
+  keywords: ['Encrypt / Decrypt Text (AES)', 'aes encrypt / decrypt', 'aes', 'gcm', 'cbc', 'encrypt', 'decrypt', 'cipher', 'pbkdf2', 'webcrypto'],
   kind: 'text',
   inputLabel: 'Plaintext or Ciphertext (salt:iv:ciphertext)',
   outputLabel: 'Result',

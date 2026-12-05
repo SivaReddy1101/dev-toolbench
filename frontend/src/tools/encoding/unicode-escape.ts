@@ -32,10 +32,10 @@ function unescapeUnicode(input: string): string {
 
 const unicodeEscapeTool: TextToolDefinition = {
   id: 'unicode-escape',
-  name: 'Unicode Escapes ↔ Text (\\u00e9)',
+  name: 'Unicode Escape & Unescape',
   category: 'Encoding & Decoding',
   description: 'Escape text to \\uXXXX / \\u{XXXXX} sequences or unescape back to text.',
-  keywords: ['unicode escape / unescape', 'unicode', 'escape', 'unescape', 'codepoint', 'utf16'],
+  keywords: ['Unicode Escapes ↔ Text (\\u00e9)', 'unicode escape / unescape', 'unicode', 'escape', 'unescape', 'codepoint', 'utf16'],
   kind: 'text',
   inputPlaceholder: 'Enter text or \\uXXXX / \\u{XXXXX} escapes...',
   options: [

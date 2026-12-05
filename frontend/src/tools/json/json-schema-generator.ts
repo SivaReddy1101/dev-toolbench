@@ -98,10 +98,10 @@ function mergeSchemas(schemas: JsonSchemaNode[]): JsonSchemaNode {
 
 const jsonSchemaGeneratorTool: TextToolDefinition = {
   id: 'json-schema-generator',
-  name: 'JSON → JSON Schema',
+  name: 'JSON Schema Generator',
   category: 'JSON Tools',
   description: 'Generate a Draft-07 JSON Schema from sample JSON data.',
-  keywords: ['json schema generator', 'json', 'schema', 'draft-07', 'generate', 'infer', 'types'],
+  keywords: ['JSON → JSON Schema', 'json schema generator', 'json', 'schema', 'draft-07', 'generate', 'infer', 'types'],
   kind: 'text',
   inputPlaceholder: 'Paste sample JSON here, e.g. {"id":1,"name":"Alice","tags":["dev"]}',
   outputPlaceholder: 'Generated JSON Schema will appear here...',

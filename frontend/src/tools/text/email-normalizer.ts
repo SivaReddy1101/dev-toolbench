@@ -17,11 +17,11 @@ export function normalizeEmail(email: string, opts: { plus: boolean; dots: boole
 
 const tool: TextToolDefinition = {
   id: 'email-normalizer',
-  name: 'Email Address Normaliser (Find Same Inbox)',
-  category: 'Text Utilities',
+  name: 'Email Address Normaliser',
+  category: 'Text Analysis & Compare',
   description:
     'Reduce email addresses to the inbox they really reach: removes +tags (and Yahoo -tags), Gmail dots, googlemail.com and case. Useful for spotting duplicate sign-ups.',
-  keywords: ['email normalizer', 'email', 'normalize', 'gmail dots', 'plus addressing', 'duplicate accounts', 'canonical'],
+  keywords: ['Email Address Normaliser (Find Same Inbox)', 'email normalizer', 'email', 'normalize', 'gmail dots', 'plus addressing', 'duplicate accounts', 'canonical'],
   kind: 'text',
   inputPlaceholder: 'One email address per line',
   examples: [{ label: 'Gmail variants', input: 'John.Doe+news@gmail.com\njohndoe@googlemail.com\nJ.O.H.N.D.O.E@Gmail.com\nalice+test@outlook.com' }],

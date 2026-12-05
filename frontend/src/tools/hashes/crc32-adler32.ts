@@ -38,10 +38,10 @@ function formatHex32(value: number, uppercase: boolean): string {
 
 const crc32Adler32Tool: TextToolDefinition = {
   id: 'crc32-adler32',
-  name: 'CRC32 / Adler-32 Checksum',
+  name: 'CRC32 & Adler-32 Checksum',
   category: 'Hashes',
   description: 'Compute IEEE 802.3 CRC32 and RFC 1950 Adler-32 checksums of UTF-8 text.',
-  keywords: ['crc32 & adler-32 checksum', 'crc32', 'adler32', 'checksum', 'crc', 'hash'],
+  keywords: ['CRC32 / Adler-32 Checksum', 'crc32 & adler-32 checksum', 'crc32', 'adler32', 'checksum', 'crc', 'hash'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

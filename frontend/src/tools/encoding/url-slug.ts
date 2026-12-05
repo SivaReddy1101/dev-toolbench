@@ -12,10 +12,10 @@ function toUrlSlug(input: string, separator: '-' | '_', lowercase: boolean): str
 
 const urlSlugTool: TextToolDefinition = {
   id: 'url-slug',
-  name: 'Title → URL Slug',
+  name: 'URL Slug Generator',
   category: 'Encoding & Decoding',
   description: 'Convert titles or text into clean URL slugs with accent stripping.',
-  keywords: ['url slug generator', 'slug', 'url', 'permalink', 'kebab', 'snake', 'normalize'],
+  keywords: ['Title → URL Slug', 'url slug generator', 'slug', 'url', 'permalink', 'kebab', 'snake', 'normalize'],
   kind: 'text',
   inputMode: 'line',
   allowSwap: false,

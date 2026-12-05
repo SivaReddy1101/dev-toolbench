@@ -61,11 +61,11 @@ const COMMON: [string, string, string][] = [
 
 const tool: TextToolDefinition = {
   id: 'date-format',
-  name: 'Date Format Builder (yyyy-MM-dd…)',
-  category: 'Date & Numbers',
+  name: 'Date Format Builder',
+  category: 'Date & Time',
   description:
     'Format a date with a pattern (yyyy-MM-dd HH:mm…), see common formats, and get the matching format codes for strftime, Java/.NET and JavaScript libraries.',
-  keywords: ['date format builder', 'date', 'format', 'strftime', 'pattern', 'moment', 'date-fns', 'simpledateformat', 'tostring', 'datetime'],
+  keywords: ['Date Format Builder (yyyy-MM-dd…)', 'date format builder', 'date', 'format', 'strftime', 'pattern', 'moment', 'date-fns', 'simpledateformat', 'tostring', 'datetime'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'Date',

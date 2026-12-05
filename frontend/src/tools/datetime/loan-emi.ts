@@ -10,7 +10,7 @@ export function emi(principal: number, annualRate: number, months: number): numb
 const tool: TextToolDefinition = {
   id: 'loan-emi',
   name: 'Loan EMI Calculator',
-  category: 'Date & Numbers',
+  category: 'Numbers & Maths',
   description: 'Monthly instalment (EMI), total interest and a month-by-month or yearly repayment schedule.',
   keywords: ['loan / emi calculator', 'loan', 'emi', 'mortgage', 'interest', 'amortization', 'amortisation', 'instalment', 'repayment'],
   kind: 'text',

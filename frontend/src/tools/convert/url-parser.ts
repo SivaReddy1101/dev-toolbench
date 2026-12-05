@@ -17,10 +17,10 @@ function extractQueryParams(searchParams: URLSearchParams): Record<string, strin
 
 const urlParserTool: TextToolDefinition = {
   id: 'url-parser',
-  name: 'Break a URL into Parts',
-  category: 'Data Conversion',
+  name: 'URL Parser & Builder',
+  category: 'HTTP & APIs',
   description: 'Parse a URL into protocol, host, port, pathname, hash, and query parameters JSON.',
-  keywords: ['url parser', 'url', 'uri', 'parse', 'query', 'protocol', 'host', 'pathname', 'hash'],
+  keywords: ['Break a URL into Parts', 'url parser', 'url', 'uri', 'parse', 'query', 'protocol', 'host', 'pathname', 'hash'],
   kind: 'text',
   inputMode: 'line',
   allowSwap: false,

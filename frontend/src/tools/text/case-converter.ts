@@ -86,11 +86,11 @@ function convertLine(line: string, target: Exclude<CaseType, 'all'>): string {
 
 const caseConverterTool: TextToolDefinition = {
   id: 'case-converter',
-  name: 'Change Case (camelCase, snake_case…)',
-  category: 'Text Utilities',
+  name: 'Case Converter',
+  category: 'Text Editing',
   description:
     'Convert text between camelCase, snake_case, kebab-case, PascalCase, Title Case, UPPER CASE, lower case, and CONSTANT_CASE.',
-  keywords: ['case converter', 
+  keywords: ['Change Case (camelCase, snake_case…)', 'case converter', 
     'case',
     'camelCase',
     'snake_case',

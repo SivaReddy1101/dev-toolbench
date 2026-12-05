@@ -28,10 +28,10 @@ function shuffleArray<T>(items: T[]): T[] {
 
 const randomiserTool: TextToolDefinition = {
   id: 'randomiser',
-  name: 'Pick Random Items / Shuffle / Random Numbers',
-  category: 'Generators',
+  name: 'Random Picker & Shuffler',
+  category: 'Generators & IDs',
   description: 'Shuffle lines, pick random items from a list, or generate random integers in a range.',
-  keywords: ['randomiser', 'random', 'shuffle', 'pick', 'sample', 'numbers', 'dice', 'lottery'],
+  keywords: ['Pick Random Items / Shuffle / Random Numbers', 'randomiser', 'random', 'shuffle', 'pick', 'sample', 'numbers', 'dice', 'lottery'],
   kind: 'text',
   inputPlaceholder: 'Enter one item per line (ignored in Random Numbers mode)...',
   outputPlaceholder: 'Randomised output will appear here...',

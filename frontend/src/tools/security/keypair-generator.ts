@@ -13,11 +13,11 @@ function arrayBufferToPem(buffer: ArrayBuffer, label: 'PUBLIC KEY' | 'PRIVATE KE
 
 const keypairGeneratorTool: TextToolDefinition = {
   id: 'keypair-generator',
-  name: 'Public / Private Key Generator (RSA, EC)',
-  category: 'Security',
+  name: 'RSA & EC Key Pair Generator',
+  category: 'Encryption & Keys',
   description:
     'Generate RSA-2048/4096 or ECDSA P-256/P-384 asymmetric key pairs in SPKI/PKCS#8 PEM format using WebCrypto.',
-  keywords: ['key pair generator (pem)', 'keypair', 'rsa', 'ecdsa', 'p256', 'p384', 'pem', 'spki', 'pkcs8', 'generate'],
+  keywords: ['Public / Private Key Generator (RSA, EC)', 'key pair generator (pem)', 'keypair', 'rsa', 'ecdsa', 'p256', 'p384', 'pem', 'spki', 'pkcs8', 'generate'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

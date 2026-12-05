@@ -12,10 +12,10 @@ function bytesToHex(bytes: Uint8Array, uppercase: boolean): string {
 
 const hashGeneratorTool: TextToolDefinition = {
   id: 'hash-generator',
-  name: 'Text Hash (MD5, SHA-1, SHA-256, SHA-512)',
+  name: 'Hash Generator (MD5, SHA-256)',
   category: 'Hashes',
   description: 'Compute MD5, SHA-1, SHA-256, and SHA-512 cryptographic digests of UTF-8 text.',
-  keywords: ['hash generator (md5 / sha-1 / sha-2)', 'hash', 'md5', 'sha1', 'sha256', 'sha512', 'digest', 'checksum'],
+  keywords: ['Text Hash (MD5, SHA-1, SHA-256, SHA-512)', 'hash generator (md5 / sha-1 / sha-2)', 'hash', 'md5', 'sha1', 'sha256', 'sha512', 'digest', 'checksum'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

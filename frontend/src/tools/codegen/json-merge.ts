@@ -48,10 +48,10 @@ function deepMergeValue(
 
 const jsonMergeTool: TextToolDefinition = {
   id: 'json-merge',
-  name: 'Merge Two JSON Objects',
-  category: 'Code Generation',
+  name: 'JSON Merger',
+  category: 'JSON Tools',
   description: 'Deep-merge two or more JSON objects separated by "---" or provided as a JSON array.',
-  keywords: ['json deep merge', 'json', 'merge', 'deep merge', 'combine', 'objects', 'diff'],
+  keywords: ['Merge Two JSON Objects', 'json deep merge', 'json', 'merge', 'deep merge', 'combine', 'objects', 'diff'],
   kind: 'text',
   inputLabel: 'JSON Documents (separated by --- or JSON array)',
   outputLabel: 'Merged JSON',

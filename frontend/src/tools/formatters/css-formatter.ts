@@ -169,10 +169,10 @@ function minifyCss(css: string): string {
 
 const cssFormatterTool: TextToolDefinition = {
   id: 'css-formatter',
-  name: 'CSS Pretty Print / Beautify & Minify',
-  category: 'Formatters',
+  name: 'CSS Formatter & Minifier',
+  category: 'Code Formatters',
   description: 'Format or minify CSS stylesheets.',
-  keywords: ['css formatter', 'css', 'format', 'minify', 'stylesheet', 'beautify', 'pretty'],
+  keywords: ['CSS Pretty Print / Beautify & Minify', 'css formatter', 'css', 'format', 'minify', 'stylesheet', 'beautify', 'pretty'],
   kind: 'text',
   inputPlaceholder: 'Paste CSS here, e.g. body{margin:0;color:#333}',
   outputPlaceholder: 'Formatted CSS will appear here...',

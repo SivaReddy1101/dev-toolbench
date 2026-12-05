@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'systemd-generator',
-  name: 'Linux Service File Maker (systemd)',
-  category: 'DevOps',
+  name: 'systemd Service File Generator',
+  category: 'Config File Generators',
   description: 'Generate Linux systemd .service unit files for background daemons and web services.',
-  keywords: ['systemd service generator', 'systemd', 'service', 'unit', 'linux', 'daemon', 'systemctl'],
+  keywords: ['Linux Service File Maker (systemd)', 'systemd service generator', 'systemd', 'service', 'unit', 'linux', 'daemon', 'systemctl'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

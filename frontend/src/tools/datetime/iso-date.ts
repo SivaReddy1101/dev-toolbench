@@ -33,10 +33,10 @@ function toRfc2822Utc(date: Date): string {
 
 const isoDateTool: TextToolDefinition = {
   id: 'iso-date',
-  name: 'Date in Every Format (ISO, RFC, Local)',
-  category: 'Date & Numbers',
+  name: 'Date Format Converter (ISO, RFC)',
+  category: 'Date & Time',
   description: 'Parse any date string and output ISO 8601, RFC 2822, UTC, Unix seconds, and Unix milliseconds.',
-  keywords: ['iso / rfc date formatter', 'iso', '8601', 'rfc', '2822', 'date', 'utc', 'unix', 'format'],
+  keywords: ['Date in Every Format (ISO, RFC, Local)', 'iso / rfc date formatter', 'iso', '8601', 'rfc', '2822', 'date', 'utc', 'unix', 'format'],
   kind: 'text',
   inputMode: 'line',
   inputPlaceholder: 'Enter a date string (e.g. 2025-03-15 14:30:00Z or Mar 15, 2025)...',

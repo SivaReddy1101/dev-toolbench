@@ -112,11 +112,11 @@ function runVigenere(text: string, key: string, decrypt: boolean): string {
 
 const legacyCiphersTool: TextToolDefinition = {
   id: 'legacy-ciphers',
-  name: 'Old Ciphers (RC4, XOR, Vigenère)',
-  category: 'Security',
+  name: 'Classic Ciphers (Vigenère, XOR)',
+  category: 'Encryption & Keys',
   description:
     'Encrypt or decrypt using RC4, repeating-key XOR, or Vigenère. INSECURE — for legacy compatibility, education, and CTF challenges only.',
-  keywords: ['legacy ciphers (rc4 / xor / vigenère)', 'rc4', 'xor', 'vigenere', 'cipher', 'legacy', 'ctf', 'insecure'],
+  keywords: ['Old Ciphers (RC4, XOR, Vigenère)', 'legacy ciphers (rc4 / xor / vigenère)', 'rc4', 'xor', 'vigenere', 'cipher', 'legacy', 'ctf', 'insecure'],
   kind: 'text',
   inputLabel: 'Input Text / Ciphertext',
   outputLabel: 'Output',

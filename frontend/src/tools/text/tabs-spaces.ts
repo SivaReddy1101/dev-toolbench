@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tabsSpacesTool: TextToolDefinition = {
   id: 'tabs-spaces',
-  name: 'Tabs ↔ Spaces',
-  category: 'Text Utilities',
+  name: 'Tabs & Spaces Converter',
+  category: 'Text Editing',
   description: 'Convert tabs to spaces or spaces to tabs using a configurable tab size.',
-  keywords: ['tabs & spaces converter', 'tabs', 'spaces', 'indent', 'indentation', 'convert'],
+  keywords: ['Tabs ↔ Spaces', 'tabs & spaces converter', 'tabs', 'spaces', 'indent', 'indentation', 'convert'],
   kind: 'text',
   inputPlaceholder: 'Paste indented text here...',
   outputPlaceholder: 'Converted text will appear here...',

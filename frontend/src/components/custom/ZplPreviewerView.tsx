@@ -2,149 +2,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate';
 import {
   AlignLeft,
+  ArrowRightLeft,
   Download,
   FileDown,
   FileText,
   FolderOpen,
   ImagePlus,
+  LayoutTemplate,
   Link2,
+  Printer,
   RotateCw,
 } from 'lucide-react';
+import { CopyButton } from '../CopyButton';
 import { renderZplLabel, makeBitonal, rotateInto } from '../../utils/zpl-render';
-import {
-  docForToken,
-  formatZpl,
-  imageToGfa,
-  lintZpl,
-  splitLabels,
-  tokenAt,
-  type LintMessage,
-} from '../../utils/zpl';
+import { formatZpl, imageToGfa, lintZpl, splitLabels, type LintMessage } from '../../utils/zpl';
 import { buildImagePdf, canvasToGray } from '../../utils/pdf-lite';
+import { detectLanguage, parseCsv, toZpl, type LabelLanguage } from '../../utils/label-convert';
+import { commandAt, docsFor, INTROS, lintLabelCode } from '../../utils/label-docs';
+import { convertLabel, DESIGNER_IMPORT_KEY, LABEL_HANDOFF_KEY } from '../../utils/label-model';
+import { LABEL_TEMPLATES, templatesFor } from '../../data/label-templates';
+import { BACKEND_URL, callBackend } from '../../utils/backend';
 
-// ── Templates ─────────────────────────────────────────────────────────
-
-interface ZplTemplate {
-  id: string;
-  label: string;
-  widthIn: number;
-  heightIn: number;
-  zpl: string;
-  defaults: Record<string, string>;
-}
-
-const TEMPLATES: ZplTemplate[] = [
-  {
-    id: 'shipping-4x6',
-    label: 'Shipping 4×6"',
-    widthIn: 4,
-    heightIn: 6,
-    zpl: `^XA
-^CI28
-^FO24,24^GB764,1170,4^FS
-^FO24,24^GB764,110,110^FS
-^FO44,52^FR^A0N,56,56^FDPRIORITY SHIPPING^FS
-^FO44,160^A0N,26,26^FDFROM: DEV TOOLBENCH LOGISTICS^FS
-^FO44,195^A0N,24,24^FD100 LOCALHOST AVE, SUITE 8001^FS
-^FO24,245^GB764,3,3^FS
-^FO44,270^A0N,28,28^FDSHIP TO:^FS
-^FO44,310^A0N,44,44^FD{recipient}^FS
-^FO44,365^A0N,32,32^FB480,3,6,L,0^FD{address}\\&{city_state_zip}^FS
-^FO24,520^GB764,3,3^FS
-^FO44,548^A0N,28,28^FDORDER: {order_id}^FS
-^FO44,590^A0N,24,24^FDSERVICE: GROUND · 2 DAY^FS
-^FO560,530^BQN,2,6^FDQA,https://track.local/{tracking}^FS
-^FO24,790^GB764,3,3^FS
-^FO80,830^BY3,2,200^BCN,200,Y,N,N^FD{tracking}^FS
-^FO24,1100^GB764,3,3^FS
-^FO44,1130^A0N,28,28^FDWEIGHT: {weight}^FS
-^FO560,1130^A0N,28,28^FDBOX 1 OF 1^FS
-^XZ`,
-    defaults: {
-      recipient: 'Jane Developer',
-      address: '742 Evergreen Terrace',
-      city_state_zip: 'Springfield, OR 97477',
-      order_id: 'ORD-2026-9482',
-      tracking: '1Z999AA10123456784',
-      weight: '2.4 LB',
-    },
-  },
-  {
-    id: 'product-2x1',
-    label: 'Product 2×1"',
-    widthIn: 2,
-    heightIn: 1,
-    zpl: `^XA
-^FO12,10^GB382,183,2^FS
-^FO24,22^A0N,26,26^FB240,1,0,L,0^FD{product_name}^FS
-^FO262,22^A0N,30,30^FB120,1,0,R,0^FD{price}^FS
-^FO40,62^BY2,2,80^BCN,80,Y,N,N^FD{sku}^FS
-^XZ`,
-    defaults: { product_name: 'USB-C Dock Pro', price: '$49.99', sku: 'SKU-884210' },
-  },
-  {
-    id: 'retail-ean',
-    label: 'Retail EAN-13 2×1.25"',
-    widthIn: 2,
-    heightIn: 1.25,
-    zpl: `^XA
-^FO20,16^A0N,28,28^FD{product_name}^FS
-^FO20,50^A0N,22,22^FD{variant}^FS
-^FO270,16^A0N,34,34^FB110,1,0,R,0^FD{price}^FS
-^FO50,90^BY2^BEN,120,Y,N^FD{ean}^FS
-^XZ`,
-    defaults: { product_name: 'Trail Socks', variant: 'Size M · Navy', price: '£9.50', ean: '590123412345' },
-  },
-  {
-    id: 'asset-tag',
-    label: 'Asset tag 2×1" (Data Matrix)',
-    widthIn: 2,
-    heightIn: 1,
-    zpl: `^XA
-^FO8,8^GB390,187,3,B,2^FS
-^FO20,20^BXN,6,200^FD{asset_id}^FS
-^FO150,26^A0N,24,24^FDPROPERTY OF^FS
-^FO150,54^A0N,30,30^FD{company}^FS
-^FO150,100^A0N,40,40^FD{asset_id}^FS
-^FO150,150^A0N,20,20^FDIf found call {phone}^FS
-^XZ`,
-    defaults: { asset_id: 'IT-004211', company: 'ACME LTD', phone: '555-0100' },
-  },
-  {
-    id: 'address-3.5x1.1',
-    label: 'Address 3.5×1.1"',
-    widthIn: 3.5,
-    heightIn: 1.1,
-    zpl: `^XA
-^FO24,24^A0N,34,34^FD{name}^FS
-^FO24,68^A0N,28,28^FD{company}^FS
-^FO24,106^A0N,26,26^FD{street}^FS
-^FO24,142^A0N,26,26^FD{city_zip}^FS
-^XZ`,
-    defaults: {
-      name: 'Alex Rivera',
-      company: 'Acme Engineering Ltd.',
-      street: '420 Market Street, Fl 4',
-      city_zip: 'San Francisco, CA 94105',
-    },
-  },
-  {
-    id: 'two-labels',
-    label: 'Two labels (multi-label demo)',
-    widthIn: 3,
-    heightIn: 2,
-    zpl: `^XA
-^CF0,40
-^FO30,30^FDBIN A-01^FS
-^FO30,90^BY3^BCN,120,Y,N,N^FDA-01-001^FS
-^XZ
-^XA
-^CF0,40
-^FO30,30^FDBIN A-02^FS
-^FO30,90^BY3^BCN,120,Y,N,N^FDA-02-001^FS
-^XZ`,
-    defaults: {},
-  },
+const LANGS: { id: LabelLanguage; name: string; printers: string; ext: string }[] = [
+  { id: 'zpl', name: 'ZPL', printers: 'Zebra and compatibles', ext: 'zpl' },
+  { id: 'epl', name: 'EPL2', printers: 'Zebra/Eltron LP & TLP 2844, GK/GX in EPL mode', ext: 'epl' },
+  { id: 'tspl', name: 'TSPL', printers: 'TSC and many low-cost thermal printers', ext: 'tspl' },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────
@@ -168,6 +50,7 @@ interface SavedState {
   zpl: string;
   vars: Record<string, string>;
   settings: Settings;
+  lang?: LabelLanguage;
 }
 
 function extractVariables(template: string): string[] {
@@ -204,10 +87,26 @@ function decodeState(encoded: string): SavedState | null {
 
 function readInitialState(): { state: SavedState; templateId: string; remember: boolean } {
   const fallback: SavedState = {
-    zpl: TEMPLATES[0].zpl,
-    vars: TEMPLATES[0].defaults,
+    zpl: LABEL_TEMPLATES[0].code,
+    vars: LABEL_TEMPLATES[0].defaults,
     settings: { dpmm: 8, width: 4, height: 6, unit: 'in', quality: 'grayscale', rotation: 0 },
+    lang: 'zpl',
   };
+  // a label sent from the designer
+  try {
+    const handoff = localStorage.getItem(LABEL_HANDOFF_KEY);
+    if (handoff) {
+      localStorage.removeItem(LABEL_HANDOFF_KEY);
+      const h = JSON.parse(handoff) as { code: string; lang: LabelLanguage; widthIn: number; heightIn: number; dpmm: number };
+      return {
+        state: { zpl: h.code, vars: {}, lang: h.lang, settings: { ...fallback.settings, dpmm: h.dpmm, width: h.widthIn, height: h.heightIn, unit: 'in' } },
+        templateId: 'custom',
+        remember: false,
+      };
+    }
+  } catch {
+    // ignore
+  }
   const hashMatch = window.location.hash.match(/[&#]zpl=([^&]+)/);
   if (hashMatch) {
     const fromLink = decodeState(hashMatch[1]);
@@ -224,7 +123,7 @@ function readInitialState(): { state: SavedState; templateId: string; remember: 
   } catch {
     // ignore broken storage
   }
-  return { state: fallback, templateId: TEMPLATES[0].id, remember: false };
+  return { state: fallback, templateId: LABEL_TEMPLATES[0].id, remember: false };
 }
 
 function downloadBlob(data: BlobPart, type: string, filename: string) {
@@ -257,22 +156,57 @@ export default function ZplPreviewerView() {
   const fileRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
 
+  const [lang, setLang] = useState<LabelLanguage>(initial.state.lang ?? detectLanguage(initial.state.zpl));
+  const [convertTo, setConvertTo] = useState<LabelLanguage | null>(null);
+  const [helpTab, setHelpTab] = useState<'command' | 'all' | 'intro'>('command');
+  const [refQuery, setRefQuery] = useState('');
+  const [csv, setCsv] = useState('');
+  const [printers, setPrinters] = useState<string[] | null>(null);
+  const [printer, setPrinter] = useState('');
+  const csvFileRef = useRef<HTMLInputElement>(null);
+
   const widthDots = toDots(settings.width, settings.unit, settings.dpmm);
   const heightDots = toDots(settings.height, settings.unit, settings.dpmm);
   const variableNames = useMemo(() => extractVariables(zpl), [zpl]);
-  const resolved = useMemo(() => applyVariables(zpl, vars), [zpl, vars]);
+  const effLang: LabelLanguage = lang;
+  const detected = useMemo(() => detectLanguage(zpl), [zpl]);
+  const mismatch = zpl.trim() !== '' && detected !== lang;
+  const langInfo = LANGS.find((l) => l.id === lang)!;
+  const csvRows = useMemo(() => (csv.trim() ? parseCsv(csv) : []), [csv]);
+  const batch = csvRows.length > 0;
+  /** Variables filled in (once per CSV row when batching), in the label's own language. */
+  const filledSource = useMemo(
+    () => (batch ? csvRows.map((row) => applyVariables(zpl, { ...vars, ...row })) : [applyVariables(zpl, vars)]),
+    [zpl, vars, csvRows, batch],
+  );
+  const { resolved, convertWarnings } = useMemo(() => {
+    const parts = filledSource.map((src) => toZpl(src, effLang, settings.dpmm));
+    return { resolved: parts.map((p) => p.zpl).join('\n'), convertWarnings: [...new Set(parts.flatMap((p) => p.warnings))] };
+  }, [filledSource, effLang, settings.dpmm]);
   const labels = useMemo(() => splitLabels(resolved), [resolved]);
   const safeIndex = Math.min(labelIndex, Math.max(0, labels.length - 1));
 
   const lint = useMemo<LintMessage[]>(() => {
+    // line numbers only match the editor for plain ZPL that is not batched
+    if (effLang !== 'zpl' || batch) return [];
     const block = labels[safeIndex];
     if (!block) return [];
     // Values are filled in first, so only variables left empty are reported.
     return lintZpl(block.zpl, widthDots, heightDots, block.start, resolved);
-  }, [labels, safeIndex, resolved, widthDots, heightDots]);
+  }, [labels, safeIndex, resolved, widthDots, heightDots, effLang, batch]);
 
-  const helpToken = useMemo(() => tokenAt(zpl, caret), [zpl, caret]);
-  const helpDoc = helpToken ? docForToken(helpToken) : undefined;
+  const helpToken = useMemo(() => commandAt(zpl, caret, effLang), [zpl, caret, effLang]);
+  const helpDoc = helpToken?.doc;
+  const structureWarnings = useMemo(() => lintLabelCode(zpl, effLang), [zpl, effLang]);
+  const converted = useMemo(
+    // convert the code itself, so {variables} stay variables in the other language
+    () => (convertTo ? convertLabel(zpl, effLang, convertTo, settings.dpmm, widthDots, heightDots) : null),
+    [convertTo, zpl, effLang, settings.dpmm, widthDots, heightDots],
+  );
+  const refDocs = useMemo(() => {
+    const q = refQuery.trim().toLowerCase();
+    return docsFor(effLang).filter((d) => !q || `${d.code} ${d.name} ${d.description}`.toLowerCase().includes(q));
+  }, [effLang, refQuery]);
 
   const renderLabel = useCallback(
     (index: number): HTMLCanvasElement => {
@@ -303,13 +237,13 @@ export default function ZplPreviewerView() {
     if (!remember) return;
     const id = window.setTimeout(() => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ zpl, vars, settings } satisfies SavedState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ zpl, vars, settings, lang } satisfies SavedState));
       } catch {
         // storage full or blocked
       }
     }, 400);
     return () => window.clearTimeout(id);
-  }, [remember, zpl, vars, settings]);
+  }, [remember, zpl, vars, settings, lang]);
 
   useEffect(() => {
     if (!notice) return;
@@ -320,13 +254,41 @@ export default function ZplPreviewerView() {
   const update = (patch: Partial<Settings>) => setSettings((prev) => ({ ...prev, ...patch }));
 
   const selectTemplate = (id: string) => {
-    const t = TEMPLATES.find((x) => x.id === id);
+    const t = LABEL_TEMPLATES.find((x) => x.id === id);
     if (!t) return;
     setTemplateId(id);
-    setZpl(t.zpl);
+    setZpl(t.code);
     setVars(t.defaults);
+    setLang(t.lang);
     setLabelIndex(0);
-    update({ width: t.widthIn, height: t.heightIn, unit: 'in' });
+    // metric TSPL templates are sized in whole millimetres
+    const metric = t.lang === 'tspl' && !Number.isInteger(t.widthIn);
+    update(metric ?{ width: Math.round(t.widthIn * 25.4), height: Math.round(t.heightIn * 25.4), unit: 'mm' } : { width: t.widthIn, height: t.heightIn, unit: 'in' });
+  };
+
+  /** Pick a language. An empty editor, or one still showing an untouched template, gets that language's first template. */
+  const chooseLanguage = (next: LabelLanguage) => {
+    if (next === lang) return;
+    setLang(next);
+    setConvertTo(null);
+    if (!zpl.trim() || templateId !== 'custom') selectTemplate(templatesFor(next)[0].id);
+  };
+
+  /** Replace the editor with the converted code. */
+  const useConverted = () => {
+    if (!converted || !convertTo) return;
+    setZpl(converted.code);
+    setLang(convertTo);
+    setTemplateId('custom');
+    setCsv('');
+    setConvertTo(null);
+    setNotice(`Now editing the ${convertTo.toUpperCase()} version.`);
+  };
+
+  const openInDesigner = () => {
+    const block = splitLabels(resolved)[safeIndex]?.zpl ?? resolved;
+    localStorage.setItem(DESIGNER_IMPORT_KEY, JSON.stringify({ zpl: block, widthDots, heightDots, dpmm: settings.dpmm }));
+    window.location.hash = 'tool=label-designer';
   };
 
   const insertAtCaret = (text: string) => {
@@ -365,13 +327,14 @@ export default function ZplPreviewerView() {
   const onOpenFile = async (file: File) => {
     const text = await file.text();
     setZpl(text);
+    setLang(detectLanguage(text));
     setTemplateId('custom');
     setLabelIndex(0);
     setNotice(`Opened ${file.name}`);
   };
 
   const copyPermalink = async () => {
-    const encoded = encodeState({ zpl, vars, settings });
+    const encoded = encodeState({ zpl, vars, settings, lang });
     const url = `${window.location.origin}${window.location.pathname}#tool=zpl-previewer&zpl=${encoded}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -405,7 +368,66 @@ export default function ZplPreviewerView() {
     downloadBlob(pdf, 'application/pdf', all ? 'labels.pdf' : `label-${safeIndex + 1}.pdf`);
   };
 
-  const warnings = [...lint.filter((l) => l.level === 'warning'), ...renderWarnings.map((m) => ({ line: 0, level: 'warning' as const, message: m }))];
+  /** Print in the browser: one label per page at the label's real size. */
+  const printInBrowser = () => {
+    const swap = settings.rotation % 180 !== 0;
+    const wMm = settings.width * UNIT_TO_MM[settings.unit];
+    const hMm = settings.height * UNIT_TO_MM[settings.unit];
+    const [pw, ph] = swap ? [hMm, wMm] : [wMm, hMm];
+    const imgs = labels.map((_, i) => `<img src="${renderLabel(i).toDataURL('image/png')}">`).join('');
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument!;
+    doc.open();
+    doc.write(`<!doctype html><html><head><style>@page{size:${pw}mm ${ph}mm;margin:0}html,body{margin:0}img{display:block;width:${pw}mm;height:${ph}mm;page-break-after:always;image-rendering:pixelated}</style></head><body>${imgs}</body></html>`);
+    doc.close();
+    const go = () => {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+      window.setTimeout(() => frame.remove(), 1000);
+    };
+    if (doc.readyState === 'complete') window.setTimeout(go, 50);
+    else frame.onload = go;
+  };
+
+  const loadPrinters = async () => {
+    try {
+      const r = await callBackend<{ printers: string[]; error?: string }>('/api/printers');
+      setPrinters(r.printers);
+      const zebraLike = r.printers.find((p) => /zebra|zdesigner|tsc|godex|tsc|label|zd\d|gk|gx|tlp/i.test(p));
+      setPrinter((cur) => cur || zebraLike || r.printers[0] || '');
+      if (!r.printers.length) setNotice(r.error ? `No printers: ${r.error}` : 'No printers are installed in Windows.');
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Could not list printers.');
+    }
+  };
+
+  /** Send the code unchanged to a label printer installed in Windows (via the local backend). */
+  const printRaw = async () => {
+    if (!printer) return;
+    const code = filledSource.join('\n');
+    if (!window.confirm(`Send ${labels.length} label${labels.length === 1 ? '' : 's'} (${effLang.toUpperCase()}) to “${printer}”?`)) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/print/raw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Dev-Toolbench': '1' },
+        body: JSON.stringify({ printer, data: code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Backend error (${res.status})`);
+      setNotice(`Sent ${data.sent} bytes to ${printer}.`);
+    } catch (e) {
+      setNotice(e instanceof TypeError ? 'The local backend is not running, so raw printing is not available. Use Print instead.' : e instanceof Error ? e.message : 'Printing failed.');
+    }
+  };
+
+  const warnings = [
+    ...structureWarnings.map((m) => ({ line: 0, level: 'warning' as const, message: m })),
+    ...lint.filter((l) => l.level === 'warning'),
+    ...convertWarnings.map((m) => ({ line: 0, level: 'warning' as const, message: m })),
+    ...renderWarnings.map((m) => ({ line: 0, level: 'warning' as const, message: m })),
+  ];
   const infos = lint.filter((l) => l.level === 'info');
 
   return (
@@ -413,20 +435,50 @@ export default function ZplPreviewerView() {
       <div className="zpl-grid">
         {/* ── Left: editor and settings ── */}
         <div className="zpl-col">
+          <div className="zpl-langbar">
+            <div className="seg" role="radiogroup" aria-label="Label language">
+              {LANGS.map((l) => (
+                <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} className={lang === l.id ? 'seg-active' : ''} onClick={() => chooseLanguage(l.id)} title={l.printers}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
+            <span className="muted zpl-langbar-note">{langInfo.printers}</span>
+          </div>
+          {mismatch && (
+            <div className="zpl-notice zpl-mismatch">
+              This looks like {detected.toUpperCase()} code, but the editor is set to {lang.toUpperCase()}.
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLang(detected)}>
+                Read it as {detected.toUpperCase()}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  const r = convertLabel(zpl, detected, lang, settings.dpmm, widthDots, heightDots);
+                  setZpl(r.code);
+                  setTemplateId('custom');
+                  if (r.warnings.length) setNotice(r.warnings.join(' '));
+                }}
+              >
+                Convert it to {lang.toUpperCase()}
+              </button>
+            </div>
+          )}
           <section className="pane zpl-editor-pane">
             <div className="pane-header">
               <div className="pane-title-group">
-                <span className="pane-title">ZPL</span>
+                <span className="pane-title">{langInfo.name} code</span>
                 <span className="pane-info">
                   {labels.length} label{labels.length === 1 ? '' : 's'} · {zpl.split('\n').length} lines
                 </span>
               </div>
               <div className="pane-actions">
-                <select className="option-input zpl-template" value={templateId} onChange={(e) => selectTemplate(e.target.value)} aria-label="Template">
+                <select className="option-input zpl-template" value={templateId} onChange={(e) => selectTemplate(e.target.value)} aria-label="Example labels">
                   {templateId === 'custom' && <option value="custom">Your label</option>}
-                  {TEMPLATES.map((t) => (
+                  {templatesFor(lang).map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.label}
+                      Example: {t.label}
                     </option>
                   ))}
                 </select>
@@ -437,8 +489,8 @@ export default function ZplPreviewerView() {
               className="code-textarea zpl-textarea"
               value={zpl}
               spellCheck={false}
-              aria-label="ZPL code"
-              placeholder="^XA ... ^XZ"
+              aria-label={`${langInfo.name} code`}
+              placeholder={INTROS[lang].skeleton}
               onChange={(e) => {
                 setZpl(e.target.value);
                 setTemplateId('custom');
@@ -451,14 +503,21 @@ export default function ZplPreviewerView() {
           </section>
 
           <div className="zpl-toolbar">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZpl(formatZpl(zpl))} title="One field per line">
-              <AlignLeft size={14} /> Format
-            </button>
+            {lang === 'zpl' && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZpl(formatZpl(zpl))} title="One field per line">
+                <AlignLeft size={14} /> Format
+              </button>
+            )}
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ rotation: (settings.rotation + 90) % 360 })}>
               <RotateCw size={14} /> Rotate{settings.rotation ? ` (${settings.rotation}°)` : ''}
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => imageRef.current?.click()}>
-              <ImagePlus size={14} /> Add image
+            {lang === 'zpl' && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => imageRef.current?.click()}>
+                <ImagePlus size={14} /> Add image
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={openInDesigner} title="Edit this label by dragging fields on a canvas">
+              <LayoutTemplate size={14} /> Open in designer
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
               <FolderOpen size={14} /> Open
@@ -480,7 +539,7 @@ export default function ZplPreviewerView() {
             <input
               ref={fileRef}
               type="file"
-              accept=".zpl,.prn,.txt,text/plain"
+              accept=".zpl,.prn,.epl,.tspl,.txt,text/plain"
               hidden
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -593,7 +652,55 @@ export default function ZplPreviewerView() {
           </section>
 
           <section className="zpl-help" aria-live="polite">
-            {helpDoc ? (
+            <div className="seg zpl-help-tabs" role="tablist" aria-label={`${langInfo.name} help`}>
+              <button type="button" role="tab" aria-selected={helpTab === 'command'} className={helpTab === 'command' ? 'seg-active' : ''} onClick={() => setHelpTab('command')}>This command</button>
+              <button type="button" role="tab" aria-selected={helpTab === 'all'} className={helpTab === 'all' ? 'seg-active' : ''} onClick={() => setHelpTab('all')}>{langInfo.name} reference</button>
+              <button type="button" role="tab" aria-selected={helpTab === 'intro'} className={helpTab === 'intro' ? 'seg-active' : ''} onClick={() => setHelpTab('intro')}>Getting started</button>
+            </div>
+            {helpTab === 'intro' ? (
+              <div className="zpl-intro">
+                <h3 className="zpl-help-title">{INTROS[lang].title}</h3>
+                <p>{INTROS[lang].summary}</p>
+                {INTROS[lang].sections.map((s) => (
+                  <p key={s.heading}>
+                    <strong>{s.heading}.</strong> {s.text}
+                  </p>
+                ))}
+                <p className="muted">A minimal label:</p>
+                <pre className="zpl-ref-code">{INTROS[lang].skeleton}</pre>
+                <div className="zpl-toolbar">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setZpl(INTROS[lang].skeleton); setTemplateId('custom'); setVars({}); }}>Load this into the editor</button>
+                  <span className="muted" style={{ fontSize: 12 }}>More complete examples: the Example list above the editor.</span>
+                </div>
+              </div>
+            ) : helpTab === 'all' ? (
+              <div className="zpl-ref">
+                <input className="option-input" value={refQuery} onChange={(e) => setRefQuery(e.target.value)} placeholder={`Search ${refDocs.length} ${langInfo.name} commands: barcode, box, font…`} aria-label="Search commands" />
+                <div className="zpl-ref-list">
+                  {refDocs.map((d) => (
+                    <details key={d.code} className="zpl-ref-item">
+                      <summary>
+                        <code>{d.code}</code> {d.name}
+                        {d.previewed === false && <span className="badge badge-warn">not drawn in preview</span>}
+                      </summary>
+                      <p>{d.description}</p>
+                      {d.params && d.params.length > 0 && (
+                        <ol className="zpl-help-params">
+                          {d.params.map((p) => <li key={p}>{p}</li>)}
+                        </ol>
+                      )}
+                      {d.example && (
+                        <div className="zpl-ref-example">
+                          <code>{d.example}</code>
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => insertAtCaret(d.example!)}>Insert</button>
+                        </div>
+                      )}
+                    </details>
+                  ))}
+                  {refDocs.length === 0 && <p className="muted">No command matches.</p>}
+                </div>
+              </div>
+            ) : helpDoc ? (
               <>
                 <h3 className="zpl-help-title">
                   <code>{helpDoc.code}</code> {helpDoc.name}
@@ -618,7 +725,7 @@ export default function ZplPreviewerView() {
                 <code>{helpToken.code}</code> is not a command this tool knows.
               </p>
             ) : (
-              <p className="muted">Click on any command in the ZPL to see what it does and what its parameters mean.</p>
+              <p className="muted">Click on any command in the {langInfo.name} code to see what it does and what its parameters mean.</p>
             )}
           </section>
         </div>
@@ -640,6 +747,29 @@ export default function ZplPreviewerView() {
                   </label>
                 ))}
               </div>
+              <details className="zpl-batch" open={batch}>
+                <summary>
+                  Batch: one label per CSV row {batch && <span className="badge">{csvRows.length} rows</span>}
+                </summary>
+                <p className="muted" style={{ fontSize: 12, margin: '6px 0' }}>
+                  Paste rows (comma, tab or semicolon separated) whose first line names the fields: {variableNames.join(', ')}. You can copy straight from Excel.
+                </p>
+                <textarea className="code-textarea zpl-csv" value={csv} onChange={(e) => { setCsv(e.target.value); setLabelIndex(0); }} placeholder={`${variableNames.join(',')}\n…`} spellCheck={false} aria-label="CSV rows" />
+                <div className="zpl-toolbar">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => csvFileRef.current?.click()}>
+                    <FolderOpen size={14} /> Open CSV
+                  </button>
+                  {csv && (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCsv('')}>
+                      Clear
+                    </button>
+                  )}
+                  {batch && csvRows[0] && variableNames.some((v) => !(v in csvRows[0])) && (
+                    <span className="inline-error" style={{ fontSize: 12 }}>Missing columns: {variableNames.filter((v) => !(v in csvRows[0])).join(', ')}</span>
+                  )}
+                </div>
+                <input ref={csvFileRef} type="file" accept=".csv,.tsv,.txt,text/csv" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); e.target.value = ''; }} />
+              </details>
             </section>
           )}
 
@@ -667,10 +797,67 @@ export default function ZplPreviewerView() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadPdf(true)} disabled={labels.length < 2}>
               <FileDown size={14} /> Multi-label PDF
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(resolved, 'text/plain', 'label.zpl')}>
-              <FileText size={14} /> ZPL
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(filledSource.join('\n'), 'text/plain', `label.${langInfo.ext}`)} title={`Save the ${langInfo.name} code with the values filled in`}>
+              <FileText size={14} /> Save .{langInfo.ext}
+            </button>
+            {(variableNames.length > 0 || batch) && <CopyButton text={filledSource.join('\n')} label={batch ? 'Copy all labels' : 'Copy filled code'} />}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={printInBrowser}>
+              <Printer size={14} /> Print
             </button>
           </div>
+          <div className="zpl-toolbar">
+            {printers === null ? (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={loadPrinters} title="Send the code itself to a Zebra / TSC printer installed in Windows">
+                <Printer size={14} /> Send to a label printer…
+              </button>
+            ) : (
+              <>
+                <select className="option-input" style={{ maxWidth: 240 }} value={printer} onChange={(e) => setPrinter(e.target.value)} aria-label="Printer">
+                  {printers.map((p) => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+                <button type="button" className="btn btn-primary btn-sm" onClick={printRaw} disabled={!printer}>
+                  <Printer size={14} /> Send {effLang.toUpperCase()}
+                </button>
+              </>
+            )}
+          </div>
+
+          <section className="zpl-help zpl-convert">
+            <h3 className="zpl-help-title">
+              <ArrowRightLeft size={14} /> Convert to another language
+            </h3>
+            <p className="muted" style={{ fontSize: 12.5 }}>
+              Your {langInfo.name} stays as it is; conversion only happens when you ask for it here.
+            </p>
+            <div className="zpl-toolbar">
+              {LANGS.filter((l) => l.id !== lang).map((l) => (
+                <button key={l.id} type="button" className={`btn btn-sm ${convertTo === l.id ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setConvertTo(convertTo === l.id ? null : l.id)}>
+                  {langInfo.name} → {l.name}
+                </button>
+              ))}
+            </div>
+            {converted && convertTo && (
+              <>
+                <textarea className="code-textarea zpl-csv" readOnly value={converted.code} aria-label={`Converted ${convertTo.toUpperCase()} code`} spellCheck={false} />
+                {converted.warnings.length > 0 && (
+                  <ul className="zpl-convert-warn">
+                    {converted.warnings.map((w) => <li key={w}>{w}</li>)}
+                  </ul>
+                )}
+                <div className="zpl-toolbar">
+                  <CopyButton text={converted.code} />
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(converted.code, 'text/plain', `label.${LANGS.find((l) => l.id === convertTo)!.ext}`)}>
+                    <Download size={14} /> Save
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={useConverted}>
+                    Edit the {convertTo.toUpperCase()} version
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
 
           <section className={`zpl-lint ${warnings.length ? 'zpl-lint-warn' : ''}`}>
             <h3 className="zpl-help-title">Linter warnings ({warnings.length})</h3>
@@ -691,8 +878,9 @@ export default function ZplPreviewerView() {
             </ul>
           </section>
           <p className="muted zpl-footnote">
-            Rendered offline in your browser: your label data never leaves this machine. Fonts are close matches to the
-            Zebra fonts, so text width can differ slightly from a real printer.
+            Rendered offline in your browser: your label data never leaves this machine. ZPL, EPL and TSPL are all
+            drawn by the same renderer, and your code is sent to the printer exactly as you wrote it. Fonts are close
+            matches to the printer fonts, so text width can differ slightly from a real printer.
           </p>
         </div>
       </div>

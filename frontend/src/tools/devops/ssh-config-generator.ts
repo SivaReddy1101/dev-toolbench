@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'ssh-config-generator',
-  name: 'SSH Config File Maker',
-  category: 'DevOps',
+  name: 'SSH Config Generator',
+  category: 'Config File Generators',
   description: 'Generate ~/.ssh/config host blocks with identity file, port, agent forwarding, and bastion jump host.',
-  keywords: ['ssh config generator', 'ssh', 'config', 'host', 'identityfile', 'proxyjump', 'bastion'],
+  keywords: ['SSH Config File Maker', 'ssh config generator', 'ssh', 'config', 'host', 'identityfile', 'proxyjump', 'bastion'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

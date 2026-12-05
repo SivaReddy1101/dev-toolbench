@@ -78,10 +78,10 @@ function formatEnvValue(val: unknown, quoteStyle: string): string {
 
 const envJsonTool: TextToolDefinition = {
   id: 'env-json',
-  name: '.env File ↔ JSON',
+  name: '.env to JSON Converter',
   category: 'Data Conversion',
   description: 'Convert between .env environment files and JSON objects.',
-  keywords: ['.env ↔ json', 'env', 'dotenv', 'json', 'environment', 'variables', 'config'],
+  keywords: ['.env File ↔ JSON', '.env ↔ json', 'env', 'dotenv', 'json', 'environment', 'variables', 'config'],
   kind: 'text',
   options: [
     {

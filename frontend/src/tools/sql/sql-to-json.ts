@@ -227,10 +227,10 @@ function parseInsertStatements(sql: string): {
 
 const sqlToJsonTool: TextToolDefinition = {
   id: 'sql-to-json',
-  name: 'SQL INSERT → JSON',
+  name: 'SQL INSERT to JSON Converter',
   category: 'SQL',
   description: 'Parse SQL INSERT INTO ... VALUES statements into a JSON array.',
-  keywords: ['sql insert to json', 'sql', 'json', 'insert', 'parse', 'convert', 'values'],
+  keywords: ['SQL INSERT → JSON', 'sql insert to json', 'sql', 'json', 'insert', 'parse', 'convert', 'values'],
   kind: 'text',
   inputLabel: 'SQL INSERT Statements',
   outputLabel: 'JSON Array',

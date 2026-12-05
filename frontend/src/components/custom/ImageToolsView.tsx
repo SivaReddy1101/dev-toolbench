@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { canvasToBlobAny } from '../../utils/image-encode';
 import { Check, Download, Lock, Unlock, Upload } from 'lucide-react';
 
-type ImageFormat = 'image/png' | 'image/jpeg' | 'image/webp';
+type ImageFormat = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/bmp' | 'image/x-icon';
 type VisionFilter = 'none' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'grayscale';
 
 interface DominantColour {
@@ -158,15 +159,12 @@ export default function ImageToolsView() {
     ctx.drawImage(imageEl, 0, 0, width, height);
     applyVisionFilter(ctx, width, height, visionFilter);
 
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return;
+    void canvasToBlobAny(canvas, format, quality)
+      .then((blob) => {
         const kb = blob.size / 1024;
         setEstimatedSize(kb < 1024 ? `${kb.toFixed(1)} KB` : `${(kb / 1024).toFixed(2)} MB`);
-      },
-      format,
-      quality,
-    );
+      })
+      .catch(() => setEstimatedSize(''));
   }, [imageEl, width, height, format, quality, visionFilter]);
 
   const handleWidthChange = (nextW: number) => {
@@ -188,20 +186,15 @@ export default function ImageToolsView() {
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas || !imageEl) return;
-    const ext = format === 'image/png' ? 'png' : format === 'image/jpeg' ? 'jpg' : 'webp';
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${fileName}-${width}x${height}.${ext}`;
-        a.click();
-        URL.revokeObjectURL(url);
-      },
-      format,
-      quality,
-    );
+    const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/bmp': 'bmp', 'image/x-icon': 'ico' }[format];
+    void canvasToBlobAny(canvas, format, quality).then((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${fileName}-${width}x${height}.${ext}`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
   };
 
   const handleCopyHex = async (hex: string) => {
@@ -284,10 +277,12 @@ export default function ImageToolsView() {
               <option value="image/png">PNG</option>
               <option value="image/jpeg">JPEG</option>
               <option value="image/webp">WebP</option>
+              <option value="image/bmp">BMP (Windows bitmap)</option>
+              <option value="image/x-icon">ICO (Windows icon, max 256×256)</option>
             </select>
           </label>
 
-          {format !== 'image/png' && (
+          {(format === 'image/jpeg' || format === 'image/webp') && (
             <label className="option-item">
               <span className="option-label">Quality ({Math.round(quality * 100)}%)</span>
               <input

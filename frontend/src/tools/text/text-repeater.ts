@@ -6,10 +6,10 @@ function unescapeSeparator(sep: string): string {
 
 const textRepeaterTool: TextToolDefinition = {
   id: 'text-repeater',
-  name: 'Repeat Text',
-  category: 'Text Utilities',
+  name: 'Text Repeater',
+  category: 'Text Editing',
   description: 'Repeat input text N times with an optional separator.',
-  keywords: ['text repeater', 'repeat', 'multiply', 'duplicate', 'text', 'times'],
+  keywords: ['Repeat Text', 'text repeater', 'repeat', 'multiply', 'duplicate', 'text', 'times'],
   kind: 'text',
   inputPlaceholder: 'Enter text to repeat...',
   outputPlaceholder: 'Repeated text will appear here...',

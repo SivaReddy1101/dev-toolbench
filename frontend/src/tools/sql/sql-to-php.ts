@@ -213,10 +213,10 @@ function formatPhpValue(value: unknown): string {
 
 const sqlToPhpTool: TextToolDefinition = {
   id: 'sql-to-php',
-  name: 'SQL INSERT → PHP Array',
+  name: 'SQL INSERT to PHP Array Converter',
   category: 'SQL',
   description: 'Convert SQL INSERT INTO ... VALUES statements into PHP associative arrays.',
-  keywords: ['sql insert to php array', 'sql', 'php', 'array', 'insert', 'associative', 'convert'],
+  keywords: ['SQL INSERT → PHP Array', 'sql insert to php array', 'sql', 'php', 'array', 'insert', 'associative', 'convert'],
   kind: 'text',
   inputLabel: 'SQL INSERT Statements',
   outputLabel: 'PHP Associative Array',

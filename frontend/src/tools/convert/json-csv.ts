@@ -84,10 +84,10 @@ function parseCsv(input: string, delimiter: string): string[][] {
 
 const jsonCsvTool: TextToolDefinition = {
   id: 'json-csv',
-  name: 'JSON ↔ CSV',
+  name: 'JSON to CSV Converter',
   category: 'Data Conversion',
   description: 'Convert between JSON arrays and CSV with configurable delimiter and header options.',
-  keywords: ['json', 'csv', 'tsv', 'table', 'spreadsheet', 'convert', 'delimiter'],
+  keywords: ['JSON ↔ CSV', 'json', 'csv', 'tsv', 'table', 'spreadsheet', 'convert', 'delimiter'],
   kind: 'text',
   options: [
     {

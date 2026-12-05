@@ -11,10 +11,10 @@ function unb64(s: string): string {
 
 const tool: TextToolDefinition = {
   id: 'basic-auth',
-  name: 'Basic Auth Header Encode / Decode',
-  category: 'Network & API',
+  name: 'Basic Auth Header Generator',
+  category: 'Passwords, Tokens & Auth',
   description: 'Build an HTTP "Authorization: Basic …" header from user:password, or decode one back. Runs locally.',
-  keywords: ['basic auth header', 'basic auth', 'authorization', 'header', 'http', 'base64', 'credentials', 'decode'],
+  keywords: ['Basic Auth Header Encode / Decode', 'basic auth header', 'basic auth', 'authorization', 'header', 'http', 'base64', 'credentials', 'decode'],
   kind: 'text',
   inputMode: 'line',
   inputPlaceholder: 'user:password   or   Basic dXNlcjpwYXNzd29yZA==',

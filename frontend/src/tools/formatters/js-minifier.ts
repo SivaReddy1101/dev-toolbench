@@ -289,10 +289,10 @@ function formatJs(code: string, indentUnit: string): string {
 
 const jsMinifierTool: TextToolDefinition = {
   id: 'js-minifier',
-  name: 'JavaScript Pretty Print / Beautify & Minify',
-  category: 'Formatters',
+  name: 'JavaScript Formatter & Minifier',
+  category: 'Code Formatters',
   description: 'Minify or format JavaScript and JSON-like code while preserving strings and regexes.',
-  keywords: ['js minifier & formatter', 'js', 'javascript', 'pretty', 'beautify', 'minify', 'format', 'strip', 'comments', 'whitespace'],
+  keywords: ['JavaScript Pretty Print / Beautify & Minify', 'js minifier & formatter', 'js', 'javascript', 'pretty', 'beautify', 'minify', 'format', 'strip', 'comments', 'whitespace'],
   kind: 'text',
   inputPlaceholder: 'Paste JavaScript code here...',
   outputPlaceholder: 'Minified or formatted JavaScript will appear here...',

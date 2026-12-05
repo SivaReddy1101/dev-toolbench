@@ -26,10 +26,10 @@ function decodeBase64ToUtf8(encoded: string): string {
 
 const base64Tool: TextToolDefinition = {
   id: 'base64',
-  name: 'Base64 Encode / Decode',
+  name: 'Base64 Encoder & Decoder',
   category: 'Encoding & Decoding',
   description: 'Encode text to Base64 or decode Base64 back to UTF-8 text.',
-  keywords: ['base64', 'encode', 'decode', 'btoa', 'atob', 'urlsafe'],
+  keywords: ['Base64 Encode / Decode', 'base64', 'encode', 'decode', 'btoa', 'atob', 'urlsafe'],
   kind: 'text',
   inputPlaceholder: 'Enter text to encode or Base64 string to decode...',
   options: [

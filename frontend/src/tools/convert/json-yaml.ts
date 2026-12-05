@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const jsonYamlTool: TextToolDefinition = {
   id: 'json-yaml',
-  name: 'JSON ↔ YAML',
+  name: 'JSON to YAML Converter',
   category: 'Data Conversion',
   description: 'Convert between JSON and YAML formats.',
-  keywords: ['json', 'yaml', 'yml', 'convert', 'config'],
+  keywords: ['JSON ↔ YAML', 'json', 'yaml', 'yml', 'convert', 'config'],
   kind: 'text',
   options: [
     {

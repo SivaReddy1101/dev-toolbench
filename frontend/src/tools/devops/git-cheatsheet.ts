@@ -100,10 +100,10 @@ const SECTIONS: { title: string; items: GitEntry[] }[] = [
 
 const tool: TextToolDefinition = {
   id: 'git-cheatsheet',
-  name: 'Git Commands Cheat Sheet',
-  category: 'DevOps',
+  name: 'Git Cheat Sheet',
+  category: 'Shell, Git & Scheduling',
   description: 'Everyday Git commands with what each does: set up, commit, branch, remote, history, undo, stash and tags. Type to filter.',
-  keywords: ['git cheatsheet', 'git', 'commands', 'undo commit', 'stash', 'rebase', 'reset', 'branch', 'reflog'],
+  keywords: ['Git Commands Cheat Sheet', 'git cheatsheet', 'git', 'commands', 'undo commit', 'stash', 'rebase', 'reset', 'branch', 'reflog'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'docker-compose-generator',
-  name: 'Docker Compose File Maker',
-  category: 'DevOps',
+  name: 'Docker Compose Generator',
+  category: 'Config File Generators',
   description: 'Generate compose.yml for web applications with optional PostgreSQL, Redis, and Nginx presets.',
-  keywords: ['docker compose generator', 'docker', 'compose', 'yaml', 'postgres', 'redis', 'nginx'],
+  keywords: ['Docker Compose File Maker', 'docker compose generator', 'docker', 'compose', 'yaml', 'postgres', 'redis', 'nginx'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

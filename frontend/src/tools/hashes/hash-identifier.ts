@@ -34,10 +34,10 @@ export function identifyHash(hash: string): string[] {
 
 const tool: TextToolDefinition = {
   id: 'hash-identifier',
-  name: 'Which Hash Is This?',
+  name: 'Hash Type Identifier',
   category: 'Hashes',
   description: 'Guess which algorithm made a hash from its length and format: MD5, SHA-1/256/512, bcrypt, Argon2, crypt(3), NTLM and more. One per line.',
-  keywords: ['hash identifier', 'hash', 'identify', 'detect', 'type', 'md5', 'sha', 'bcrypt', 'which hash', 'analyzer'],
+  keywords: ['Which Hash Is This?', 'hash identifier', 'hash', 'identify', 'detect', 'type', 'md5', 'sha', 'bcrypt', 'which hash', 'analyzer'],
   kind: 'text',
   inputMode: 'compact',
   allowSwap: false,

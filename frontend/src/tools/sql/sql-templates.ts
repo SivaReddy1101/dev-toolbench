@@ -60,11 +60,11 @@ function buildDcl(
 
 const sqlTemplatesTool: TextToolDefinition = {
   id: 'sql-templates',
-  name: 'SQL Templates (Procedures, Permissions)',
+  name: 'SQL Procedure & Permission Templates',
   category: 'SQL',
   description:
     'Generate SQL Stored Procedure or GRANT / REVOKE permission templates for PostgreSQL, MySQL, and SQL Server.',
-  keywords: ['sql stored procedure & dcl templates', 'sql', 'template', 'stored procedure', 'grant', 'revoke', 'dcl', 'permissions'],
+  keywords: ['SQL Templates (Procedures, Permissions)', 'sql stored procedure & dcl templates', 'sql', 'template', 'stored procedure', 'grant', 'revoke', 'dcl', 'permissions'],
   kind: 'text',
   generatorMode: true,
   inputLabel: 'Optional Notes (not required)',

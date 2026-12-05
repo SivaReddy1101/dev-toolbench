@@ -44,10 +44,10 @@ export function singularise(word: string): string {
 
 const tool: TextToolDefinition = {
   id: 'pluralise',
-  name: 'Singular ↔ Plural Words',
-  category: 'Text Utilities',
+  name: 'Singular & Plural Converter',
+  category: 'Text Editing',
   description: 'Turn English words (e.g. table or model names) into plurals or singulars, one per line.',
-  keywords: ['pluralise / singularise', 'plural', 'singular', 'pluralize', 'singularize', 'inflect', 'table name', 'english'],
+  keywords: ['Singular ↔ Plural Words', 'pluralise / singularise', 'plural', 'singular', 'pluralize', 'singularize', 'inflect', 'table name', 'english'],
   kind: 'text',
   inputPlaceholder: 'user\ncategory\nperson\nbox\nAddress',
   options: [

@@ -8,10 +8,10 @@ function formatBytes(bytes: number): string {
 
 const tool: TextToolDefinition = {
   id: 'svg-optimiser',
-  name: 'Shrink SVG Files',
-  category: 'Images & Visuals',
+  name: 'SVG Optimiser',
+  category: 'Images',
   description: 'Minify and optimise SVG markup locally using SVGO.',
-  keywords: ['svg optimiser', 'svg', 'svgo', 'optimise', 'optimize', 'minify', 'vector', 'compress'],
+  keywords: ['Shrink SVG Files', 'svg optimiser', 'svg', 'svgo', 'optimise', 'optimize', 'minify', 'vector', 'compress'],
   kind: 'text',
   inputLabel: 'SVG Input',
   outputLabel: 'Optimised SVG',

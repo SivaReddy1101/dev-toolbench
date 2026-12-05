@@ -19,11 +19,11 @@ export function parseRules(text: string): { find: string; replace: string }[] {
 
 const tool: TextToolDefinition = {
   id: 'find-replace',
-  name: 'Find & Replace (Many at Once)',
-  category: 'Text Utilities',
+  name: 'Find & Replace',
+  category: 'Text Editing',
   description:
     'Replace text using one or many rules at once ("old => new" per line), with plain text or regex, whole words and case options.',
-  keywords: ['find & replace (bulk)', 'find', 'replace', 'search', 'substitute', 'bulk', 'regex', 'rename', 'sed'],
+  keywords: ['Find & Replace (Many at Once)', 'find & replace (bulk)', 'find', 'replace', 'search', 'substitute', 'bulk', 'regex', 'rename', 'sed'],
   kind: 'text',
   inputPlaceholder: 'Paste the text to change...',
   options: [

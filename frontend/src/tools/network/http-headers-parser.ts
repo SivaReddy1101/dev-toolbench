@@ -24,10 +24,10 @@ export function parseHeaders(text: string): { start?: string; headers: [string, 
 
 const tool: TextToolDefinition = {
   id: 'http-headers-parser',
-  name: 'Read HTTP Headers (→ JSON)',
-  category: 'Network & API',
+  name: 'HTTP Header Parser',
+  category: 'HTTP & APIs',
   description: 'Paste raw request/response headers (from DevTools or curl -i) to get JSON, a tidy table, and a check of missing security headers.',
-  keywords: ['http headers parser', 'http', 'headers', 'parse', 'raw', 'json', 'curl -i', 'security headers', 'response'],
+  keywords: ['Read HTTP Headers (→ JSON)', 'http headers parser', 'http', 'headers', 'parse', 'raw', 'json', 'curl -i', 'security headers', 'response'],
   kind: 'text',
   inputPlaceholder: 'HTTP/2 200\ncontent-type: text/html; charset=utf-8\ncache-control: max-age=600\nset-cookie: id=1; Secure; HttpOnly',
   options: [

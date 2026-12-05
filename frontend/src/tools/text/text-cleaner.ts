@@ -2,11 +2,11 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const textCleanerTool: TextToolDefinition = {
   id: 'text-cleaner',
-  name: 'Clean Up Text (Spaces, Blank Lines)',
-  category: 'Text Utilities',
+  name: 'Text Cleaner',
+  category: 'Text Editing',
   description:
     'Clean up text by trimming lines, collapsing multiple spaces, removing empty lines, and removing extra line breaks.',
-  keywords: ['text cleaner', 'clean', 'trim', 'whitespace', 'spaces', 'empty lines', 'normalize'],
+  keywords: ['Clean Up Text (Spaces, Blank Lines)', 'text cleaner', 'clean', 'trim', 'whitespace', 'spaces', 'empty lines', 'normalize'],
   kind: 'text',
   inputPlaceholder: 'Paste messy text here...',
   outputPlaceholder: 'Cleaned text will appear here...',

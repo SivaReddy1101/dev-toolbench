@@ -3,10 +3,10 @@ import type { TextToolDefinition } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'user-agent-parser',
-  name: 'Read a Browser User-Agent',
-  category: 'Network & API',
+  name: 'User-Agent Parser',
+  category: 'HTTP & APIs',
   description: 'Parse HTTP User-Agent strings into browser, engine, OS, device, and CPU details.',
-  keywords: ['user-agent parser', 'user-agent', 'ua', 'browser', 'os', 'device', 'parser', 'http'],
+  keywords: ['Read a Browser User-Agent', 'user-agent parser', 'user-agent', 'ua', 'browser', 'os', 'device', 'parser', 'http'],
   kind: 'text',
   allowSwap: false,
   inputLabel: 'User-Agent String',

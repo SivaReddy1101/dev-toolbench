@@ -9,10 +9,10 @@ function splitPaths(raw: string): string[] {
 
 const robotsTxtGenerator: TextToolDefinition = {
   id: 'robots-txt-generator',
-  name: 'robots.txt Maker',
-  category: 'SEO',
+  name: 'robots.txt Generator',
+  category: 'SEO & Website',
   description: 'Generate a standard robots.txt file for search engine crawlers.',
-  keywords: ['robots.txt generator', 'seo', 'robots', 'robots.txt', 'crawler', 'sitemap', 'disallow', 'allow'],
+  keywords: ['robots.txt Maker', 'robots.txt generator', 'seo', 'robots', 'robots.txt', 'crawler', 'sitemap', 'disallow', 'allow'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

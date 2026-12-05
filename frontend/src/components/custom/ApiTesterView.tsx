@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { JsonTable } from '../JsonTable';
 import { Check, Copy, Import, Send } from 'lucide-react';
 import { callBackend } from '../../utils/backend';
 import { parseCurl } from '../../tools/network/curl-parser';
@@ -31,10 +32,20 @@ export default function ApiTesterView() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | undefined>(undefined);
   const [response, setResponse] = useState<ApiProxyResponse | null>(null);
-  const [responseTab, setResponseTab] = useState<'body' | 'headers'>('body');
+  const [responseTab, setResponseTab] = useState<'body' | 'table' | 'headers'>('body');
   const [showCurlImport, setShowCurlImport] = useState<boolean>(false);
   const [curlInput, setCurlInput] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  /** Parsed JSON body, when the response is JSON (enables the Table view). */
+  const responseJson = useMemo(() => {
+    if (!response?.body) return undefined;
+    try {
+      const v = JSON.parse(response.body);
+      return typeof v === 'object' && v !== null ? (v as unknown) : undefined;
+    } catch {
+      return undefined;
+    }
+  }, [response]);
 
   const handleSend = async () => {
     setError(undefined);
@@ -245,6 +256,16 @@ export default function ApiTesterView() {
               >
                 Body
               </button>
+              {responseJson !== undefined && (
+                <button
+                  type="button"
+                  className={`btn btn-sm ${responseTab === 'table' ? 'btn-primary' : 'btn-ghost'}`}
+                  onClick={() => setResponseTab('table')}
+                  title="See the JSON response as a table"
+                >
+                  Table
+                </button>
+              )}
               <button
                 type="button"
                 className={`btn btn-sm ${responseTab === 'headers' ? 'btn-primary' : 'btn-ghost'}`}
@@ -267,7 +288,9 @@ export default function ApiTesterView() {
                 Send a request via the local Python backend to inspect status, timing, headers, and body.
               </p>
             </div>
-          ) : responseTab === 'body' ? (
+          ) : responseTab === 'table' && responseJson !== undefined ? (
+            <JsonTable key={response.elapsed_ms + response.body.length} data={responseJson} />
+          ) : responseTab === 'body' || responseTab === 'table' ? (
             <textarea
               className="code-textarea"
               readOnly

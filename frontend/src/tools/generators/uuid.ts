@@ -35,7 +35,7 @@ export function generateUuidV7(nowMs: number = Date.now()): string {
 const uuidTool: TextToolDefinition = {
   id: 'uuid-generator',
   name: 'UUID / GUID Generator',
-  category: 'Generators',
+  category: 'Generators & IDs',
   description: 'Generate random UUID v4 or time-ordered UUID v7 identifiers.',
   keywords: ['uuid', 'guid', 'v4', 'v7', 'id', 'identifier', 'random'],
   kind: 'text',

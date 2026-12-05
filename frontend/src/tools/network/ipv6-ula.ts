@@ -26,11 +26,11 @@ export function generateUla(mac: string, now = Date.now()): { prefix: string; gl
 
 const tool: TextToolDefinition = {
   id: 'ipv6-ula-generator',
-  name: 'IPv6 Private Network Prefix (ULA) Generator',
-  category: 'Network & API',
+  name: 'IPv6 ULA Prefix Generator',
+  category: 'IP & Network',
   description:
     'Generate a random RFC 4193 Unique Local Address prefix (fdxx:xxxx:xxxx::/48) for a private IPv6 network, with example subnets.',
-  keywords: ['ipv6 ula generator', 'ula', 'unique local address', 'rfc 4193', 'fd00', 'private ipv6', 'subnet'],
+  keywords: ['IPv6 Private Network Prefix (ULA) Generator', 'ipv6 ula generator', 'ula', 'unique local address', 'rfc 4193', 'fd00', 'private ipv6', 'subnet'],
   kind: 'text',
   generatorMode: true,
   inputMode: 'line',

@@ -1,4 +1,6 @@
-import type { TextToolDefinition, ToolOptionValues } from '../types';
+import type { CustomToolDefinition } from '../types';
+import { CODE_TO_ENTITY } from '../../data/html-entity-names';
+import { SYMBOL_NAME } from '../../data/symbols';
 
 const CONTROL_DESCRIPTIONS: Record<number, string> = {
   0: 'NUL (Null)',
@@ -72,7 +74,7 @@ const PRINTABLE_DESCRIPTIONS: Record<number, string> = {
   126: 'Tilde',
 };
 
-function describeChar(code: number): { charDisplay: string; desc: string } {
+export function describeChar(code: number): { charDisplay: string; desc: string } {
   if (code in CONTROL_DESCRIPTIONS) {
     return { charDisplay: '<ctrl>', desc: CONTROL_DESCRIPTIONS[code] };
   }
@@ -95,75 +97,83 @@ function describeChar(code: number): { charDisplay: string; desc: string } {
   };
 }
 
-const asciiTableTool: TextToolDefinition = {
+/** Windows-1252 bytes 0x80–0x9F (where it differs from ISO-8859-1). Empty = unused. */
+const CP1252 = ['€', '', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '', 'Ž', '', '', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '', 'ž', 'Ÿ'];
+
+const ESCAPES: Record<number, string> = { 0: '\\0', 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r', 27: '\\e', 34: '\\"', 39: "\\'", 92: '\\\\' };
+
+const ACCENTS: Record<string, string> = { acute: 'acute', grave: 'grave', circ: 'circumflex', uml: 'diaeresis', tilde: 'tilde', ring: 'ring', cedil: 'cedilla', slash: 'stroke' };
+
+function nameFromEntity(ch: string): string | undefined {
+  const name = CODE_TO_ENTITY.get(ch.codePointAt(0)!);
+  if (!name) return undefined;
+  const m = name.match(/^([A-Za-z])(acute|grave|circ|uml|tilde|ring|cedil|slash)$/);
+  if (m) return `${m[1] === m[1].toUpperCase() ? 'Capital' : 'Small'} ${m[1].toUpperCase()} with ${ACCENTS[m[2]]}`;
+  return undefined;
+}
+
+export type AsciiCharset = 'cp1252' | 'latin1';
+
+export interface AsciiRow {
+  code: number;
+  hex: string;
+  oct: string;
+  bin: string;
+  ch: string;
+  display: string;
+  desc: string;
+  html: string;
+  escape: string;
+  /** How to type it: Ctrl+key for control codes, Alt code on Windows for 128–255. */
+  keys: string;
+  group: 'control' | 'printable' | 'extended';
+}
+
+export function asciiRow(code: number, charset: AsciiCharset = 'cp1252'): AsciiRow {
+  let ch = String.fromCharCode(code);
+  if (code >= 0x80 && code <= 0x9f) ch = charset === 'cp1252' ? CP1252[code - 0x80] : '';
+  const group = code < 32 || code === 127 || (code >= 128 && code < 160 && !ch) ? 'control' : code < 128 ? 'printable' : 'extended';
+  let desc: string;
+  let display: string;
+  if (code < 128) ({ charDisplay: display, desc } = describeChar(code));
+  else if (!ch) {
+    display = '';
+    desc = charset === 'cp1252' ? 'Not used in Windows-1252' : 'C1 control character';
+  } else {
+    display = code === 160 ? '(nbsp)' : code === 173 ? '(soft -)' : ch;
+    desc = SYMBOL_NAME.get(ch) ?? nameFromEntity(ch) ?? (CODE_TO_ENTITY.get(ch.codePointAt(0)!) ?? 'Character');
+  }
+  const cp = ch ? ch.codePointAt(0)! : code;
+  const entity = ch ? CODE_TO_ENTITY.get(cp) : undefined;
+  return {
+    code,
+    hex: `0x${code.toString(16).toUpperCase().padStart(2, '0')}`,
+    oct: code.toString(8).padStart(3, '0'),
+    bin: code.toString(2).padStart(8, '0'),
+    ch,
+    display,
+    desc,
+    html: !ch || (code < 32 && code !== 9 && code !== 10) ? '' : entity ? `&${entity};` : `&#${cp};`,
+    escape: ESCAPES[code] ?? (code < 32 || code === 127 ? `\\x${code.toString(16).padStart(2, '0')}` : cp > 127 ? `\\u${cp.toString(16).toUpperCase().padStart(4, '0')}` : ''),
+    keys: code < 32 ? `Ctrl+${String.fromCharCode(code + 64)}` : code >= 128 && ch && charset === 'cp1252' ? `Alt+0${code}` : '',
+    group,
+  };
+}
+
+export function asciiRows(charset: AsciiCharset = 'cp1252'): AsciiRow[] {
+  return Array.from({ length: 256 }, (_, i) => asciiRow(i, charset));
+}
+
+const asciiTableTool: CustomToolDefinition = {
   id: 'ascii-table',
-  name: 'ASCII Character Table',
-  category: 'Date & Numbers',
-  description: 'Display the ASCII character table (Dec, Hex, Oct, Bin, Char, Description) with optional search filter.',
-  keywords: ['ascii table reference', 'ascii', 'table', 'character', 'hex', 'binary', 'octal', 'decimal', 'code'],
-  kind: 'text',
-  generatorMode: true,
-  outputLabel: 'ASCII Table',
-  options: [
-    {
-      id: 'filter',
-      label: 'Filter (char, hex, dec, or description)',
-      type: 'text',
-      defaultValue: '',
-      placeholder: 'e.g. slash, 0x41, 65, @',
-    },
-    {
-      id: 'includeControl',
-      label: 'Include control characters (0–31, 127)',
-      type: 'boolean',
-      defaultValue: false,
-    },
-  ],
-  run(input: string, options: ToolOptionValues) {
-    try {
-      const includeControl = Boolean(options.includeControl);
-      const filterText = (String(options.filter ?? '') || input).trim().toLowerCase();
-
-      const header = 'Dec   Hex    Oct   Bin        Char    Description';
-      const separator = '--------------------------------------------------------------';
-      const rows: string[] = [];
-
-      const start = includeControl ? 0 : 32;
-      const end = includeControl ? 127 : 126;
-
-      for (let code = start; code <= end; code++) {
-        if (!includeControl && (code < 32 || code === 127)) continue;
-
-        const dec = String(code).padEnd(6);
-        const hex = `0x${code.toString(16).toUpperCase().padStart(2, '0')}`.padEnd(7);
-        const oct = code.toString(8).padStart(3, '0').padEnd(6);
-        const bin = code.toString(2).padStart(8, '0').padEnd(11);
-        const { charDisplay, desc } = describeChar(code);
-
-        const line = `${dec}${hex}${oct}${bin}${charDisplay.padEnd(8)}${desc}`;
-        if (!filterText || line.toLowerCase().includes(filterText)) {
-          rows.push(line);
-        }
-      }
-
-      if (rows.length === 0) {
-        return {
-          output: 'No ASCII characters matched your filter.',
-          info: '0 matches',
-        };
-      }
-
-      return {
-        output: [header, separator, ...rows].join('\n'),
-        info: `${rows.length} character${rows.length === 1 ? '' : 's'}`,
-      };
-    } catch (err) {
-      return {
-        output: '',
-        error: err instanceof Error ? err.message : 'Failed to build ASCII table.',
-      };
-    }
-  },
+  name: 'ASCII Table',
+  category: 'Characters & Symbols',
+  description:
+    'All 256 codes: control characters, printable ASCII and the extended 128–255 set (Windows-1252 or Latin-1), with decimal, hex, octal, binary, HTML code, escape sequence, Ctrl key and Windows Alt code. Search and click to copy.',
+  keywords: ['ASCII Table (0–255, with Extended Characters)', 'ascii table', 'ascii code', 'extended ascii', 'character codes', 'alt codes', 'windows-1252', 'latin-1', 'control characters', 'hex', 'binary', 'octal', 'decimal'],
+  kind: 'custom',
+  options: [],
+  component: () => import('../../components/custom/AsciiTableView'),
 };
 
 export default asciiTableTool;

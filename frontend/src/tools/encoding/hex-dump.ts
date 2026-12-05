@@ -16,10 +16,10 @@ export function hexDump(bytes: Uint8Array, width: number): string {
 
 const tool: TextToolDefinition = {
   id: 'hex-dump',
-  name: 'View Bytes as Hex (Hex Dump)',
+  name: 'Hex Dump Viewer',
   category: 'Encoding & Decoding',
   description: 'Show text (or a loaded file) as a classic hexdump -C view: offset, hex bytes and printable characters.',
-  keywords: ['hex dump viewer', 'hexdump', 'xxd', 'hex', 'bytes', 'binary', 'dump', 'od'],
+  keywords: ['View Bytes as Hex (Hex Dump)', 'hex dump viewer', 'hexdump', 'xxd', 'hex', 'bytes', 'binary', 'dump', 'od'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste text or use Load file...',

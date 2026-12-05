@@ -11,10 +11,10 @@ function bytesToHex(bytes: Uint8Array, uppercase: boolean): string {
 
 const blake2Tool: TextToolDefinition = {
   id: 'blake2',
-  name: 'BLAKE2 Hash',
+  name: 'BLAKE2 Hash Generator',
   category: 'Hashes',
   description: 'Compute BLAKE2b (512-bit) and BLAKE2s (256-bit) cryptographic digests.',
-  keywords: ['blake2b / blake2s hash', 'blake2', 'blake2b', 'blake2s', 'hash', 'digest'],
+  keywords: ['BLAKE2 Hash', 'blake2b / blake2s hash', 'blake2', 'blake2b', 'blake2s', 'hash', 'digest'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

@@ -4,10 +4,10 @@ type ReverseMode = 'chars' | 'words' | 'lines';
 
 const reverseTextTool: TextToolDefinition = {
   id: 'reverse-text',
-  name: 'Reverse Text',
-  category: 'Text Utilities',
+  name: 'Text Reverser',
+  category: 'Text Editing',
   description: 'Reverse characters, words, or lines in text.',
-  keywords: ['reverse', 'flip', 'backwards', 'characters', 'words', 'lines'],
+  keywords: ['Reverse Text', 'reverse', 'flip', 'backwards', 'characters', 'words', 'lines'],
   kind: 'text',
   inputPlaceholder: 'Enter text to reverse...',
   outputPlaceholder: 'Reversed text will appear here...',

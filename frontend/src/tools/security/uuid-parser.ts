@@ -48,11 +48,11 @@ function gregorian100nsToIso(ticks100ns: bigint): string {
 
 const uuidParserTool: TextToolDefinition = {
   id: 'uuid-parser',
-  name: 'Read a UUID (Version & Time)',
-  category: 'Security',
+  name: 'UUID Decoder',
+  category: 'Generators & IDs',
   description:
     'Inspect any UUID (v1 through v7), extracting version, variant, embedded timestamp (v1, v6, v7), clock sequence, and node/random bits.',
-  keywords: ['uuid parser (v1–v7)', 'uuid', 'guid', 'v1', 'v4', 'v7', 'timestamp', 'parse', 'inspect', 'rfc9562'],
+  keywords: ['Read a UUID (Version & Time)', 'uuid parser (v1–v7)', 'uuid', 'guid', 'v1', 'v4', 'v7', 'timestamp', 'parse', 'inspect', 'rfc9562'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'UUID',

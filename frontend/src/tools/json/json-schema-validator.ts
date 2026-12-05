@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const jsonSchemaValidatorTool: TextToolDefinition = {
   id: 'json-schema-validator',
-  name: 'Validate JSON Against a Schema',
+  name: 'JSON Schema Validator',
   category: 'JSON Tools',
   description: 'Validate JSON data against a JSON Schema using Ajv.',
-  keywords: ['json schema validator', 'json', 'schema', 'validate', 'ajv', 'lint', 'check'],
+  keywords: ['Validate JSON Against a Schema', 'json schema validator', 'json', 'schema', 'validate', 'ajv', 'lint', 'check'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON data to validate...',
   outputPlaceholder: 'Validation result will appear here...',

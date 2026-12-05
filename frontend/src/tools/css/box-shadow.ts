@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues, ToolRunResult } from '../typ
 
 const boxShadow: TextToolDefinition = {
   id: 'box-shadow',
-  name: 'CSS Shadow Maker',
+  name: 'CSS Box Shadow Generator',
   category: 'CSS & Colour',
   description: 'Generate CSS box-shadow declarations with customizable offset, blur, spread, colour, and inset.',
-  keywords: ['css box shadow generator', 'css', 'box-shadow', 'shadow', 'elevation', 'drop shadow'],
+  keywords: ['CSS Shadow Maker', 'css box shadow generator', 'css', 'box-shadow', 'shadow', 'elevation', 'drop shadow'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

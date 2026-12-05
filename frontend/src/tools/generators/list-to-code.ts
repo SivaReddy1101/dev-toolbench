@@ -35,10 +35,10 @@ function formatLiteral(item: string, format: TargetFormat, detectNumbers: boolea
 
 const listToCodeTool: TextToolDefinition = {
   id: 'list-to-code',
-  name: 'List → Code Array (JS, Python, Go…)',
-  category: 'Generators',
+  name: 'List to Code Array',
+  category: 'Code Generation',
   description: 'Convert a newline-separated list into a JS/TS array, Python list, JSON array, SQL IN clause, or Go slice.',
-  keywords: ['list to code array', 'list', 'array', 'code', 'sql', 'in', 'python', 'javascript', 'typescript', 'go', 'json'],
+  keywords: ['List → Code Array (JS, Python, Go…)', 'list to code array', 'list', 'array', 'code', 'sql', 'in', 'python', 'javascript', 'typescript', 'go', 'json'],
   kind: 'text',
   inputPlaceholder: 'Enter one item per line...',
   outputPlaceholder: 'Formatted code literal will appear here...',

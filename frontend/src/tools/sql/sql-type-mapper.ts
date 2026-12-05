@@ -214,11 +214,11 @@ function mapTypeString(
 
 const sqlTypeMapperTool: TextToolDefinition = {
   id: 'sql-type-mapper',
-  name: 'SQL Data Types Between Databases',
+  name: 'SQL Data Type Mapper',
   category: 'SQL',
   description:
     'Map SQL data types across PostgreSQL, MySQL, SQLite, and SQL Server.',
-  keywords: ['sql data type mapper', 'sql', 'types', 'mapper', 'postgresql', 'mysql', 'sqlite', 'mssql', 'ddl'],
+  keywords: ['SQL Data Types Between Databases', 'sql data type mapper', 'sql', 'types', 'mapper', 'postgresql', 'mysql', 'sqlite', 'mssql', 'ddl'],
   kind: 'text',
   inputLabel: 'SQL Types (one per line)',
   outputLabel: 'Mapped SQL Types',

@@ -50,10 +50,10 @@ function stripHtmlTags(input: string): string {
 
 const htmlTagRemoverTool: TextToolDefinition = {
   id: 'html-tag-remover',
-  name: 'Strip HTML Tags (Plain Text)',
+  name: 'HTML Tag Remover',
   category: 'Encoding & Decoding',
   description: 'Strip HTML tags and decode basic HTML entities to plain text.',
-  keywords: ['html tag remover', 'html', 'strip', 'tags', 'plain text', 'sanitize', 'extract'],
+  keywords: ['Strip HTML Tags (Plain Text)', 'html tag remover', 'html', 'strip', 'tags', 'plain text', 'sanitize', 'extract'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste HTML markup to extract plain text...',

@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'line-filter',
-  name: 'Keep or Remove Lines Containing…',
-  category: 'Text Utilities',
+  name: 'Line Filter',
+  category: 'Text Editing',
   description: 'Keep or remove lines that contain, start with, end with or match a pattern — like grep and grep -v.',
-  keywords: ['line filter (grep)', 'grep', 'filter', 'lines', 'contains', 'match', 'exclude', 'include', 'log'],
+  keywords: ['Keep or Remove Lines Containing…', 'line filter (grep)', 'grep', 'filter', 'lines', 'contains', 'match', 'exclude', 'include', 'log'],
   kind: 'text',
   inputPlaceholder: 'Paste lines or a log file...',
   options: [

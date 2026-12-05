@@ -1,4 +1,5 @@
-export const BACKEND_URL = 'http://127.0.0.1:8001';
+/** The optional local helper (FastAPI). Set VITE_BACKEND_URL at build time to point elsewhere. */
+export const BACKEND_URL: string = import.meta.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8001';
 
 export async function callBackend<T>(path: string, body?: unknown): Promise<T> {
   try {
@@ -16,7 +17,7 @@ export async function callBackend<T>(path: string, body?: unknown): Promise<T> {
   } catch (err) {
     if (err instanceof TypeError) {
       throw new Error(
-        'Local Python backend is not running on http://127.0.0.1:8001. Start it with the dev launcher to use network and XSD/XSLT tools.',
+        `This part needs the Dev Toolbench desktop helper (${BACKEND_URL}), which is not running. It is included in the desktop app; on the website, network checks, XSD/XSLT, the hosts editor and raw printing are not available.`,
       );
     }
     throw err;

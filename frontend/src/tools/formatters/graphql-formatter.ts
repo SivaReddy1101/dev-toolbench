@@ -259,10 +259,10 @@ function minifyGraphql(source: string): string {
 
 const graphqlFormatterTool: TextToolDefinition = {
   id: 'graphql-formatter',
-  name: 'GraphQL Pretty Print & Minify',
-  category: 'Formatters',
+  name: 'GraphQL Formatter',
+  category: 'Code Formatters',
   description: 'Format or minify GraphQL queries, mutations, and schema definitions.',
-  keywords: ['graphql formatter', 'graphql', 'gql', 'pretty', 'beautify', 'format', 'minify', 'query', 'schema'],
+  keywords: ['GraphQL Pretty Print & Minify', 'graphql formatter', 'graphql', 'gql', 'pretty', 'beautify', 'format', 'minify', 'query', 'schema'],
   kind: 'text',
   inputPlaceholder: 'Paste GraphQL here, e.g. query GetUser($id:ID!){user(id:$id){id name}}',
   outputPlaceholder: 'Formatted GraphQL will appear here...',

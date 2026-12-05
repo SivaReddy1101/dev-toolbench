@@ -2,11 +2,11 @@ import type { CustomToolDefinition } from '../types';
 
 const tool: CustomToolDefinition = {
   id: 'image-tools',
-  name: 'Resize / Convert Images (PNG, JPG, WebP)',
-  category: 'Images & Visuals',
+  name: 'Image Resizer & Converter',
+  category: 'Images',
   description:
     'Resize images, convert PNG/JPEG/WebP, extract dominant colours, and preview colour-blindness filters.',
-  keywords: ['image resize, convert & palette', 
+  keywords: ['Resize / Convert Images (PNG, JPG, WebP)', 'image resize, convert & palette', 
     'image',
     'resize',
     'convert',

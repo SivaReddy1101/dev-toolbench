@@ -4,10 +4,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const htmlMarkdownTool: TextToolDefinition = {
   id: 'html-markdown',
-  name: 'HTML ↔ Markdown',
-  category: 'Data Conversion',
+  name: 'HTML to Markdown Converter',
+  category: 'HTML, Markdown & Tables',
   description: 'Convert between HTML and Markdown using Turndown and Marked.',
-  keywords: ['html', 'markdown', 'md', 'turndown', 'marked', 'convert'],
+  keywords: ['HTML ↔ Markdown', 'html', 'markdown', 'md', 'turndown', 'marked', 'convert'],
   kind: 'text',
   options: [
     {

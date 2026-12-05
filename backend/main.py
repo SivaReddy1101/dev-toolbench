@@ -6,6 +6,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 from pathlib import Path
@@ -294,3 +295,139 @@ def read_hosts() -> dict[str, Any]:
         return {"path": str(hosts_path), "content": hosts_path.read_text(encoding="utf-8", errors="replace")}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Could not read hosts file: {exc}") from exc
+
+
+class HostsWritePayload(BaseModel):
+    content: str
+
+
+def _hosts_path() -> Path:
+    return (
+        Path(r"C:\Windows\System32\drivers\etc\hosts")
+        if sys.platform == "win32"
+        else Path("/etc/hosts")
+    )
+
+
+@app.post("/api/system/hosts")
+def write_hosts(payload: HostsWritePayload, request: Request) -> dict[str, Any]:
+    """Save the hosts file, keeping a backup next to it. On Windows, if this process is not
+    elevated, asks Windows for permission (UAC prompt) to copy the new file into place."""
+    if request.headers.get("x-dev-toolbench") != "1":
+        raise HTTPException(status_code=403, detail="Missing app header.")
+    if len(payload.content) > 2_000_000 or "\x00" in payload.content:
+        raise HTTPException(status_code=400, detail="That does not look like a hosts file.")
+    hosts = _hosts_path()
+    backup = hosts.with_name("hosts.devtoolbench.bak")
+    content = payload.content.replace("\r\n", "\n")
+    if sys.platform == "win32":
+        content = content.replace("\n", "\r\n")
+    data = content.encode("utf-8")
+    try:
+        if hosts.exists():
+            backup.write_bytes(hosts.read_bytes())
+        hosts.write_bytes(data)
+        return {"saved": True, "elevated": False, "backup": str(backup)}
+    except PermissionError:
+        if sys.platform != "win32":
+            raise HTTPException(
+                status_code=403,
+                detail=f"No permission to write {hosts}. Save the file and run: sudo cp <file> {hosts}",
+            ) from None
+
+    with tempfile.NamedTemporaryFile("wb", suffix=".hosts", delete=False) as tmp:
+        tmp.write(data)
+        tmp_path = tmp.name
+    inner = (
+        f"Copy-Item -LiteralPath '{hosts}' -Destination '{backup}' -Force; "
+        f"Copy-Item -LiteralPath '{tmp_path}' -Destination '{hosts}' -Force"
+    )
+    proc = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            "try { Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden "
+            f"-ArgumentList '-NoProfile','-Command',\"{inner}\"; exit 0 }} catch {{ exit 1 }}",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    try:
+        saved = hosts.read_bytes() == data
+    except OSError:
+        saved = False
+    Path(tmp_path).unlink(missing_ok=True)
+    if not saved:
+        detail = "Windows did not allow the change (the permission prompt was declined or failed)."
+        if proc.returncode != 0 and proc.stderr.strip():
+            detail += f" {proc.stderr.strip()[:300]}"
+        raise HTTPException(status_code=403, detail=detail)
+    return {"saved": True, "elevated": True, "backup": str(backup)}
+
+
+class RawPrintPayload(BaseModel):
+    printer: str
+    data: str
+    job_name: str = "Dev Toolbench label"
+
+
+def _installed_printers() -> list[str]:
+    result = list_printers()
+    return list(result.get("printers", []))
+
+
+def _send_raw_windows(printer: str, data: bytes, job_name: str) -> int:
+    """Send bytes unchanged to a Windows printer queue (RAW datatype), the way label printers expect."""
+    import ctypes
+    from ctypes import wintypes
+
+    winspool = ctypes.WinDLL("winspool.drv", use_last_error=True)
+
+    class DocInfo1(ctypes.Structure):
+        _fields_ = [
+            ("pDocName", wintypes.LPWSTR),
+            ("pOutputFile", wintypes.LPWSTR),
+            ("pDatatype", wintypes.LPWSTR),
+        ]
+
+    handle = wintypes.HANDLE()
+    if not winspool.OpenPrinterW(printer, ctypes.byref(handle), None):
+        raise OSError(ctypes.get_last_error(), "Could not open the printer")
+    try:
+        info = DocInfo1(job_name, None, "RAW")
+        job = winspool.StartDocPrinterW(handle, 1, ctypes.byref(info))
+        if not job:
+            raise OSError(ctypes.get_last_error(), "Could not start the print job")
+        try:
+            winspool.StartPagePrinter(handle)
+            written = wintypes.DWORD()
+            buf = ctypes.create_string_buffer(data, len(data))
+            if not winspool.WritePrinter(handle, buf, len(data), ctypes.byref(written)):
+                raise OSError(ctypes.get_last_error(), "Could not send data to the printer")
+            winspool.EndPagePrinter(handle)
+        finally:
+            winspool.EndDocPrinter(handle)
+        return int(written.value)
+    finally:
+        winspool.ClosePrinter(handle)
+
+
+@app.post("/api/print/raw")
+def print_raw(payload: RawPrintPayload, request: Request) -> dict[str, Any]:
+    """Send label code (ZPL, EPL, TSPL…) straight to an installed printer."""
+    if request.headers.get("x-dev-toolbench") != "1":
+        raise HTTPException(status_code=403, detail="Missing app header.")
+    if sys.platform != "win32":
+        raise HTTPException(status_code=501, detail="Raw printing is only available on Windows. Use: lp -o raw <file>")
+    if not payload.data or len(payload.data) > 10_000_000:
+        raise HTTPException(status_code=400, detail="Nothing to print, or the job is too large.")
+    if payload.printer not in _installed_printers():
+        raise HTTPException(status_code=404, detail=f"Printer not found: {payload.printer}")
+    try:
+        sent = _send_raw_windows(payload.printer, payload.data.encode("utf-8"), payload.job_name[:120])
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Printing failed: {exc}") from exc
+    return {"sent": sent, "printer": payload.printer}

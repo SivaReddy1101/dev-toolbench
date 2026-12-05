@@ -27,10 +27,10 @@ export function schemaFor(value: unknown): Schema {
 
 const tool: TextToolDefinition = {
   id: 'ai-tool-schema',
-  name: 'AI Tool / Function Definition from JSON',
+  name: 'AI Function Schema Generator',
   category: 'AI Helpers',
   description: 'Turn a sample JSON arguments object into a tool definition for the Anthropic Messages API, OpenAI function calling, or plain JSON Schema.',
-  keywords: ['llm tool / function schema', 'function calling', 'tool use', 'json schema', 'openai', 'anthropic', 'claude', 'tools', 'llm', 'structured output'],
+  keywords: ['AI Tool / Function Definition from JSON', 'llm tool / function schema', 'function calling', 'tool use', 'json schema', 'openai', 'anthropic', 'claude', 'tools', 'llm', 'structured output'],
   kind: 'text',
   inputPlaceholder: '{"city": "Hyderabad", "days": 3, "units": "metric"}',
   options: [

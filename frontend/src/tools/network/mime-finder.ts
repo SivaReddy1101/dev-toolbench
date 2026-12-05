@@ -60,10 +60,10 @@ const MIME_ENTRIES: MimeEntry[] = [
 
 const tool: TextToolDefinition = {
   id: 'mime-finder',
-  name: 'File Type (MIME) ↔ Extension',
-  category: 'Network & API',
+  name: 'MIME Type Lookup',
+  category: 'HTTP & APIs',
   description: 'Search and filter common MIME types and file extensions.',
-  keywords: ['mime type <-> extension finder', 'mime', 'content-type', 'extension', 'file', 'media type', 'http'],
+  keywords: ['File Type (MIME) ↔ Extension', 'mime type <-> extension finder', 'mime', 'content-type', 'extension', 'file', 'media type', 'http'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

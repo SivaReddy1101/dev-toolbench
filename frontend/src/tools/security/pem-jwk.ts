@@ -95,11 +95,11 @@ async function jwkToPem(rawJson: string, requestedAlg: string): Promise<{ pem: s
 
 const pemJwkTool: TextToolDefinition = {
   id: 'pem-jwk',
-  name: 'Key Format Converter (PEM ↔ JWK)',
-  category: 'Security',
+  name: 'PEM to JWK Key Converter',
+  category: 'Encryption & Keys',
   description:
     'Convert asymmetric keys between PEM (SPKI / PKCS#8) and JSON Web Key (JWK) format.',
-  keywords: ['pem <-> jwk converter', 'pem', 'jwk', 'spki', 'pkcs8', 'jose', 'rsa', 'ecdsa', 'ed25519', 'convert'],
+  keywords: ['Key Format Converter (PEM ↔ JWK)', 'pem <-> jwk converter', 'pem', 'jwk', 'spki', 'pkcs8', 'jose', 'rsa', 'ecdsa', 'ed25519', 'convert'],
   kind: 'text',
   inputLabel: 'PEM or JWK',
   outputLabel: 'Converted Key',

@@ -25,7 +25,7 @@ import hexdump from './encoding/hex-dump';
 import regexEscape from './regex/regex-escape';
 import paging from './sql/sql-pagination';
 import createTable from './sql/data-to-create-table';
-import cronBuilder from './devops/cron-builder';
+import { buildCron } from '../utils/cron-build';
 import editorconfig from './devops/editorconfig-generator';
 import toolSchema from './ai/tool-schema';
 import aiRequest from './ai/ai-request-builder';
@@ -178,8 +178,8 @@ describe('new tools 2026-12-05', () => {
   });
 
   it('cron builder', async () => {
-    expect((await run(cronBuilder, '', { frequency: 'weekdays', hour: 9, minute: 30 })).output.split('\n')[0]).toBe('30 9 * * 1-5');
-    expect((await run(cronBuilder, '', { frequency: 'weekly', days: 'Mon, Fri' })).output.split('\n')[0]).toBe('0 9 * * 1,5');
+    expect(buildCron({ frequency: 'weekdays', hour: 9, minute: 30 })).toBe('30 9 * * 1-5');
+    expect(buildCron({ frequency: 'weekly', days: 'Mon, Fri', hour: 9, minute: 0 })).toBe('0 9 * * 1,5');
   });
 
   it('editorconfig', async () => {

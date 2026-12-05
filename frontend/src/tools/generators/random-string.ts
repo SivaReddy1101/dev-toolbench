@@ -23,10 +23,10 @@ function randomIndex(maxExclusive: number): number {
 
 const randomStringTool: TextToolDefinition = {
   id: 'random-string',
-  name: 'Random Text / Token Generator',
-  category: 'Generators',
+  name: 'Random String Generator',
+  category: 'Generators & IDs',
   description: 'Generate cryptographically random alphanumeric, hex, or custom-charset strings.',
-  keywords: ['random string generator', 'random', 'string', 'token', 'hex', 'alphanumeric', 'charset'],
+  keywords: ['Random Text / Token Generator', 'random string generator', 'random', 'string', 'token', 'hex', 'alphanumeric', 'charset'],
   kind: 'text',
   generatorMode: true,
   outputLabel: 'Generated Strings',

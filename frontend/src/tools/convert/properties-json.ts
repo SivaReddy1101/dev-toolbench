@@ -144,10 +144,10 @@ function escapePropertyValue(val: string): string {
 
 const propertiesJsonTool: TextToolDefinition = {
   id: 'properties-json',
-  name: 'Java .properties ↔ JSON',
+  name: '.properties to JSON Converter',
   category: 'Data Conversion',
   description: 'Convert between Java .properties files and JSON objects.',
-  keywords: ['.properties ↔ json', 'properties', 'java', 'spring', 'json', 'config', 'convert'],
+  keywords: ['Java .properties ↔ JSON', '.properties ↔ json', 'properties', 'java', 'spring', 'json', 'config', 'convert'],
   kind: 'text',
   options: [
     {

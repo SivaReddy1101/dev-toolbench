@@ -5,10 +5,10 @@ const AVOID = new Set([1080, 1433, 1521, 2049, 2375, 2376, 3000, 3306, 3389, 420
 
 const tool: TextToolDefinition = {
   id: 'random-port-generator',
-  name: 'Random Port Number Generator',
-  category: 'Network & API',
+  name: 'Random Port Generator',
+  category: 'IP & Network',
   description: 'Pick random port numbers for a new service, skipping well-known ports (0–1023) and ports popular apps already use (3000, 5432, 8080…).',
-  keywords: ['random port generator', 'port', 'free port', 'dev server', 'ephemeral'],
+  keywords: ['Random Port Number Generator', 'random port generator', 'port', 'free port', 'dev server', 'ephemeral'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

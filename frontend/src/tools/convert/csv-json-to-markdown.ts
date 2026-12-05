@@ -109,10 +109,10 @@ function buildMarkdownTable(
 
 const csvJsonToMarkdownTool: TextToolDefinition = {
   id: 'csv-json-to-markdown',
-  name: 'CSV / JSON → Markdown Table',
-  category: 'Data Conversion',
+  name: 'Markdown Table Generator',
+  category: 'HTML, Markdown & Tables',
   description: 'Convert CSV or a JSON array into a formatted Markdown table.',
-  keywords: ['csv', 'json', 'markdown', 'md', 'table', 'github'],
+  keywords: ['CSV / JSON → Markdown Table', 'csv', 'json', 'markdown', 'md', 'table', 'github'],
   kind: 'text',
   allowSwap: false,
   options: [

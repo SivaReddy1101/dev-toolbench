@@ -45,10 +45,10 @@ export function qpDecode(text: string): string {
 
 const tool: TextToolDefinition = {
   id: 'quoted-printable',
-  name: 'Email Quoted-Printable Encode / Decode',
+  name: 'Quoted-Printable Encoder & Decoder',
   category: 'Encoding & Decoding',
   description: 'Encode or decode e-mail Quoted-Printable text (=C3=A9 style), as found in .eml files and MIME parts.',
-  keywords: ['quoted-printable encode / decode', 'quoted-printable', 'qp', 'email', 'mime', 'eml', '=3D', 'decode'],
+  keywords: ['Email Quoted-Printable Encode / Decode', 'quoted-printable encode / decode', 'quoted-printable', 'qp', 'email', 'mime', 'eml', '=3D', 'decode'],
   kind: 'text',
   inputPlaceholder: 'Caf=C3=A9 =E2=82=AC5',
   options: [

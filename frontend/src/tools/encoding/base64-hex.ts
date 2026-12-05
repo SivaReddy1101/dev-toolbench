@@ -21,10 +21,10 @@ export function hexToBase64(hex: string): string {
 
 const tool: TextToolDefinition = {
   id: 'base64-hex',
-  name: 'Base64 ↔ Hex',
+  name: 'Base64 to Hex Converter',
   category: 'Encoding & Decoding',
   description: 'Convert binary data between Base64 (or Base64URL) and hexadecimal, e.g. for keys, hashes and signatures.',
-  keywords: ['base64', 'hex', 'hexadecimal', 'bytes', 'convert', 'base64url', 'key'],
+  keywords: ['Base64 ↔ Hex', 'base64', 'hex', 'hexadecimal', 'bytes', 'convert', 'base64url', 'key'],
   kind: 'text',
   inputPlaceholder: 'SGVsbG8=  or  48656c6c6f',
   options: [

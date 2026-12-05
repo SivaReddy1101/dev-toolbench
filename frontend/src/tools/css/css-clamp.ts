@@ -8,10 +8,10 @@ function roundTo(val: number, decimals = 4): string {
 
 const cssClamp: TextToolDefinition = {
   id: 'css-clamp',
-  name: 'Responsive Font Size (CSS clamp)',
+  name: 'CSS Clamp Calculator',
   category: 'CSS & Colour',
   description: 'Calculate fluid CSS clamp() values from min/max font sizes and viewport widths.',
-  keywords: ['css clamp() fluid typography', 'css', 'clamp', 'fluid', 'typography', 'responsive', 'viewport', 'rem', 'vw'],
+  keywords: ['Responsive Font Size (CSS clamp)', 'css clamp() fluid typography', 'css', 'clamp', 'fluid', 'typography', 'responsive', 'viewport', 'rem', 'vw'],
   kind: 'text',
   inputMode: 'line',
   generatorMode: true,

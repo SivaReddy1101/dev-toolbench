@@ -81,10 +81,10 @@ function parseCidrOrMask(input: string): { ip: number; prefix: number } {
 
 const tool: TextToolDefinition = {
   id: 'ip-cidr',
-  name: 'IP Subnet Calculator (CIDR)',
-  category: 'Network & API',
+  name: 'Subnet Calculator (CIDR)',
+  category: 'IP & Network',
   description: 'Calculate network, broadcast, netmask, wildcard, usable host range, and host count from an IPv4 CIDR.',
-  keywords: ['ipv4 subnet / cidr calculator', 'ip', 'ipv4', 'cidr', 'subnet', 'netmask', 'broadcast', 'wildcard', 'network'],
+  keywords: ['IP Subnet Calculator (CIDR)', 'ipv4 subnet / cidr calculator', 'ip', 'ipv4', 'cidr', 'subnet', 'netmask', 'broadcast', 'wildcard', 'network'],
   kind: 'text',
   inputMode: 'line',
   allowSwap: false,

@@ -3,10 +3,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tomlJsonTool: TextToolDefinition = {
   id: 'toml-json',
-  name: 'TOML ↔ JSON',
+  name: 'TOML to JSON Converter',
   category: 'Data Conversion',
   description: 'Convert between TOML and JSON formats.',
-  keywords: ['toml', 'json', 'convert', 'cargo', 'pyproject'],
+  keywords: ['TOML ↔ JSON', 'toml', 'json', 'convert', 'cargo', 'pyproject'],
   kind: 'text',
   options: [
     {

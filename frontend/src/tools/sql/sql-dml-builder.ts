@@ -27,11 +27,11 @@ function formatSqlValue(value: unknown): string {
 
 const sqlDmlBuilderTool: TextToolDefinition = {
   id: 'sql-dml-builder',
-  name: 'SQL UPDATE / DELETE / UPSERT Builder',
+  name: 'SQL UPDATE, DELETE & UPSERT Builder',
   category: 'SQL',
   description:
     'Generate UPDATE, DELETE, or UPSERT (ON CONFLICT / ON DUPLICATE KEY) statements from a JSON object.',
-  keywords: ['sql dml builder (update / delete / upsert)', 'sql', 'dml', 'update', 'delete', 'upsert', 'on conflict', 'on duplicate key'],
+  keywords: ['SQL UPDATE / DELETE / UPSERT Builder', 'sql dml builder (update / delete / upsert)', 'sql', 'dml', 'update', 'delete', 'upsert', 'on conflict', 'on duplicate key'],
   kind: 'text',
   inputLabel: 'JSON Row Object',
   outputLabel: 'SQL Statement',

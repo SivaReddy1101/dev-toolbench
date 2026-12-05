@@ -57,10 +57,10 @@ export function describeDuration(sec: number): string[] {
 
 const tool: TextToolDefinition = {
   id: 'duration-converter',
-  name: 'Seconds ↔ Hours:Minutes:Seconds',
-  category: 'Date & Numbers',
+  name: 'Duration Converter',
+  category: 'Date & Time',
   description: 'Convert 5400 seconds, "1h 30m" or 01:30:00 into every other form: hh:mm:ss, readable text, ISO 8601, minutes, hours, days.',
-  keywords: ['duration converter (seconds ↔ hh:mm:ss)', 'duration', 'seconds', 'hh:mm:ss', 'time', 'convert', 'minutes', 'hours', 'timespan', 'elapsed'],
+  keywords: ['Seconds ↔ Hours:Minutes:Seconds', 'duration converter (seconds ↔ hh:mm:ss)', 'duration', 'seconds', 'hh:mm:ss', 'time', 'convert', 'minutes', 'hours', 'timespan', 'elapsed'],
   kind: 'text',
   inputMode: 'line',
   inputPlaceholder: '5400  or  1h 30m  or  01:30:00',

@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'htaccess-generator',
-  name: 'Apache .htaccess Maker',
-  category: 'DevOps',
+  name: '.htaccess Generator',
+  category: 'Config File Generators',
   description: 'Generate Apache .htaccess rules for HTTPS redirects, SPA fallback routing, browser caching, and CORS.',
-  keywords: ['apache .htaccess generator', 'apache', 'htaccess', 'redirect', 'https', 'spa', 'caching', 'cors'],
+  keywords: ['Apache .htaccess Maker', 'apache .htaccess generator', 'apache', 'htaccess', 'redirect', 'https', 'spa', 'caching', 'cors'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

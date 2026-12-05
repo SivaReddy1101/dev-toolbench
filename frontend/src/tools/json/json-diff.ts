@@ -2,10 +2,10 @@ import type { CustomToolDefinition } from '../types';
 
 const jsonDiffTool: CustomToolDefinition = {
   id: 'json-diff',
-  name: 'Compare Two JSON Documents',
+  name: 'JSON Compare (Diff)',
   category: 'JSON Tools',
   description: 'Compare two JSON documents structurally and highlight differences.',
-  keywords: ['json compare / diff', 'json', 'diff', 'compare', 'delta'],
+  keywords: ['Compare Two JSON Documents', 'json compare / diff', 'json', 'diff', 'compare', 'delta'],
   kind: 'custom',
   options: [],
   component: () => import('../../components/custom/JsonDiffView'),

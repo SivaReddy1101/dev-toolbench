@@ -26,3 +26,29 @@ def test_forbidden_origin():
 def test_port_check_invalid():
     res = client.post("/api/network/port", json={"host": "127.0.0.1", "port": 99999})
     assert res.status_code == 400
+
+
+def test_hosts_write_needs_app_header():
+    res = client.post("/api/system/hosts", json={"content": "127.0.0.1 localhost\n"})
+    assert res.status_code == 403
+
+
+def test_hosts_write_rejects_binary():
+    res = client.post(
+        "/api/system/hosts", json={"content": "a\x00b"}, headers={"X-Dev-Toolbench": "1"}
+    )
+    assert res.status_code == 400
+
+
+def test_raw_print_needs_app_header():
+    res = client.post("/api/print/raw", json={"printer": "x", "data": "^XA^XZ"})
+    assert res.status_code == 403
+
+
+def test_raw_print_unknown_printer():
+    res = client.post(
+        "/api/print/raw",
+        json={"printer": "No Such Printer 123", "data": "^XA^XZ"},
+        headers={"X-Dev-Toolbench": "1"},
+    )
+    assert res.status_code in (404, 501)

@@ -51,10 +51,10 @@ function escapeCsvCell(value: string, delimiter: string): string {
 
 const htmlTableToDataTool: TextToolDefinition = {
   id: 'html-table-to-data',
-  name: 'HTML Table → CSV / JSON',
-  category: 'Data Conversion',
+  name: 'HTML Table to CSV & JSON',
+  category: 'HTML, Markdown & Tables',
   description: 'Extract an HTML <table> into JSON, CSV, or XML.',
-  keywords: ['html table → data', 'html', 'table', 'json', 'csv', 'xml', 'extract', 'scrape'],
+  keywords: ['HTML Table → CSV / JSON', 'html table → data', 'html', 'table', 'json', 'csv', 'xml', 'extract', 'scrape'],
   kind: 'text',
   allowSwap: false,
   options: [

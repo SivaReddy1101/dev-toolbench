@@ -6,10 +6,10 @@ function unescapeDelimiter(delimiter: string): string {
 
 const lineSplitterTool: TextToolDefinition = {
   id: 'line-splitter',
-  name: 'Split Text into Lines / Join Lines',
-  category: 'Text Utilities',
+  name: 'Line Splitter & Joiner',
+  category: 'Text Editing',
   description: 'Split text into lines by a delimiter or join lines together with a delimiter.',
-  keywords: ['line splitter & joiner', 'split', 'join', 'lines', 'delimiter', 'csv', 'comma'],
+  keywords: ['Split Text into Lines / Join Lines', 'line splitter & joiner', 'split', 'join', 'lines', 'delimiter', 'csv', 'comma'],
   kind: 'text',
   inputPlaceholder: 'Enter delimited text or lines...',
   outputPlaceholder: 'Result will appear here...',

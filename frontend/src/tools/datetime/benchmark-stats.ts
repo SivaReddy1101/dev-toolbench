@@ -52,11 +52,11 @@ const f = (n: number) => (Math.abs(n) >= 100 ? n.toFixed(1) : n.toPrecision(4));
 
 const tool: TextToolDefinition = {
   id: 'benchmark-stats',
-  name: 'Compare Benchmark Timings (Mean, Median, p95)',
-  category: 'Date & Numbers',
+  name: 'Benchmark Statistics Calculator',
+  category: 'Numbers & Maths',
   description:
     'Paste timings from several runs of two or more versions and get mean, median, min, max, standard deviation and p95 for each, ranked fastest first with how much slower the others are.',
-  keywords: ['benchmark builder', 'benchmark', 'timings', 'performance', 'mean', 'median', 'p95', 'standard deviation', 'compare'],
+  keywords: ['Compare Benchmark Timings (Mean, Median, p95)', 'benchmark builder', 'benchmark', 'timings', 'performance', 'mean', 'median', 'p95', 'standard deviation', 'compare'],
   kind: 'text',
   inputPlaceholder: 'old: 120, 118, 131, 125\nnew: 98, 101, 97, 110',
   examples: [{ label: 'Two versions', input: 'old version: 120, 118, 131, 125, 122\nnew version: 98, 101, 97, 110, 99' }],

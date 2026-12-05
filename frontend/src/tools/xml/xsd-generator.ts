@@ -235,10 +235,10 @@ function renderElement(model: ElementModel, indentLevel: number, isRoot: boolean
 
 const xsdGeneratorTool: TextToolDefinition = {
   id: 'xsd-generator',
-  name: 'XML → XSD Schema',
-  category: 'XML Workbench',
+  name: 'XSD Schema Generator',
+  category: 'XML Tools',
   description: 'Infer an XSD 1.0 schema from a sample XML document.',
-  keywords: ['xsd 1.0 schema generator', 'xml', 'xsd', 'schema', 'generate', 'infer', 'validation'],
+  keywords: ['XML → XSD Schema', 'xsd 1.0 schema generator', 'xml', 'xsd', 'schema', 'generate', 'infer', 'validation'],
   kind: 'text',
   inputLabel: 'Sample XML',
   outputLabel: 'Generated XSD 1.0 Schema',

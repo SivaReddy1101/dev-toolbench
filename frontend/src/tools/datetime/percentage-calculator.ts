@@ -5,7 +5,7 @@ const r = (x: number) => Number(x.toPrecision(12)).toString();
 const tool: TextToolDefinition = {
   id: 'percentage-calculator',
   name: 'Percentage Calculator',
-  category: 'Date & Numbers',
+  category: 'Numbers & Maths',
   description: 'X% of Y, X is what % of Y, % change from X to Y, and adding/removing a percentage (tax, discount, margin).',
   keywords: ['percent', 'percentage', 'change', 'increase', 'decrease', 'discount', 'tax', 'gst', 'vat', 'margin'],
   kind: 'text',

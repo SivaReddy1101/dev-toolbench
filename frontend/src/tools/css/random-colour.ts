@@ -66,10 +66,10 @@ function pickSaturationAndLightness(mood: string): { s: number; l: number } {
 
 const randomColour: TextToolDefinition = {
   id: 'random-colour',
-  name: 'Random Colour Picker',
+  name: 'Random Colour Generator',
   category: 'CSS & Colour',
   description: 'Generate random harmonious colours in HEX, RGB, and HSL formats.',
-  keywords: ['random harmonious colour generator', 'random', 'colour', 'color', 'harmony', 'hex', 'rgb', 'hsl', 'palette'],
+  keywords: ['Random Colour Picker', 'random harmonious colour generator', 'random', 'colour', 'color', 'harmony', 'hex', 'rgb', 'hsl', 'palette'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

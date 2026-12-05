@@ -11,10 +11,10 @@ function bytesToHex(bytes: Uint8Array, uppercase: boolean): string {
 
 const sha3KeccakTool: TextToolDefinition = {
   id: 'sha3-keccak',
-  name: 'SHA-3 / Keccak Hash',
+  name: 'SHA-3 & Keccak Hash Generator',
   category: 'Hashes',
   description: 'Compute NIST SHA3-256, SHA3-512, and Ethereum-style Keccak-256 digests.',
-  keywords: ['sha-3 & keccak hash', 'sha3', 'keccak', 'sha3-256', 'sha3-512', 'keccak-256', 'ethereum'],
+  keywords: ['SHA-3 / Keccak Hash', 'sha-3 & keccak hash', 'sha3', 'keccak', 'sha3-256', 'sha3-512', 'keccak-256', 'ethereum'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

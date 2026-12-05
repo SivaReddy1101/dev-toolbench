@@ -14,11 +14,11 @@ function isSpecialInvisible(code: number): boolean {
 
 const invisibleCharsTool: TextToolDefinition = {
   id: 'invisible-chars',
-  name: 'Show Hidden / Invisible Characters',
-  category: 'Text Utilities',
+  name: 'Hidden Character Finder',
+  category: 'Text Analysis & Compare',
   description:
     'Reveal spaces (·), tabs (→), LF (↵), CR (␍), and zero-width or control characters ([U+XXXX]).',
-  keywords: ['invisible character inspector', 'invisible', 'whitespace', 'zero-width', 'control', 'hidden', 'unicode'],
+  keywords: ['Show Hidden / Invisible Characters', 'invisible character inspector', 'invisible', 'whitespace', 'zero-width', 'control', 'hidden', 'unicode'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste text to inspect invisible characters...',

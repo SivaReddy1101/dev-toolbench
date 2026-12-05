@@ -49,11 +49,11 @@ function sortKey(line: string, column: number, delimiter: string): string {
 
 const sortLinesTool: TextToolDefinition = {
   id: 'sort-lines',
-  name: 'Sort Lines',
-  category: 'Text Utilities',
+  name: 'Line Sorter',
+  category: 'Text Editing',
   description:
     'Sort lines A→Z, naturally (file2 before file10), by number, length, IP address or date, or by one column; optionally remove duplicates.',
-  keywords: ['sort', 'order', 'alphabetical', 'length', 'numeric', 'natural', 'lines', 'reverse', 'column', 'ip'],
+  keywords: ['Sort Lines', 'sort', 'order', 'alphabetical', 'length', 'numeric', 'natural', 'lines', 'reverse', 'column', 'ip'],
   kind: 'text',
   inputPlaceholder: 'Paste lines to sort...',
   outputPlaceholder: 'Sorted lines will appear here...',

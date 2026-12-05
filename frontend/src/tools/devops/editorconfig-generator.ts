@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'editorconfig-generator',
-  name: '.editorconfig File Maker',
-  category: 'DevOps',
+  name: '.editorconfig Generator',
+  category: 'Config File Generators',
   description: 'Create an .editorconfig so every editor uses the same indentation, line endings and charset, with sensible per-language overrides.',
-  keywords: ['.editorconfig generator', 'editorconfig', 'indent', 'tabs', 'spaces', 'line endings', 'config', 'formatting'],
+  keywords: ['.editorconfig File Maker', '.editorconfig generator', 'editorconfig', 'indent', 'tabs', 'spaces', 'line endings', 'config', 'formatting'],
   kind: 'text',
   generatorMode: true,
   outputLabel: '.editorconfig',

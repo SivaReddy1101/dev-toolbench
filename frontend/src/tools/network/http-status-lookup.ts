@@ -45,10 +45,10 @@ const HTTP_STATUS_CODES: HttpStatusEntry[] = [
 
 const tool: TextToolDefinition = {
   id: 'http-status-lookup',
-  name: 'HTTP Status Codes (404, 500…)',
-  category: 'Network & API',
+  name: 'HTTP Status Code Lookup',
+  category: 'HTTP & APIs',
   description: 'Search and filter HTTP status codes (1xx-5xx) with descriptions.',
-  keywords: ['http status code reference', 'http', 'status', 'code', '404', '500', '200', 'rest', 'api'],
+  keywords: ['HTTP Status Codes (404, 500…)', 'http status code reference', 'http', 'status', 'code', '404', '500', '200', 'rest', 'api'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

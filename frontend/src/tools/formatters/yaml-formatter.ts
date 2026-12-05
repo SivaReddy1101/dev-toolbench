@@ -17,10 +17,10 @@ function sortKeysDeep(value: unknown): unknown {
 
 const yamlFormatterTool: TextToolDefinition = {
   id: 'yaml-formatter',
-  name: 'YAML Pretty Print & Validate',
-  category: 'Formatters',
+  name: 'YAML Formatter & Validator',
+  category: 'Code Formatters',
   description: 'Format, validate, and optionally sort keys in YAML documents.',
-  keywords: ['yaml formatter', 'yaml', 'yml', 'pretty', 'beautify', 'format', 'validate', 'lint', 'sort'],
+  keywords: ['YAML Pretty Print & Validate', 'yaml formatter', 'yaml', 'yml', 'pretty', 'beautify', 'format', 'validate', 'lint', 'sort'],
   kind: 'text',
   inputPlaceholder: 'Paste YAML here, e.g. name: app\nversion: 1.0.0',
   outputPlaceholder: 'Formatted YAML will appear here...',

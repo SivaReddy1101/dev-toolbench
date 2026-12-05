@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getDefaultOptions } from '../types';
-import cronTool from './cron-tool';
+import { getDefaultOptions } from '../tools/types';
+import cronTool from './cron-explain';
 
 describe('cron-tool', () => {
   it('parses a valid cron expression and outputs human-readable schedule + 10 runs', async () => {

@@ -51,7 +51,7 @@ function generatePassword(length: number, pools: string[]): string {
 const passwordGeneratorTool: TextToolDefinition = {
   id: 'password-generator',
   name: 'Password Generator',
-  category: 'Generators',
+  category: 'Passwords, Tokens & Auth',
   description: 'Generate cryptographically random passwords with configurable character sets and entropy.',
   keywords: ['password', 'passphrase', 'random', 'crypto', 'security', 'entropy'],
   kind: 'text',

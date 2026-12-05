@@ -121,11 +121,11 @@ export function formatList(input: string, options: ToolOptionValues) {
 
 const sqlInClauseTool: TextToolDefinition = {
   id: 'sql-in-clause',
-  name: 'List → SQL IN / \'a\',\'b\' / "a","b"',
+  name: 'SQL IN List Generator',
   category: 'SQL',
   description:
     "Turn any list (one per line, comma-separated, already quoted…) into 'a','b' / \"a\",\"b\" / a,b / IN (...) / ANY(ARRAY[...]) / VALUES and more.",
-  keywords: ['sql in clause & list formatter', 
+  keywords: ['List → SQL IN / \'a\',\'b\' / "a","b"', 'sql in clause & list formatter', 
     'sql', 'in', 'not in', 'list', 'values', 'quote', 'quotes', 'comma', 'comma separated', 'csv',
     'filter', 'where', 'single quote', 'double quote', 'unquote', 'delimiter', 'oracle', 'any', 'array',
   ],

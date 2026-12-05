@@ -29,10 +29,10 @@ export function inspect(text: string): string[] {
 
 const tool: TextToolDefinition = {
   id: 'unicode-inspector',
-  name: 'Inspect Characters (Unicode Code Points)',
-  category: 'Encoding & Decoding',
+  name: 'Unicode Character Inspector',
+  category: 'Characters & Symbols',
   description: 'See every character’s code point, decimal value, UTF-8 and UTF-16 bytes, HTML entity and type — handy for odd characters and emoji.',
-  keywords: ['unicode character inspector', 'unicode', 'code point', 'utf-8', 'utf-16', 'bytes', 'emoji', 'character', 'charcode', 'inspect'],
+  keywords: ['Inspect Characters (Unicode Code Points)', 'unicode character inspector', 'unicode', 'code point', 'utf-8', 'utf-16', 'bytes', 'emoji', 'character', 'charcode', 'inspect'],
   kind: 'text',
   inputMode: 'compact',
   allowSwap: false,

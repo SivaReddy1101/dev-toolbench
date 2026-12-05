@@ -80,10 +80,10 @@ function convertTemperature(value: number, unitAlias: string): string | null {
 
 const unitConverterTool: TextToolDefinition = {
   id: 'unit-converter',
-  name: 'Unit Converter (length, weight, temperature…)',
-  category: 'Date & Numbers',
+  name: 'Unit Converter',
+  category: 'Numbers & Maths',
   description: 'Convert engineering and developer units across length, weight, temperature, time, angle, and speed.',
-  keywords: ['unit converter', 'unit', 'convert', 'length', 'weight', 'temperature', 'time', 'angle', 'speed', 'km', 'mph'],
+  keywords: ['Unit Converter (length, weight, temperature…)', 'unit converter', 'unit', 'convert', 'length', 'weight', 'temperature', 'time', 'angle', 'speed', 'km', 'mph'],
   kind: 'text',
   inputMode: 'line',
   inputPlaceholder: 'Enter a value with unit (e.g. "100 km", "25 C", "90 deg", "60 mph")...',

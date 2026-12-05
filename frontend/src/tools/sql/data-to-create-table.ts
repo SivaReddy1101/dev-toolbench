@@ -79,10 +79,10 @@ const snake = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/[
 
 const tool: TextToolDefinition = {
   id: 'data-to-create-table',
-  name: 'JSON / CSV → SQL CREATE TABLE',
+  name: 'CREATE TABLE Generator (from JSON or CSV)',
   category: 'SQL',
   description: 'Infer column names, types and NULLs from sample JSON or CSV and write CREATE TABLE for PostgreSQL, MySQL, SQLite, SQL Server, Oracle or a BigQuery schema.',
-  keywords: ['json / csv → create table', 'create table', 'ddl', 'schema', 'json', 'csv', 'infer', 'bigquery', 'table', 'columns', 'types'],
+  keywords: ['JSON / CSV → SQL CREATE TABLE', 'json / csv → create table', 'create table', 'ddl', 'schema', 'json', 'csv', 'infer', 'bigquery', 'table', 'columns', 'types'],
   kind: 'text',
   inputPlaceholder: '[{"id": 1, "name": "Ann", "price": 9.5, "active": true, "created": "2025-01-02T10:00:00Z"}]\n\nor CSV with a header row',
   options: [

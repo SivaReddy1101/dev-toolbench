@@ -37,7 +37,7 @@ function concatBytes(...chunks: Uint8Array[]): Uint8Array {
 const sshKeyGeneratorTool: TextToolDefinition = {
   id: 'ssh-key-generator',
   name: 'SSH Key Generator',
-  category: 'Security',
+  category: 'Encryption & Keys',
   description:
     'Generate Ed25519 or ECDSA P-256 SSH public keys and PKCS#8 PEM private keys using WebCrypto.',
   keywords: ['ssh', 'ed25519', 'ecdsa', 'nistp256', 'public key', 'keygen', 'pkcs8'],

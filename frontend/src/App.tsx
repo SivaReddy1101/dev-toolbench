@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { Info, Moon, Search, Star, Sun, Wrench } from 'lucide-react';
+import { Info, LayoutGrid, Menu, Moon, Search, Star, Sun } from 'lucide-react';
 import { ALL_TOOLS, getToolById, getToolSections } from './tools/registry';
 import { categoryStyle, getCategoryMeta } from './tools/categories';
 import type { CustomToolDefinition, ToolDefinition } from './tools/types';
@@ -17,8 +17,18 @@ import { SearchModal } from './components/SearchModal';
 import { AboutModal } from './components/AboutModal';
 import { TextToolView } from './components/TextToolView';
 import { HomeView } from './components/HomeView';
+import { AllToolsView } from './components/AllToolsView';
 import { ReferencePanel } from './components/ReferencePanel';
 import { ToolErrorBoundary } from './components/ToolErrorBoundary';
+import { BRAND } from './brand';
+
+/** "#all" or "#all&cat=JSON%20Tools" opens the All tools page. */
+function readAllFromHash(): { cat: string | null } | null {
+  const hash = window.location.hash;
+  if (hash !== '#all' && !hash.startsWith('#all&')) return null;
+  const cat = new URLSearchParams(hash.slice(1).split('&').slice(1).join('&')).get('cat');
+  return { cat: cat || null };
+}
 
 function readToolIdFromHash(): string | null {
   const hash = window.location.hash;
@@ -26,6 +36,37 @@ function readToolIdFromHash(): string | null {
   // Tools may append their own state after '&' (e.g. #tool=zpl-previewer&zpl=...).
   const id = decodeURIComponent(hash.slice('#tool='.length).split('&')[0]);
   return getToolById(id) ? id : null;
+}
+
+/**
+ * Theme switch kept in its own component so switching does not re-render the whole app (and its long
+ * sidebar). Transitions are paused for one frame so every colour changes at the same moment, without a blink.
+ */
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(() => loadTheme());
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', next);
+    saveTheme(next);
+    setTheme(next);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+  };
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost btn-icon"
+      onClick={toggle}
+      title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+    >
+      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
 }
 
 function CustomToolView({ tool }: { tool: CustomToolDefinition }) {
@@ -43,12 +84,14 @@ function CustomToolView({ tool }: { tool: CustomToolDefinition }) {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [activeToolId, setActiveToolId] = useState<string | null>(() => readToolIdFromHash());
   const [favouriteIds, setFavouriteIds] = useState<string[]>(() => loadFavourites());
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
   const [searchOpen, setSearchOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [allPage, setAllPage] = useState(() => readAllFromHash());
+  const [allQuery, setAllQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const sections = useMemo(() => getToolSections(), []);
 
@@ -74,13 +117,10 @@ export function App() {
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    saveTheme(theme);
-  }, [theme]);
-
-  useEffect(() => {
     const onHashChange = () => {
       setActiveToolId(readToolIdFromHash());
+      setAllPage(readAllFromHash());
+      setMenuOpen(false);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -107,8 +147,17 @@ export function App() {
     });
   }, []);
 
+  const handleOpenAll = useCallback((cat?: string | null) => {
+    setActiveToolId(null);
+    setAllPage({ cat: cat ?? null });
+    setMenuOpen(false);
+    window.location.hash = cat ? `all&cat=${encodeURIComponent(cat)}` : 'all';
+  }, []);
+
   const handleGoHome = useCallback(() => {
     setActiveToolId(null);
+    setAllPage(null);
+    setMenuOpen(false);
     if (window.location.hash) {
       history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -128,47 +177,62 @@ export function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <button type="button" className="brand-btn" onClick={handleGoHome}>
-            <span className="brand-mark">
-              <Wrench size={15} />
-            </span>
-            <span>Dev Toolbench</span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon menu-btn"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+          >
+            <Menu size={18} />
           </button>
-          <span className="offline-badge" title="Runs 100% locally in your browser">
-            Offline
+          <button type="button" className="brand-btn" onClick={handleGoHome}>
+            <span className="brand-mark brand-mark-text">{BRAND.monogram}</span>
+            <span className="brand-text">
+              <span className="brand-studio">{BRAND.studio}</span>
+              <span>{BRAND.product}</span>
+            </span>
+          </button>
+          <span className="offline-badge" title="Tools run in your browser. What you paste is not uploaded anywhere.">
+            Private
           </span>
         </div>
 
-        <button
-          type="button"
-          className="search-trigger"
-          onClick={() => setSearchOpen(true)}
-          title="Search all tools (Ctrl+K)"
-        >
-          <Search size={15} />
-          <span className="search-trigger-text">Search tools...</span>
-          <kbd className="kbd">Ctrl+K</kbd>
-        </button>
+        {activeTool ? (
+          <button
+            type="button"
+            className="search-trigger"
+            onClick={() => setSearchOpen(true)}
+            title="Jump to another tool (Ctrl+K)"
+          >
+            <Search size={15} />
+            <span className="search-trigger-text">Search tools...</span>
+            <kbd className="kbd">Ctrl+K</kbd>
+          </button>
+        ) : (
+          <span />
+        )}
 
         <div className="topbar-right">
           <button
             type="button"
-            className="btn btn-ghost btn-icon"
-            onClick={() => setAboutOpen(true)}
-            title="About & Third-Party Licences"
-            aria-label="About & Third-Party Licences"
+            className={`btn btn-ghost btn-sm all-tools-btn ${allPage && !activeTool ? 'is-active' : ''}`}
+            onClick={() => handleOpenAll()}
+            title="Every tool on one page, with search"
           >
-            <Info size={17} />
+            <LayoutGrid size={16} />
+            <span className="all-tools-btn-text">All tools</span>
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-icon"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            onClick={() => setAboutOpen(true)}
+            title="About"
+            aria-label="About"
           >
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            <Info size={17} />
           </button>
+<ThemeToggle />
         </div>
       </header>
 
@@ -182,6 +246,11 @@ export function App() {
           activeToolId={activeToolId}
           onSelectTool={handleSelectTool}
           onGoHome={handleGoHome}
+          onOpenAll={() => handleOpenAll()}
+          isHome={!activeTool && !allPage}
+          isAll={!activeTool && !!allPage}
+          mobileOpen={menuOpen}
+          onCloseMobile={() => setMenuOpen(false)}
         />
 
         <main className="main-content">
@@ -217,7 +286,18 @@ export function App() {
               )}
             </div>
           ) : (
-            <HomeView sections={sections} favourites={favourites} recent={recent} onSelectTool={handleSelectTool} />
+            allPage ? (
+              <AllToolsView
+                sections={sections}
+                category={allPage.cat}
+                query={allQuery}
+                onQueryChange={setAllQuery}
+                onCategoryChange={handleOpenAll}
+                onSelectTool={handleSelectTool}
+              />
+            ) : (
+              <HomeView sections={sections} favourites={favourites} recent={recent} onSelectTool={handleSelectTool} onOpenAll={handleOpenAll} />
+            )
           )}
         </main>
       </div>

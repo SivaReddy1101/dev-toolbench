@@ -15,10 +15,10 @@ function normalizeRootForXml(parsed: unknown): unknown {
 
 const jsonXmlTool: TextToolDefinition = {
   id: 'json-xml',
-  name: 'JSON ↔ XML',
+  name: 'JSON to XML Converter',
   category: 'Data Conversion',
   description: 'Convert between JSON and XML with configurable attribute prefix and indentation.',
-  keywords: ['json', 'xml', 'convert', 'fast-xml-parser', 'attributes'],
+  keywords: ['JSON ↔ XML', 'json', 'xml', 'convert', 'fast-xml-parser', 'attributes'],
   kind: 'text',
   options: [
     {

@@ -20,10 +20,10 @@ export function wordFrequency(text: string, opts: { caseSensitive: boolean; skip
 
 const tool: TextToolDefinition = {
   id: 'word-frequency',
-  name: 'Most Used Words',
-  category: 'Text Utilities',
+  name: 'Word Frequency Counter',
+  category: 'Text Analysis & Compare',
   description: 'Count how often each word appears, most frequent first, with percentages and reading time.',
-  keywords: ['word frequency counter', 'word', 'frequency', 'count', 'occurrences', 'keyword', 'density', 'reading time', 'top words'],
+  keywords: ['Most Used Words', 'word frequency counter', 'word', 'frequency', 'count', 'occurrences', 'keyword', 'density', 'reading time', 'top words'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste text...',

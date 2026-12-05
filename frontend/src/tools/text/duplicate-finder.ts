@@ -68,11 +68,11 @@ export function analyseDuplicates(input: string, opts: DuplicateOptions): Duplic
 
 const duplicateFinderTool: CustomToolDefinition = {
   id: 'duplicate-finder',
-  name: 'Find & Remove Duplicates (with Counts)',
-  category: 'Text Utilities',
+  name: 'Duplicate Finder & Remover',
+  category: 'Text Analysis & Compare',
   description:
     'Paste a list once: get the list without duplicates AND a list of the duplicated values with how many times each appears, side by side.',
-  keywords: ['duplicate finder & remover', 
+  keywords: ['Find & Remove Duplicates (with Counts)', 'duplicate finder & remover', 
     'duplicate', 'duplicates', 'dedupe', 'unique', 'distinct', 'count', 'frequency', 'occurrences',
     'repeated', 'remove duplicates', 'find duplicates', 'list',
   ],

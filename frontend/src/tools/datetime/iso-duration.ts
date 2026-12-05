@@ -6,10 +6,10 @@ const ISO_DURATION_RE =
 
 const isoDurationTool: TextToolDefinition = {
   id: 'iso-duration',
-  name: 'Read ISO Durations (PT30M, P1D…)',
-  category: 'Date & Numbers',
+  name: 'ISO Duration Parser',
+  category: 'Date & Time',
   description: 'Parse ISO 8601 duration strings (e.g. P1Y2M3DT4H5M6S) into a human-readable breakdown and total seconds.',
-  keywords: ['iso 8601 duration parser', 'iso', '8601', 'duration', 'period', 'time', 'seconds', 'parse'],
+  keywords: ['Read ISO Durations (PT30M, P1D…)', 'iso 8601 duration parser', 'iso', '8601', 'duration', 'period', 'time', 'seconds', 'parse'],
   kind: 'text',
   reference: ISO_DURATION_REFERENCE,
   inputMode: 'line',

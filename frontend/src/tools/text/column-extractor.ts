@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const columnExtractorTool: TextToolDefinition = {
   id: 'column-extractor',
-  name: 'Pick Columns from Text / CSV',
-  category: 'Text Utilities',
+  name: 'Column Extractor',
+  category: 'Text Editing',
   description: 'Extract a specific 1-based column from delimited text.',
-  keywords: ['column extractor', 'column', 'extract', 'csv', 'tsv', 'delimiter', 'cut', 'field'],
+  keywords: ['Pick Columns from Text / CSV', 'column extractor', 'column', 'extract', 'csv', 'tsv', 'delimiter', 'cut', 'field'],
   kind: 'text',
   inputPlaceholder: 'Paste delimited rows, e.g. alice,30,eng',
   outputPlaceholder: 'Extracted column values will appear here...',

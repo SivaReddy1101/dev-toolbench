@@ -19,7 +19,13 @@ type TargetLanguage =
   | 'cpp'
   | 'scala'
   | 'sql-create-table'
-  | 'bigquery-schema';
+  | 'bigquery-schema'
+  | 'objc'
+  | 'haskell'
+  | 'elm'
+  | 'pike'
+  | 'crystal'
+  | 'io-ts';
 
 type InferredType =
   | { kind: 'string' }
@@ -990,13 +996,264 @@ function generateBigQuerySchema(rootType: InferredType): string {
   return JSON.stringify([{ name: 'value', type: mapBqType(rootType), mode: 'NULLABLE' }], null, 2);
 }
 
+function generateObjC(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const mapType = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'NSString *';
+      case 'integer':
+      case 'float':
+      case 'boolean':
+        return 'NSNumber *';
+      case 'null':
+      case 'any':
+        return 'id ';
+      case 'array': {
+        const el = mapType(t.element).trim();
+        return `NSArray<${el.endsWith('*') ? el : 'id'}> *`;
+      }
+      case 'object':
+        return `${t.name} *`;
+    }
+  };
+  const fwd = models.map((m) => `@class ${m.name};`).join('\n');
+  const blocks = models.map((m) => {
+    const props = m.fields.map((f) => {
+      const ty = mapType(f.type);
+      const attr = ty.startsWith('NSString') ? 'copy' : 'strong';
+      const nullable = f.optional || f.type.kind === 'null' ? ', nullable' : '';
+      return `@property (nonatomic, ${attr}${nullable}) ${ty}${safeId(toCamelCase(f.originalName))};`;
+    });
+    return `@interface ${m.name} : NSObject\n${props.join('\n')}\n@end`;
+  });
+  const impl = models.map((m) => `@implementation ${m.name}\n@end`).join('\n\n');
+  const extra = rootType.kind !== 'object' ? `\n\n// Root: ${mapType(rootType)} ${toCamelCase(rootName)}` : '';
+  return `#import <Foundation/Foundation.h>\n\nNS_ASSUME_NONNULL_BEGIN\n\n${fwd}\n\n${blocks.join('\n\n')}\n\nNS_ASSUME_NONNULL_END\n\n${impl}${extra}`;
+}
+
+function generateHaskell(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const mapType = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'Text';
+      case 'integer':
+        return 'Int';
+      case 'float':
+        return 'Double';
+      case 'boolean':
+        return 'Bool';
+      case 'null':
+      case 'any':
+        return 'Value';
+      case 'array':
+        return `[${mapType(t.element)}]`;
+      case 'object':
+        return t.name;
+    }
+  };
+  const blocks = models.map((m) => {
+    const prefix = toCamelCase(m.name);
+    if (!m.fields.length) return `data ${m.name} = ${m.name} deriving (Show, Eq, Generic)\ninstance FromJSON ${m.name}\ninstance ToJSON ${m.name}`;
+    const fields = m.fields.map((f, i) => {
+      const ty = mapType(f.type);
+      const full = f.optional ? `Maybe ${ty.includes(' ') ? `(${ty})` : ty}` : ty;
+      return `${i === 0 ? '  { ' : '  , '}${prefix}${toPascalCase(f.originalName)} :: ${full}`;
+    });
+    const mapping = m.fields.map((f) => `("${prefix}${toPascalCase(f.originalName)}", "${f.originalName}")`).join(', ');
+    return [
+      `data ${m.name} = ${m.name}`,
+      ...fields,
+      '  } deriving (Show, Eq, Generic)',
+      '',
+      `instance FromJSON ${m.name} where`,
+      `  parseJSON = genericParseJSON defaultOptions { fieldLabelModifier = rename }`,
+      `    where rename n = maybe n id (lookup n [${mapping}])`,
+      '',
+      `instance ToJSON ${m.name} where`,
+      `  toJSON = genericToJSON defaultOptions { fieldLabelModifier = rename, omitNothingFields = True }`,
+      `    where rename n = maybe n id (lookup n [${mapping}])`,
+    ].join('\n');
+  });
+  if (rootType.kind !== 'object') blocks.push(`type ${toPascalCase(rootName)} = ${mapType(rootType)}`);
+  return `{-# LANGUAGE DeriveGeneric #-}\n\nimport Data.Aeson\nimport Data.Text (Text)\nimport GHC.Generics (Generic)\n\n${blocks.join('\n\n')}`;
+}
+
+function generateElm(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const mapType = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'String';
+      case 'integer':
+        return 'Int';
+      case 'float':
+        return 'Float';
+      case 'boolean':
+        return 'Bool';
+      case 'null':
+      case 'any':
+        return 'Json.Decode.Value';
+      case 'array': {
+        const el = mapType(t.element);
+        return `List ${el.includes(' ') ? `(${el})` : el}`;
+      }
+      case 'object':
+        return t.name;
+    }
+  };
+  const decoderOf = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'Decode.string';
+      case 'integer':
+        return 'Decode.int';
+      case 'float':
+        return 'Decode.float';
+      case 'boolean':
+        return 'Decode.bool';
+      case 'null':
+      case 'any':
+        return 'Decode.value';
+      case 'array':
+        return `(Decode.list ${decoderOf(t.element)})`;
+      case 'object':
+        return `${toCamelCase(t.name)}Decoder`;
+    }
+  };
+  const blocks = models.map((m) => {
+    const fields = m.fields.map((f, i) => {
+      const ty = mapType(f.type);
+      const full = f.optional ? `Maybe ${ty.includes(' ') ? `(${ty})` : ty}` : ty;
+      return `${i === 0 ? '    { ' : '    , '}${safeId(toCamelCase(f.originalName))} : ${full}`;
+    });
+    const alias = m.fields.length ? `type alias ${m.name} =\n${fields.join('\n')}\n    }` : `type alias ${m.name} =\n    {}`;
+    const pipes = m.fields.map((f) =>
+      f.optional
+        ? `        |> optional "${f.originalName}" (Decode.nullable ${decoderOf(f.type)}) Nothing`
+        : `        |> required "${f.originalName}" ${decoderOf(f.type)}`,
+    );
+    const dec = `${toCamelCase(m.name)}Decoder : Decoder ${m.name}\n${toCamelCase(m.name)}Decoder =\n    Decode.succeed ${m.name}\n${pipes.join('\n')}`;
+    return `${alias}\n\n\n${dec}`;
+  });
+  if (rootType.kind !== 'object') blocks.push(`type alias ${toPascalCase(rootName)} =\n    ${mapType(rootType)}`);
+  return `module ${toPascalCase(rootName)} exposing (..)\n\nimport Json.Decode as Decode exposing (Decoder)\nimport Json.Decode.Pipeline exposing (optional, required)\n\n\n${blocks.join('\n\n\n')}`;
+}
+
+function generatePike(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const mapType = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'string';
+      case 'integer':
+        return 'int';
+      case 'float':
+        return 'float';
+      case 'boolean':
+        return 'int(0..1)';
+      case 'null':
+      case 'any':
+        return 'mixed';
+      case 'array':
+        return `array(${mapType(t.element)})`;
+      case 'object':
+        return t.name;
+    }
+  };
+  const blocks = models.map((m) => {
+    const vars = m.fields.map((f) => `  ${mapType(f.type)}${f.optional ? '|zero' : ''} ${safeId(toSnakeCase(f.originalName))};`);
+    const assign = m.fields.map((f) => {
+      const id = safeId(toSnakeCase(f.originalName));
+      const t = f.type;
+      const src = `json["${f.originalName}"]`;
+      if (t.kind === 'object') return `    if (${src}) ${id} = ${t.name}(${src});`;
+      if (t.kind === 'array' && t.element.kind === 'object') return `    if (${src}) ${id} = map(${src}, ${t.element.name});`;
+      return `    ${id} = ${src};`;
+    });
+    const encode = m.fields.map((f) => `      "${f.originalName}": ${safeId(toSnakeCase(f.originalName))},`);
+    return `class ${m.name} {\n${vars.join('\n')}\n\n  protected void create(mapping json) {\n${assign.join('\n')}\n  }\n\n  mapping encode_json() {\n    return ([\n${encode.join('\n')}\n    ]);\n  }\n}`;
+  });
+  if (rootType.kind !== 'object') blocks.push(`typedef ${mapType(rootType)} ${toPascalCase(rootName)};`);
+  return `// Decode with: ${toPascalCase(rootName)}(Standards.JSON.decode(text))\n\n${blocks.join('\n\n')}`;
+}
+
+function generateCrystal(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const mapType = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 'String';
+      case 'integer':
+        return 'Int64';
+      case 'float':
+        return 'Float64';
+      case 'boolean':
+        return 'Bool';
+      case 'null':
+        return 'Nil';
+      case 'any':
+        return 'JSON::Any';
+      case 'array':
+        return `Array(${mapType(t.element)})`;
+      case 'object':
+        return t.name;
+    }
+  };
+  const blocks = models.map((m) => {
+    const props = m.fields.map((f) => {
+      const id = toSnakeCase(f.originalName);
+      const key = id !== f.originalName ? `  @[JSON::Field(key: "${f.originalName}")]\n` : '';
+      const ty = mapType(f.type);
+      return `${key}  property ${id} : ${ty}${f.optional && ty !== 'Nil' ? '?' : ''}`;
+    });
+    return `class ${m.name}\n  include JSON::Serializable\n\n${props.join('\n\n')}\nend`;
+  });
+  if (rootType.kind !== 'object') blocks.push(`alias ${toPascalCase(rootName)} = ${mapType(rootType)}`);
+  return `require "json"\n\n${blocks.join('\n\n')}\n\n# ${toCamelCase(rootName)} = ${toPascalCase(rootName)}.from_json(text)`;
+}
+
+function generateIoTs(models: ObjectModel[], rootType: InferredType, rootName: string): string {
+  const codec = (t: InferredType): string => {
+    switch (t.kind) {
+      case 'string':
+        return 't.string';
+      case 'integer':
+        return 't.Int';
+      case 'float':
+        return 't.number';
+      case 'boolean':
+        return 't.boolean';
+      case 'null':
+        return 't.null';
+      case 'any':
+        return 't.unknown';
+      case 'array':
+        return `t.array(${codec(t.element)})`;
+      case 'object':
+        return t.name;
+    }
+  };
+  const blocks = models.map((m) => {
+    const req = m.fields.filter((f) => !f.optional);
+    const opt = m.fields.filter((f) => f.optional);
+    const props = (fs: FieldDef[]) => fs.map((f) => `  ${safeId(f.originalName)}: ${codec(f.type)},`).join('\n');
+    let body: string;
+    if (!opt.length) body = `t.type({\n${props(req)}\n})`;
+    else if (!req.length) body = `t.partial({\n${props(opt)}\n})`;
+    else body = `t.intersection([\n  t.type({\n${props(req).replace(/^/gm, '  ')}\n  }),\n  t.partial({\n${props(opt).replace(/^/gm, '  ')}\n  }),\n])`;
+    return `export const ${m.name} = ${body};\nexport type ${m.name} = t.TypeOf<typeof ${m.name}>;`;
+  });
+  if (rootType.kind !== 'object') {
+    const n = toPascalCase(rootName);
+    blocks.push(`export const ${n} = ${codec(rootType)};\nexport type ${n} = t.TypeOf<typeof ${n}>;`);
+  }
+  return `import * as t from 'io-ts';\n\n${blocks.join('\n\n')}\n\n// const result = ${toPascalCase(rootName)}.decode(JSON.parse(text)); // Either<Errors, ${toPascalCase(rootName)}>`;
+}
+
 const jsonToCodeTool: TextToolDefinition = {
   id: 'json-to-code',
-  name: 'JSON / YAML → Code Types (TypeScript, C#, Java…)',
+  name: 'JSON to Classes & Types',
   category: 'Code Generation',
   description:
-    'Generate strongly-typed models, schemas, or DDL from JSON or YAML in 18 target languages.',
-  keywords: ['json / yaml to code', 
+    'Generate strongly-typed models, schemas, or DDL from JSON or YAML in 24 target languages (incl. io-ts, Objective-C, Haskell, Elm, Crystal, Pike).',
+  keywords: ['JSON / YAML → Code Types (TypeScript, C#, Java…)', 'json / yaml to code', 
     'json',
     'yaml',
     'codegen',
@@ -1046,6 +1303,12 @@ const jsonToCodeTool: TextToolDefinition = {
         { value: 'scala', label: 'Scala Case Class' },
         { value: 'sql-create-table', label: 'SQL CREATE TABLE' },
         { value: 'bigquery-schema', label: 'BigQuery JSON Schema' },
+        { value: 'io-ts', label: 'io-ts Codecs (TypeScript)' },
+        { value: 'objc', label: 'Objective-C Classes' },
+        { value: 'haskell', label: 'Haskell (Aeson)' },
+        { value: 'elm', label: 'Elm Type Alias + Decoder' },
+        { value: 'crystal', label: 'Crystal (JSON::Serializable)' },
+        { value: 'pike', label: 'Pike Classes' },
       ],
     },
     {
@@ -1138,6 +1401,24 @@ const jsonToCodeTool: TextToolDefinition = {
           break;
         case 'bigquery-schema':
           output = generateBigQuerySchema(rootType);
+          break;
+        case 'objc':
+          output = generateObjC(models, rootType, rawRoot);
+          break;
+        case 'haskell':
+          output = generateHaskell(models, rootType, rawRoot);
+          break;
+        case 'elm':
+          output = generateElm(models, rootType, rawRoot);
+          break;
+        case 'pike':
+          output = generatePike(models, rootType, rawRoot);
+          break;
+        case 'crystal':
+          output = generateCrystal(models, rootType, rawRoot);
+          break;
+        case 'io-ts':
+          output = generateIoTs(models, rootType, rawRoot);
           break;
         default:
           return { output: '', error: `Unsupported target language: ${String(target)}` };

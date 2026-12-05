@@ -26,10 +26,10 @@ function collectKeysAndPaths(
 
 const jsonKeyExtractorTool: TextToolDefinition = {
   id: 'json-key-extractor',
-  name: 'List All Keys / Paths in JSON',
+  name: 'JSON Key & Path Lister',
   category: 'JSON Tools',
   description: 'Extract all unique keys or dot-paths from a JSON document.',
-  keywords: ['json key extractor', 'json', 'keys', 'paths', 'extract', 'dot-path', 'schema'],
+  keywords: ['List All Keys / Paths in JSON', 'json key extractor', 'json', 'keys', 'paths', 'extract', 'dot-path', 'schema'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON here...',
   outputPlaceholder: 'Extracted keys or paths will appear here...',

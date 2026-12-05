@@ -3,6 +3,8 @@
  * Each entry is one task, with the command(s) for each OS, what it does and what to look for.
  */
 
+import { MORE_COMMANDS, MORE_TOPICS } from './troubleshooting-more';
+
 export type OsName = 'windows' | 'linux';
 
 export interface CommandLine {
@@ -42,9 +44,10 @@ export const TOPICS = [
   'System info',
   'Services & logs',
   'Users & permissions',
+  ...MORE_TOPICS,
 ] as const;
 
-export const COMMANDS: CommandEntry[] = [
+const BASE_COMMANDS: CommandEntry[] = [
   // ── Network basics ────────────────────────────────────────────────
   {
     id: 'ip-config',
@@ -769,6 +772,8 @@ export const COMMANDS: CommandEntry[] = [
     tags: ['sudo', 'admin', 'elevated', 'root', 'runas'],
   },
 ];
+
+export const COMMANDS: CommandEntry[] = [...BASE_COMMANDS, ...MORE_COMMANDS];
 
 export const PLAYBOOKS: Playbook[] = [
   {

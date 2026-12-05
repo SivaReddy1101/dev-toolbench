@@ -1,168 +1,189 @@
 import { useMemo, useState } from 'react';
-import { Clock, Search, Star, X } from 'lucide-react';
+import { ArrowRight, Clock, LayoutGrid, MonitorSmartphone, Search, ShieldCheck, Sparkles, Star, X } from 'lucide-react';
+import { ToolCard, toolMatches } from './ToolCard';
 import type { SectionGroup } from '../tools/registry';
+import { getToolById } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
 import type { ToolDefinition } from '../tools/types';
+import { BRAND } from '../brand';
 
 interface HomeViewProps {
   sections: SectionGroup[];
   favourites: ToolDefinition[];
   recent: ToolDefinition[];
   onSelectTool: (id: string) => void;
+  /** Opens the All tools page, optionally on one category. */
+  onOpenAll: (category?: string) => void;
 }
 
-function slug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-}
+/** "I want to…" shortcuts: the jobs people open a toolbox for most often. */
+const QUICK_TASKS: { label: string; id: string }[] = [
+  { label: 'Format or validate JSON', id: 'json-formatter' },
+  { label: 'See JSON as a table', id: 'json-table-viewer' },
+  { label: 'Format SQL', id: 'sql-formatter' },
+  { label: 'Build a SQL IN list', id: 'sql-in-clause' },
+  { label: 'Compare two texts', id: 'text-diff' },
+  { label: 'Encode / decode Base64', id: 'base64' },
+  { label: 'Decode a JWT', id: 'jwt-toolkit' },
+  { label: 'Convert a timestamp', id: 'unix-timestamp' },
+  { label: 'Make or explain a cron', id: 'cron-tool' },
+  { label: 'Test a regex', id: 'regex-tester' },
+  { label: 'Generate UUIDs', id: 'uuid-generator' },
+  { label: 'Find a command', id: 'troubleshooting-commands' },
+];
 
-function ToolCard({ tool, onSelect, showCategory = false }: { tool: ToolDefinition; onSelect: (id: string) => void; showCategory?: boolean }) {
+export function HomeView({ sections, favourites, recent, onSelectTool, onOpenAll }: HomeViewProps) {
+  const [filter, setFilter] = useState('');
+  const q = filter.trim().toLowerCase();
+
+  const allGroups = useMemo(() => sections.flatMap((s) => s.groups), [sections]);
+  const total = allGroups.reduce((n, g) => n + g.tools.length, 0);
+  const quick = QUICK_TASKS.map((t) => ({ ...t, tool: getToolById(t.id) })).filter((t) => t.tool);
+
+  const results = useMemo(() => {
+    if (!q) return [];
+    return allGroups.flatMap((g) => g.tools).filter((t) => toolMatches(t, q));
+  }, [allGroups, q]);
+
+  // ── Search results ──
+  if (q) {
+    return (
+      <div className="home-view">
+        <HomeSearch filter={filter} setFilter={setFilter} total={total} compact />
+        <p className="muted-hint">
+          {results.length} of {total} tools match “{filter}”.
+        </p>
+        <div className="tool-cards">
+          {results.map((tool) => (
+            <ToolCard key={tool.id} tool={tool} onSelect={onSelectTool} showCategory />
+          ))}
+        </div>
+        {results.length === 0 && <div className="search-empty">No tools match “{filter}”. Try a shorter word, like “json” or “date”.</div>}
+      </div>
+    );
+  }
+
+  // ── Dashboard ──
   return (
-    <button type="button" className="tool-card" onClick={() => onSelect(tool.id)}>
-      {showCategory && <div className="tool-card-cat">{tool.category}</div>}
-      <div className="tool-card-name">{tool.name}</div>
-      <div className="tool-card-desc">{tool.description}</div>
+    <div className="home-view">
+      <div className="home-hero home-hero-brand">
+        <div className="home-presents">{BRAND.studio} presents</div>
+        <h1>{BRAND.product}</h1>
+        <p>{BRAND.tagline}</p>
+        <HomeSearch filter={filter} setFilter={setFilter} total={total} />
+        <div className="home-stats">
+          <span><Sparkles size={14} /> {total} tools</span>
+          <span><Search size={14} /> {allGroups.length} categories</span>
+          <span><MonitorSmartphone size={14} /> Runs in your browser</span>
+          <span><ShieldCheck size={14} /> Nothing uploaded</span>
+        </div>
+        <button type="button" className="btn btn-sm home-browse" onClick={() => onOpenAll()}>
+          <LayoutGrid size={14} /> Browse all {total} tools
+        </button>
+      </div>
+
+      <section className="home-section">
+        <h2 className="home-section-title">I want to…</h2>
+        <div className="quick-tasks">
+          {quick.map((t) => (
+            <button key={t.id} type="button" className="quick-task" style={categoryStyle(t.tool!.category)} onClick={() => onSelectTool(t.id)}>
+              {(() => {
+                const Icon = getCategoryMeta(t.tool!.category).icon;
+                return <Icon size={15} />;
+              })()}
+              <span>{t.label}</span>
+              <ArrowRight size={14} className="quick-arrow" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {(favourites.length > 0 || recent.length > 0) && (
+        <div className="home-two-col">
+          {favourites.length > 0 && (
+            <section className="home-section">
+              <h2 className="home-section-title">
+                <Star size={15} /> Favourites
+              </h2>
+              <div className="home-mini-list">
+                {favourites.slice(0, 8).map((tool) => (
+                  <MiniTool key={tool.id} tool={tool} onSelect={onSelectTool} />
+                ))}
+              </div>
+            </section>
+          )}
+          {recent.length > 0 && (
+            <section className="home-section">
+              <h2 className="home-section-title">
+                <Clock size={15} /> Recently used
+              </h2>
+              <div className="home-mini-list">
+                {recent.slice(0, 8).map((tool) => (
+                  <MiniTool key={tool.id} tool={tool} onSelect={onSelectTool} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {sections.map((section) => (
+        <section key={section.id} className="home-super-section">
+          <h2 className="home-super-title">{section.title}</h2>
+          <div className="cat-cards">
+            {section.groups.map((g) => {
+              const meta = getCategoryMeta(g.category);
+              const Icon = meta.icon;
+              return (
+                <button key={g.category} type="button" className="cat-card" style={categoryStyle(g.category)} onClick={() => onOpenAll(g.category)}>
+                  <div className="cat-card-top">
+                    <span className="home-category-icon">
+                      <Icon size={18} />
+                    </span>
+                    <span className="chip-count">{g.tools.length}</span>
+                  </div>
+                  <div className="cat-card-name">{g.category}</div>
+                  <div className="cat-card-blurb">{meta.blurb}</div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <p className="muted home-foot">
+        {BRAND.product} by {BRAND.developer} · {BRAND.studio}
+      </p>
+    </div>
+  );
+}
+
+function MiniTool({ tool, onSelect }: { tool: ToolDefinition; onSelect: (id: string) => void }) {
+  const Icon = getCategoryMeta(tool.category).icon;
+  return (
+    <button type="button" className="mini-tool" style={categoryStyle(tool.category)} onClick={() => onSelect(tool.id)}>
+      <Icon size={14} />
+      <span>{tool.name}</span>
     </button>
   );
 }
 
-export function HomeView({ sections, favourites, recent, onSelectTool }: HomeViewProps) {
-  const [filter, setFilter] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
-  const q = filter.trim().toLowerCase();
-
-  const total = sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.tools.length, 0), 0);
-
-  const visible = useMemo(
-    () =>
-      sections
-        .map((s) => ({
-          ...s,
-          groups: s.groups
-            .filter((g) => !category || g.category === category)
-            .map((g) => ({
-              ...g,
-              tools: g.tools.filter((t) => {
-                if (!q) return true;
-                const hay = `${t.name} ${t.description} ${t.keywords.join(' ')}`.toLowerCase();
-                return q.split(/\s+/).every((term) => hay.includes(term));
-              }),
-            }))
-            .filter((g) => g.tools.length > 0),
-        }))
-        .filter((s) => s.groups.length > 0),
-    [sections, q, category],
-  );
-
-  const shown = visible.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.tools.length, 0), 0);
-  const filtering = q.length > 0 || category !== null;
-
+function HomeSearch({ filter, setFilter, total, compact = false }: { filter: string; setFilter: (v: string) => void; total: number; compact?: boolean }) {
   return (
-    <div className="home-view">
-      <div className="home-hero">
-        <h1>Dev Toolbench</h1>
-        <p>
-          {total} offline developer tools, grouped by what they work on. Press <kbd className="kbd">Ctrl+K</kbd> to
-          jump to any tool.
-        </p>
-        <div className="home-filter">
-          <Search size={16} />
-          <input
-            type="search"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={`Filter ${total} tools by name or keyword…`}
-            aria-label="Filter tools"
-          />
-          {filter && (
-            <button type="button" className="btn btn-ghost btn-icon" onClick={() => setFilter('')} aria-label="Clear filter">
-              <X size={15} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <nav className="category-chips" aria-label="Categories">
-        <button type="button" className={`chip ${category === null ? 'chip-active' : ''}`} onClick={() => setCategory(null)}>
-          All <span className="chip-count">{total}</span>
+    <div className={`home-filter ${compact ? '' : 'home-filter-big'}`}>
+      <Search size={18} />
+      <input
+        type="search"
+        value={filter}
+        autoFocus={compact}
+        onChange={(e) => setFilter(e.target.value)}
+        placeholder={`What do you need to do? Search ${total} tools…`}
+        aria-label="Search tools"
+      />
+      {filter && (
+        <button type="button" className="btn btn-ghost btn-icon" onClick={() => setFilter('')} aria-label="Clear search">
+          <X size={15} />
         </button>
-        {sections.flatMap((s) =>
-          s.groups.map((g) => {
-            const Icon = getCategoryMeta(g.category).icon;
-            return (
-              <button
-                key={g.category}
-                type="button"
-                className={`chip chip-cat ${category === g.category ? 'chip-active' : ''}`}
-                style={categoryStyle(g.category)}
-                onClick={() => setCategory(category === g.category ? null : g.category)}
-              >
-                <Icon size={13} />
-                {g.category} <span className="chip-count">{g.tools.length}</span>
-              </button>
-            );
-          }),
-        )}
-      </nav>
-
-      {!filtering && favourites.length > 0 && (
-        <section className="home-section">
-          <h2 className="home-section-title">
-            <Star size={15} /> Favourites
-          </h2>
-          <div className="tool-cards">
-            {favourites.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} onSelect={onSelectTool} showCategory />
-            ))}
-          </div>
-        </section>
       )}
-
-      {!filtering && recent.length > 0 && (
-        <section className="home-section">
-          <h2 className="home-section-title">
-            <Clock size={15} /> Recently used
-          </h2>
-          <div className="tool-cards">
-            {recent.slice(0, 6).map((tool) => (
-              <ToolCard key={tool.id} tool={tool} onSelect={onSelectTool} showCategory />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {filtering && <p className="muted-hint">Showing {shown} of {total} tools.</p>}
-
-      {visible.map((section) => (
-        <section key={section.id} className="home-super-section">
-          <h2 className="home-super-title">{section.title}</h2>
-          {section.groups.map((g) => {
-            const meta = getCategoryMeta(g.category);
-            const Icon = meta.icon;
-            return (
-              <div key={g.category} id={`cat-${slug(g.category)}`} className="home-category" style={categoryStyle(g.category)}>
-                <div className="home-category-header">
-                  <span className="home-category-icon">
-                    <Icon size={18} />
-                  </span>
-                  <div>
-                    <h3>
-                      {g.category} <span className="chip-count">{g.tools.length}</span>
-                    </h3>
-                    <p>{meta.blurb}</p>
-                  </div>
-                </div>
-                <div className="tool-cards">
-                  {g.tools.map((tool) => (
-                    <ToolCard key={tool.id} tool={tool} onSelect={onSelectTool} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      ))}
-
-      {visible.length === 0 && <div className="search-empty">No tools match “{filter}”.</div>}
     </div>
   );
 }

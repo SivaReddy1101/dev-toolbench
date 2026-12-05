@@ -7,10 +7,10 @@ export function numeronym(word: string): string {
 
 const tool: TextToolDefinition = {
   id: 'numeronym-generator',
-  name: 'Numeronym Maker (i18n, k8s, a11y)',
-  category: 'Text Utilities',
+  name: 'Numeronym Generator (i18n, k8s)',
+  category: 'Text Editing',
   description: 'Shorten words to numeronyms: first letter, number of letters in between, last letter (internationalization → i18n). One word or phrase per line.',
-  keywords: ['numeronym generator', 'i18n', 'k8s', 'a11y', 'l10n', 'abbreviation'],
+  keywords: ['Numeronym Maker (i18n, k8s, a11y)', 'numeronym generator', 'i18n', 'k8s', 'a11y', 'l10n', 'abbreviation'],
   kind: 'text',
   inputMode: 'compact',
   inputPlaceholder: 'internationalization\nkubernetes\naccessibility',

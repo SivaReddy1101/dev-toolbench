@@ -40,11 +40,11 @@ function isPlainObject(val: unknown): val is Record<string, unknown> {
 
 const jsonToInsertTool: TextToolDefinition = {
   id: 'json-to-insert',
-  name: 'JSON → SQL INSERT',
+  name: 'JSON to SQL INSERT Converter',
   category: 'SQL',
   description:
     'Convert a JSON object or array of objects into SQL INSERT INTO statements.',
-  keywords: ['json to sql insert', 'sql', 'json', 'insert', 'values', 'postgresql', 'mysql', 'sqlite', 'mssql'],
+  keywords: ['JSON → SQL INSERT', 'json to sql insert', 'sql', 'json', 'insert', 'values', 'postgresql', 'mysql', 'sqlite', 'mssql'],
   kind: 'text',
   inputLabel: 'JSON Input',
   outputLabel: 'SQL INSERT',

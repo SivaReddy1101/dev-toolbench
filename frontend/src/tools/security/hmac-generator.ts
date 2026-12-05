@@ -21,11 +21,11 @@ function bytesToBase64(bytes: Uint8Array): string {
 
 const hmacGeneratorTool: TextToolDefinition = {
   id: 'hmac-generator',
-  name: 'Signed Hash (HMAC)',
-  category: 'Security',
+  name: 'HMAC Generator',
+  category: 'Passwords, Tokens & Auth',
   description:
     'Compute HMAC-SHA256, HMAC-SHA512, or HMAC-SHA1 message authentication codes.',
-  keywords: ['hmac generator', 'hmac', 'sha256', 'sha512', 'sha1', 'hash', 'mac', 'signature', 'auth'],
+  keywords: ['Signed Hash (HMAC)', 'hmac generator', 'hmac', 'sha256', 'sha512', 'sha1', 'hash', 'mac', 'signature', 'auth'],
   kind: 'text',
   inputLabel: 'Message',
   outputLabel: 'HMAC Digest',

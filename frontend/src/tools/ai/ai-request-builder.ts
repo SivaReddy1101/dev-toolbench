@@ -59,10 +59,10 @@ export function buildRequest(prompt: string, o: ToolOptionValues): { url: string
 
 const tool: TextToolDefinition = {
   id: 'ai-request-builder',
-  name: 'AI API Request Builder (cURL / Python / JS)',
+  name: 'AI API Request Builder',
   category: 'AI Helpers',
   description: 'Write a ready-to-run cURL, Python or JavaScript request for Anthropic, OpenAI, Gemini or a local Ollama model from a prompt. Keys stay as environment variables.',
-  keywords: ['ai api request builder', 'ai', 'llm', 'api', 'request', 'curl', 'anthropic', 'claude', 'openai', 'gemini', 'ollama', 'messages', 'chat'],
+  keywords: ['AI API Request Builder (cURL / Python / JS)', 'ai api request builder', 'ai', 'llm', 'api', 'request', 'curl', 'anthropic', 'claude', 'openai', 'gemini', 'ollama', 'messages', 'chat'],
   kind: 'text',
   inputLabel: 'Prompt',
   inputPlaceholder: 'Summarise this text in three bullet points: ...',

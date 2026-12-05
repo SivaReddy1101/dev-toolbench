@@ -94,11 +94,11 @@ function parseColumnLines(
 
 const sqlDdlBuilderTool: TextToolDefinition = {
   id: 'sql-ddl-builder',
-  name: 'SQL Table Builder (CREATE / ALTER)',
+  name: 'SQL CREATE & ALTER TABLE Builder',
   category: 'SQL',
   description:
     'Generate CREATE TABLE or ALTER TABLE statements from a list of columns (name:type:nullable per line).',
-  keywords: ['sql ddl builder', 'sql', 'ddl', 'create table', 'alter table', 'schema', 'column'],
+  keywords: ['SQL Table Builder (CREATE / ALTER)', 'sql ddl builder', 'sql', 'ddl', 'create table', 'alter table', 'schema', 'column'],
   kind: 'text',
   inputLabel: 'Column Definitions (name:type:nullable)',
   outputLabel: 'SQL DDL',

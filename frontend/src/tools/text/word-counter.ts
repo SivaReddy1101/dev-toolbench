@@ -13,11 +13,11 @@ function formatReadingTime(words: number): string {
 
 const wordCounterTool: TextToolDefinition = {
   id: 'word-counter',
-  name: 'Word & Character Count',
-  category: 'Text Utilities',
+  name: 'Word & Character Counter',
+  category: 'Text Analysis & Compare',
   description:
     'Count characters, words, sentences, paragraphs, lines, UTF-8 bytes, and estimated reading time.',
-  keywords: ['word & character counter', 'word', 'character', 'count', 'sentence', 'paragraph', 'bytes', 'reading time'],
+  keywords: ['Word & Character Count', 'word & character counter', 'word', 'character', 'count', 'sentence', 'paragraph', 'bytes', 'reading time'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Type or paste text to analyze...',

@@ -42,11 +42,11 @@ function toCamelCase(text: string): string {
 
 const sqlEscapeCaseTool: TextToolDefinition = {
   id: 'sql-escape-case',
-  name: 'Escape SQL Text & Change Name Case',
+  name: 'SQL String Escaper & Name Case',
   category: 'SQL',
   description:
     'Escape or unescape SQL string literals, or convert SQL identifiers between snake_case and camelCase.',
-  keywords: ['sql escape & identifier case', 'sql', 'escape', 'unescape', 'quote', 'snake_case', 'camelCase', 'case'],
+  keywords: ['Escape SQL Text & Change Name Case', 'sql escape & identifier case', 'sql', 'escape', 'unescape', 'quote', 'snake_case', 'camelCase', 'case'],
   kind: 'text',
   inputLabel: 'Input Text / Identifiers',
   outputLabel: 'Result',

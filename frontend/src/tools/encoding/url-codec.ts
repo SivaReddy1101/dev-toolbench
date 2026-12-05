@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const urlCodecTool: TextToolDefinition = {
   id: 'url-codec',
-  name: 'URL Encode / Decode (%20)',
+  name: 'URL Encoder & Decoder',
   category: 'Encoding & Decoding',
   description: 'Percent-encode or decode URLs and query components.',
-  keywords: ['url encode / decode', 'url', 'uri', 'percent', 'encodeURIComponent', 'encodeURI', 'decode'],
+  keywords: ['URL Encode / Decode (%20)', 'url encode / decode', 'url', 'uri', 'percent', 'encodeURIComponent', 'encodeURI', 'decode'],
   kind: 'text',
   inputPlaceholder: 'Enter URL or query component...',
   options: [

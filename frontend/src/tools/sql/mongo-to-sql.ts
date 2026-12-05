@@ -150,11 +150,11 @@ function compileFilter(
 
 const mongoToSqlTool: TextToolDefinition = {
   id: 'mongo-to-sql',
-  name: 'MongoDB Query → SQL WHERE',
+  name: 'MongoDB Query to SQL Converter',
   category: 'SQL',
   description:
     'Convert MongoDB find() filter JSON ($eq, $ne, $gt, $gte, $lt, $lte, $in, $and, $or, $regex) into a SQL WHERE clause.',
-  keywords: ['mongodb filter to sql where', 'sql', 'mongodb', 'mongo', 'where', 'filter', 'query', 'convert'],
+  keywords: ['MongoDB Query → SQL WHERE', 'mongodb filter to sql where', 'sql', 'mongodb', 'mongo', 'where', 'filter', 'query', 'convert'],
   kind: 'text',
   inputLabel: 'MongoDB Filter JSON',
   outputLabel: 'SQL WHERE Clause',

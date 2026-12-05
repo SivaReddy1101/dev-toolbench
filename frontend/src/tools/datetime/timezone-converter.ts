@@ -34,7 +34,7 @@ function formatInTimezone(date: Date, timeZone: string): string {
 const timezoneConverterTool: TextToolDefinition = {
   id: 'timezone-converter',
   name: 'Time Zone Converter',
-  category: 'Date & Numbers',
+  category: 'Date & Time',
   description: 'Convert a date/time string across major IANA timezones using Intl.DateTimeFormat.',
   keywords: ['timezone converter', 'timezone', 'time', 'zone', 'utc', 'ist', 'est', 'pst', 'iana', 'intl'],
   kind: 'text',

@@ -23,10 +23,10 @@ export function ipv4ToString(n: number): string {
 
 const tool: TextToolDefinition = {
   id: 'ipv4-converter',
-  name: 'IPv4 Address Converter (Decimal, Hex, Binary, IPv6)',
-  category: 'Network & API',
+  name: 'IPv4 Address Converter',
+  category: 'IP & Network',
   description: 'Show an IPv4 address as a decimal number, hex, binary, IPv6-mapped address and reverse-DNS name. Accepts dotted, decimal or 0x hex input.',
-  keywords: ['ipv4 address converter', 'ip to decimal', 'ip to hex', 'ip to binary', 'ipv6 mapped', 'reverse dns', 'in-addr.arpa', 'long ip'],
+  keywords: ['IPv4 Address Converter (Decimal, Hex, Binary, IPv6)', 'ipv4 address converter', 'ip to decimal', 'ip to hex', 'ip to binary', 'ipv6 mapped', 'reverse dns', 'in-addr.arpa', 'long ip'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'IPv4',

@@ -15,11 +15,11 @@ const PATTERNS: Record<string, { label: string; re: RegExp }> = {
 
 const tool: TextToolDefinition = {
   id: 'text-extractor',
-  name: 'Extract Emails, Links, IPs & More',
-  category: 'Text Utilities',
+  name: 'Email, Link & IP Extractor',
+  category: 'Text Analysis & Compare',
   description:
     'Pull every email, URL, IP address, number, phone, UUID, date, hashtag or a custom regex / text-between-markers out of any text.',
-  keywords: ['extract emails, urls, ips & more', 'extract', 'email', 'url', 'link', 'ip', 'scrape', 'between', 'substring', 'regex', 'harvest'],
+  keywords: ['Extract Emails, Links, IPs & More', 'extract emails, urls, ips & more', 'extract', 'email', 'url', 'link', 'ip', 'scrape', 'between', 'substring', 'regex', 'harvest'],
   kind: 'text',
   inputPlaceholder: 'Paste text, HTML, a log or a document...',
   options: [

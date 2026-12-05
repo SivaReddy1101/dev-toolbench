@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const lineEndingsTool: TextToolDefinition = {
   id: 'line-endings',
-  name: 'Line Endings (Windows CRLF ↔ Unix LF)',
-  category: 'Text Utilities',
+  name: 'Line Ending Converter (CRLF & LF)',
+  category: 'Text Editing',
   description: 'Convert line endings between LF (\\n) and CRLF (\\r\\n) and inspect current endings.',
-  keywords: ['line endings converter', 'line endings', 'lf', 'crlf', 'newline', 'windows', 'unix'],
+  keywords: ['Line Endings (Windows CRLF ↔ Unix LF)', 'line endings converter', 'line endings', 'lf', 'crlf', 'newline', 'windows', 'unix'],
   kind: 'text',
   inputPlaceholder: 'Paste text to inspect or convert line endings...',
   outputPlaceholder: 'Converted text will appear here...',

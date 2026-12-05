@@ -308,10 +308,10 @@ function evaluateJsonPath(root: unknown, expr: string): unknown[] {
 
 const jsonpathTesterTool: TextToolDefinition = {
   id: 'jsonpath-tester',
-  name: 'JSONPath Tester (Query JSON)',
+  name: 'JSONPath Query Tester',
   category: 'JSON Tools',
   description: 'Evaluate JSONPath expressions ($, .key, [index], [*], ..key, [start:end]) against JSON.',
-  keywords: ['jsonpath tester', 'jsonpath', 'json', 'query', 'path', 'filter', 'extract'],
+  keywords: ['JSONPath Tester (Query JSON)', 'jsonpath tester', 'jsonpath', 'json', 'query', 'path', 'filter', 'extract'],
   kind: 'text',
   reference: JSONPATH_REFERENCE,
   inputPlaceholder: 'Paste JSON here, e.g. {"items":[{"name":"a"},{"name":"b"}]}',

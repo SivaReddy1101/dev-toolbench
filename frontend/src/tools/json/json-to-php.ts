@@ -55,10 +55,10 @@ function toPhpValue(
 
 const jsonToPhpTool: TextToolDefinition = {
   id: 'json-to-php',
-  name: 'JSON → PHP Array',
+  name: 'JSON to PHP Array Converter',
   category: 'JSON Tools',
   description: 'Convert JSON objects and arrays into PHP array syntax.',
-  keywords: ['json to php array', 'json', 'php', 'array', 'convert', 'associative'],
+  keywords: ['JSON → PHP Array', 'json to php array', 'json', 'php', 'array', 'convert', 'associative'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON here, e.g. {"name":"Alice","roles":["admin","dev"]}',
   outputPlaceholder: 'PHP array syntax will appear here...',

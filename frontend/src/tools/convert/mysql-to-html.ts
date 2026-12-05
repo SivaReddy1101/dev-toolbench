@@ -24,10 +24,10 @@ function parsePipeRow(line: string, trimCells: boolean): string[] | null {
 
 const mysqlToHtmlTool: TextToolDefinition = {
   id: 'mysql-to-html',
-  name: 'MySQL Console Table → HTML Table',
-  category: 'Data Conversion',
+  name: 'MySQL Output to HTML Table',
+  category: 'HTML, Markdown & Tables',
   description: 'Convert MySQL CLI ASCII table output (+---+ / | col |) into an HTML <table>.',
-  keywords: ['mysql ascii → html table', 'mysql', 'sql', 'ascii', 'cli', 'table', 'html'],
+  keywords: ['MySQL Console Table → HTML Table', 'mysql ascii → html table', 'mysql', 'sql', 'ascii', 'cli', 'table', 'html'],
   kind: 'text',
   allowSwap: false,
   options: [

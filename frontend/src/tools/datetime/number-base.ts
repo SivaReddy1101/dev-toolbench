@@ -62,10 +62,10 @@ function formatBase(value: bigint, base: 2 | 8 | 10 | 16): string {
 
 const numberBaseTool: TextToolDefinition = {
   id: 'number-base',
-  name: 'Number Base Converter (Binary, Hex, Octal)',
-  category: 'Date & Numbers',
+  name: 'Number Base Converter',
+  category: 'Numbers & Maths',
   description: 'Convert integers between Binary (2), Octal (8), Decimal (10), and Hexadecimal (16), including arbitrary-precision BigInt.',
-  keywords: ['number base converter', 'number', 'base', 'radix', 'binary', 'octal', 'decimal', 'hex', 'hexadecimal', 'bigint'],
+  keywords: ['Number Base Converter (Binary, Hex, Octal)', 'number base converter', 'number', 'base', 'radix', 'binary', 'octal', 'decimal', 'hex', 'hexadecimal', 'bigint'],
   kind: 'text',
   inputMode: 'line',
   inputPlaceholder: 'Enter an integer (e.g. 255, 0xFF, 0b1010, or a huge integer)...',

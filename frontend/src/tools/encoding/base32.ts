@@ -63,10 +63,10 @@ function decodeBase32(input: string): string {
 
 const base32Tool: TextToolDefinition = {
   id: 'base32',
-  name: 'Base32 Encode / Decode',
+  name: 'Base32 Encoder & Decoder',
   category: 'Encoding & Decoding',
   description: 'Encode UTF-8 text to RFC 4648 Base32 or decode Base32 back to text.',
-  keywords: ['base32', 'rfc4648', 'encode', 'decode'],
+  keywords: ['Base32 Encode / Decode', 'base32', 'rfc4648', 'encode', 'decode'],
   kind: 'text',
   inputPlaceholder: 'Enter text to encode or Base32 string to decode...',
   options: [

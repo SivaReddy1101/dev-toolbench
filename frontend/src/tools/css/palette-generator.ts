@@ -116,10 +116,10 @@ const BLACK: RGB = { r: 0, g: 0, b: 0 };
 
 const paletteGenerator: TextToolDefinition = {
   id: 'palette-generator',
-  name: 'Colour Palette from One Colour',
+  name: 'Colour Palette Generator',
   category: 'CSS & Colour',
   description: 'Generate complementary, analogous, triadic, and 10-step tint/shade palettes from a base hex colour.',
-  keywords: ['colour palette generator', 'palette', 'colour', 'color', 'complementary', 'analogous', 'triadic', 'tints', 'shades'],
+  keywords: ['Colour Palette from One Colour', 'colour palette generator', 'palette', 'colour', 'color', 'complementary', 'analogous', 'triadic', 'tints', 'shades'],
   kind: 'text',
   inputLabel: 'Base Hex Colour',
   inputPlaceholder: '#3b82f6',

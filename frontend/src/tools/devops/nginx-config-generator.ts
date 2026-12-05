@@ -2,10 +2,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const tool: TextToolDefinition = {
   id: 'nginx-config-generator',
-  name: 'Nginx Config Maker',
-  category: 'DevOps',
+  name: 'Nginx Config Generator',
+  category: 'Config File Generators',
   description: 'Generate Nginx server blocks for reverse proxies, static SPAs, and HTTPS/SSL termination.',
-  keywords: ['nginx config generator', 'nginx', 'reverse proxy', 'spa', 'ssl', 'https', 'server block'],
+  keywords: ['Nginx Config Maker', 'nginx config generator', 'nginx', 'reverse proxy', 'spa', 'ssl', 'https', 'server block'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

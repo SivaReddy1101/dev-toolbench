@@ -3,11 +3,11 @@ import { cleanValues, joinItems, splitValues, unescapeSeparator, type SplitMode 
 
 const textDelimiterTool: TextToolDefinition = {
   id: 'text-delimiter',
-  name: 'Wrap Each Line (Quotes, Prefix, Suffix)',
-  category: 'Text Utilities',
+  name: 'Line Wrapper (Quotes & Commas)',
+  category: 'Text Editing',
   description:
     'Wrap each item with any prefix and suffix (quotes, brackets, tags) and join with any separator. Accepts lines, commas or tabs.',
-  keywords: ['text delimiter / wrapper', 'wrap', 'quote', 'prefix', 'suffix', 'delimiter', 'join', 'sql', 'in', 'comma', 'unquote', 'csv'],
+  keywords: ['Wrap Each Line (Quotes, Prefix, Suffix)', 'text delimiter / wrapper', 'wrap', 'quote', 'prefix', 'suffix', 'delimiter', 'join', 'sql', 'in', 'comma', 'unquote', 'csv'],
   kind: 'text',
   inputPlaceholder: 'Paste lines (or a comma-separated list) to wrap and join...',
   outputPlaceholder: 'Wrapped output will appear here...',

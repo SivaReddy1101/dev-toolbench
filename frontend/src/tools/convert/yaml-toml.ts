@@ -4,10 +4,10 @@ import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const yamlTomlTool: TextToolDefinition = {
   id: 'yaml-toml',
-  name: 'YAML ↔ TOML',
+  name: 'YAML to TOML Converter',
   category: 'Data Conversion',
   description: 'Convert between YAML and TOML configuration formats.',
-  keywords: ['yaml', 'yml', 'toml', 'convert', 'config'],
+  keywords: ['YAML ↔ TOML', 'yaml', 'yml', 'toml', 'convert', 'config'],
   kind: 'text',
   options: [
     {

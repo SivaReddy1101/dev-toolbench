@@ -15,10 +15,10 @@ function formatDateOutputs(date: Date): string {
 
 const unixTimestampTool: TextToolDefinition = {
   id: 'unix-timestamp',
-  name: 'Unix Timestamp ↔ Date',
-  category: 'Date & Numbers',
+  name: 'Unix Timestamp Converter',
+  category: 'Date & Time',
   description: 'Convert between Unix timestamps (seconds or milliseconds) and ISO/UTC/Local date strings.',
-  keywords: ['unix timestamp converter', 'unix', 'epoch', 'timestamp', 'date', 'time', 'seconds', 'milliseconds', 'iso'],
+  keywords: ['Unix Timestamp ↔ Date', 'unix timestamp converter', 'unix', 'epoch', 'timestamp', 'date', 'time', 'seconds', 'milliseconds', 'iso'],
   kind: 'text',
   reference: UNIX_TIME_REFERENCE,
   inputMode: 'line',

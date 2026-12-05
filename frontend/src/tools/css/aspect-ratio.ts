@@ -13,10 +13,10 @@ function gcd(a: number, b: number): number {
 
 const aspectRatio: TextToolDefinition = {
   id: 'aspect-ratio',
-  name: 'Aspect Ratio Calculator (16:9…)',
+  name: 'Aspect Ratio Calculator',
   category: 'CSS & Colour',
   description: 'Simplify aspect ratios using GCD and compute target width or height.',
-  keywords: ['aspect ratio calculator', 'aspect', 'ratio', 'gcd', 'width', 'height', 'resolution', 'css', '16:9'],
+  keywords: ['Aspect Ratio Calculator (16:9…)', 'aspect ratio calculator', 'aspect', 'ratio', 'gcd', 'width', 'height', 'resolution', 'css', '16:9'],
   kind: 'text',
   inputMode: 'line',
   inputLabel: 'Dimensions or Ratio (e.g. 1920x1080 or 16:9)',

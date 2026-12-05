@@ -3,6 +3,7 @@
  * what it prints (illustrative values), and how to read it.
  */
 import type { OsName } from './troubleshooting-commands';
+import { MORE_EXAMPLES } from './troubleshooting-more';
 
 export interface CommandExample {
   os: OsName;
@@ -14,7 +15,7 @@ export interface CommandExample {
 const W = (cmd: string, output: string | undefined, meaning: string): CommandExample => ({ os: 'windows', cmd, output, meaning });
 const L = (cmd: string, output: string | undefined, meaning: string): CommandExample => ({ os: 'linux', cmd, output, meaning });
 
-export const EXAMPLES: Record<string, CommandExample[]> = {
+const BASE_EXAMPLES: Record<string, CommandExample[]> = {
   'ip-config': [
     W('ipconfig', `Wireless LAN adapter Wi-Fi:
    IPv4 Address. . . . . . . . . . . : 192.168.1.23
@@ -247,3 +248,5 @@ LISTEN  0      4096   127.0.0.1:5432      0.0.0.0:*     users:(("postgres",pid=6
     L('sudo -l', 'User deploy may run the following commands on web01:\n    (ALL : ALL) ALL', 'Lists what sudo lets you run.'),
   ],
 };
+
+export const EXAMPLES: Record<string, CommandExample[]> = { ...BASE_EXAMPLES, ...MORE_EXAMPLES };

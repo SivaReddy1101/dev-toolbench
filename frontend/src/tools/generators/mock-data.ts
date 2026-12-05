@@ -88,10 +88,10 @@ function sqlValue(v: unknown): string {
 
 const tool: TextToolDefinition = {
   id: 'mock-data',
-  name: 'Fake Test Data Generator',
-  category: 'Generators',
+  name: 'Fake Data Generator',
+  category: 'Generators & IDs',
   description: 'Generate realistic fake rows (names, emails, dates, prices…) as JSON, CSV, SQL INSERT or NDJSON. Same seed = same data.',
-  keywords: ['mock data generator', 'mock', 'fake', 'faker', 'test data', 'dummy', 'seed', 'sample', 'random data', 'fixtures'],
+  keywords: ['Fake Test Data Generator', 'mock data generator', 'mock', 'fake', 'faker', 'test data', 'dummy', 'seed', 'sample', 'random data', 'fixtures'],
   kind: 'text',
   generatorMode: true,
   outputLabel: 'Mock data',

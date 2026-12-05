@@ -17,10 +17,10 @@ function escapeHtmlText(value: string): string {
 
 const metaTagGenerator: TextToolDefinition = {
   id: 'meta-tag-generator',
-  name: 'SEO & Social Share Tags Maker',
-  category: 'SEO',
+  name: 'Meta Tag Generator',
+  category: 'SEO & Website',
   description: 'Generate standard HTML <meta>, Open Graph (og:*), and Twitter Card tags.',
-  keywords: ['html meta & social tag generator', 'seo', 'meta', 'open graph', 'og', 'twitter card', 'html', 'head'],
+  keywords: ['SEO & Social Share Tags Maker', 'html meta & social tag generator', 'seo', 'meta', 'open graph', 'og', 'twitter card', 'html', 'head'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

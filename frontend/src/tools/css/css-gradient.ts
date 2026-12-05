@@ -17,10 +17,10 @@ function isValidCssColor(value: string): boolean {
 
 const cssGradient: TextToolDefinition = {
   id: 'css-gradient',
-  name: 'CSS Gradient Maker',
+  name: 'CSS Gradient Generator',
   category: 'CSS & Colour',
   description: 'Generate linear and radial CSS gradients with customizable colour stops and fallback.',
-  keywords: ['css gradient generator', 'css', 'gradient', 'linear', 'radial', 'background', 'colour', 'color'],
+  keywords: ['CSS Gradient Maker', 'css gradient generator', 'css', 'gradient', 'linear', 'radial', 'background', 'colour', 'color'],
   kind: 'text',
   generatorMode: true,
   allowSwap: false,

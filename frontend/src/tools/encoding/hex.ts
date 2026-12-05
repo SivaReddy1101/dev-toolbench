@@ -27,10 +27,10 @@ function decodeHexToText(input: string): string {
 
 const hexTool: TextToolDefinition = {
   id: 'hex-codec',
-  name: 'Text ↔ Hex',
+  name: 'Text to Hex Converter',
   category: 'Encoding & Decoding',
   description: 'Convert UTF-8 text to hexadecimal bytes or decode hex back to UTF-8 text.',
-  keywords: ['hex encode / decode', 'hex', 'hexadecimal', 'encode', 'decode', 'utf8'],
+  keywords: ['Text ↔ Hex', 'hex encode / decode', 'hex', 'hexadecimal', 'encode', 'decode', 'utf8'],
   kind: 'text',
   inputPlaceholder: 'Enter UTF-8 text or hex string (e.g. 48 65 6c 6c 6f)...',
   options: [

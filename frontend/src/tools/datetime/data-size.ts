@@ -106,11 +106,11 @@ export function bestUnit(bytes: number, system: SizeSystem): SizeUnit {
 
 const tool: CustomToolDefinition = {
   id: 'data-size',
-  name: 'File Size Converter (KB, MB, GB, GiB)',
-  category: 'Date & Numbers',
+  name: 'File Size Converter (KB, MB, GB)',
+  category: 'Numbers & Maths',
   description:
     'Convert file and data sizes between bytes, KB/MB/GB (×1000), KiB/MiB/GiB (×1024) and bits, with the working shown step by step.',
-  keywords: ['data size converter', 'data', 'size', 'bytes', 'kb', 'mb', 'gb', 'tb', 'kib', 'mib', 'gib', 'bits', 'mbps', 'storage', '1024', '1000', 'disk'],
+  keywords: ['File Size Converter (KB, MB, GB, GiB)', 'data size converter', 'data', 'size', 'bytes', 'kb', 'mb', 'gb', 'tb', 'kib', 'mib', 'gib', 'bits', 'mbps', 'storage', '1024', '1000', 'disk'],
   kind: 'custom',
   options: [],
   component: () => import('../../components/custom/DataSizeView'),

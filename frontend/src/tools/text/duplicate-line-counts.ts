@@ -7,10 +7,10 @@ interface LineEntry {
 
 const duplicateLineCountsTool: TextToolDefinition = {
   id: 'duplicate-line-counts',
-  name: 'Count Repeated Lines',
-  category: 'Text Utilities',
+  name: 'Repeated Line Counter',
+  category: 'Text Analysis & Compare',
   description: 'Find duplicate lines and display their occurrence counts sorted by frequency.',
-  keywords: ['duplicate line counts', 'duplicate', 'count', 'frequency', 'occurrences', 'lines'],
+  keywords: ['Count Repeated Lines', 'duplicate line counts', 'duplicate', 'count', 'frequency', 'occurrences', 'lines'],
   kind: 'text',
   allowSwap: false,
   inputPlaceholder: 'Paste lines to count duplicates...',

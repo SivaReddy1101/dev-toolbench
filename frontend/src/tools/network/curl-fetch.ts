@@ -206,10 +206,10 @@ function parseFetchToCurl(input: string): string {
 
 const tool: TextToolDefinition = {
   id: 'curl-fetch',
-  name: 'cURL ↔ JavaScript fetch()',
-  category: 'Network & API',
+  name: 'cURL to fetch() Converter',
+  category: 'HTTP & APIs',
   description: 'Convert between cURL commands and JavaScript fetch() calls.',
-  keywords: ['curl <-> fetch() converter', 'curl', 'fetch', 'http', 'request', 'javascript', 'api'],
+  keywords: ['cURL ↔ JavaScript fetch()', 'curl <-> fetch() converter', 'curl', 'fetch', 'http', 'request', 'javascript', 'api'],
   kind: 'text',
   inputLabel: 'Input (cURL or fetch)',
   outputLabel: 'Converted Output',
