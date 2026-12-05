@@ -25,11 +25,11 @@ const QUICK_TASKS: { label: string; id: string }[] = [
   { label: 'Compare two texts', id: 'text-diff' },
   { label: 'Encode / decode Base64', id: 'base64' },
   { label: 'Decode a JWT', id: 'jwt-toolkit' },
-  { label: 'Convert a timestamp', id: 'unix-timestamp' },
-  { label: 'Make or explain a cron', id: 'cron-tool' },
+  { label: 'Convert a Unix timestamp', id: 'unix-timestamp' },
+  { label: 'Build or explain a cron schedule', id: 'cron-tool' },
   { label: 'Test a regex', id: 'regex-tester' },
   { label: 'Generate UUIDs', id: 'uuid-generator' },
-  { label: 'Find a command', id: 'troubleshooting-commands' },
+  { label: 'Find a Windows or Linux command', id: 'troubleshooting-commands' },
 ];
 
 export function HomeView({ sections, favourites, recent, onSelectTool, onOpenAll }: HomeViewProps) {
