@@ -27,8 +27,16 @@ const problems = (e: unknown): XmlProblem[] => {
   return [{ line: null, column: null, message: tidy(e instanceof Error ? e.message : String(e)) }];
 };
 
+/**
+ * The text has already been decoded (a file opened as UTF-16 or Windows-1252 is a normal string by now), but its
+ * <?xml … encoding="UTF-16"?> still names the old encoding, and the engines would believe it. Say UTF-8 instead.
+ */
+export const asDecoded = (text: string) => text.replace(/^(\uFEFF?\s*<\?xml\b[^>]*?\bencoding\s*=\s*)(["'])[^"']*\2/, '$1$2UTF-8$2');
+
 /** Check `xml` against the XSD `xsd`. Never throws for bad input: problems come back in `errors`. */
 export async function validateXsd(xml: string, xsd: string): Promise<XsdResult> {
+  xml = asDecoded(xml);
+  xsd = asDecoded(xsd);
   const { XmlDocument, XsdValidator } = await import('libxml2-wasm');
   let schemaDoc: InstanceType<typeof XmlDocument> | undefined;
   let validator: InstanceType<typeof XsdValidator> | undefined;
@@ -81,6 +89,8 @@ const where = (p: XmlProblem) => (p.line ? `line ${p.line}${p.column ? `, column
  * removed XSLT). Throws a readable error. Throws `XsltEngineUnavailable` if WebAssembly XSLT cannot run here.
  */
 export async function transformXslt(xml: string, xslt: string): Promise<string> {
+  xml = asDecoded(xml);
+  xslt = asDecoded(xslt);
   for (const [text, what] of [
     [xml, 'XML document'],
     [xslt, 'XSLT stylesheet'],

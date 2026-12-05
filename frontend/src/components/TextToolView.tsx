@@ -19,6 +19,7 @@ import {
   type ToolPreview,
 } from '../tools/types';
 import { loadToolOptions, saveToolOptions } from '../utils/storage';
+import { describeFormat, encodeText, readTextFile, unstorable, type TextFileInfo } from '../utils/text-file';
 import { ToolPreviewView } from './ToolPreview';
 import { ResultView } from './ResultView';
 import { ReferencePanel } from './ReferencePanel';
@@ -67,6 +68,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
   const [options, setOptions] = useState<ToolOptionValues>(() => loadValidOptions(tool));
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileInfo, setFileInfo] = useState<(TextFileInfo & { name: string }) | null>(null);
   const runIdRef = useRef(0);
   // Errors are not shown while the user is typing (a pause is not "done"). They are held and shown
   // when the user asks: Check button, Ctrl+Enter, leaving the input box. Pasting, loading a file,
@@ -106,6 +108,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
   const setCompleteInput = (value: string) => {
     revealNextRef.current = true;
     setInput(value);
+    setFileInfo(null); // loadFile sets it again right after
   };
 
   const onInputKeyDown = (e: React.KeyboardEvent) => {
@@ -197,6 +200,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
 
   const handleClear = () => {
     setInput('');
+    setFileInfo(null);
     if (!tool.generatorMode) {
       setOutput('');
       setError(undefined);
@@ -204,29 +208,45 @@ export function TextToolView({ tool }: TextToolViewProps) {
     }
   };
 
+  // opened files keep their encoding (UTF-8, UTF-16, Windows-1252, BOM) and line endings when the output is saved
+  const loadFile = async (file: File) => {
+    try {
+      const d = await readTextFile(file);
+      setCompleteInput(d.text);
+      setFileInfo({ ...d, name: file.name });
+    } catch {
+      setError(`Could not read file "${file.name}".`);
+    }
+  };
   const handleLoadFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCompleteInput(reader.result);
-      }
-    };
-    reader.onerror = () => {
-      setError(`Could not read file "${file.name}".`);
-    };
-    reader.readAsText(file);
+    if (file) void loadFile(file);
     e.target.value = '';
+  };
+  // dropping a file on the input box opens it (otherwise the browser would leave the app to show the file)
+  const dropProps = {
+    onDragOver: (e: React.DragEvent) => {
+      if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+    },
+    onDrop: (e: React.DragEvent) => {
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      e.preventDefault();
+      void loadFile(file);
+    },
   };
 
   const handleSaveFile = () => {
     if (!output) return;
-    const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+    if (fileInfo) {
+      const lost = unstorable(output, fileInfo.encoding);
+      if (lost.length && !window.confirm(`The file was ${describeFormat(fileInfo)}, which cannot store ${lost.slice(0, 8).join(' ')}. Those characters will be saved as "?". Save anyway?`)) return;
+    }
+    const blob = fileInfo ? new Blob([encodeText(output, fileInfo)], { type: 'application/octet-stream' }) : new Blob([output], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${tool.id}-output.txt`;
+    a.download = fileInfo ? fileInfo.name.replace(/(\.[^.]+)?$/, (ext) => `-output${ext || '.txt'}`) : `${tool.id}-output.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -297,6 +317,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
         <input
           id={`${tool.id}-input`}
           className={`line-input ${(tool.inputPlaceholder?.length ?? 0) > 26 ? 'has-hint' : ''}`}
+          {...dropProps}
           value={input}
           onChange={(e) => typeInput(e.target.value)}
           onPaste={() => (revealNextRef.current = true)}
@@ -328,11 +349,17 @@ export function TextToolView({ tool }: TextToolViewProps) {
                 {countLines(input)} lines · {input.length} chars
               </span>
             )}
+            {fileInfo && input && (
+              <span className="pane-info file-format" title={`Opened ${fileInfo.name}. Saved output keeps this encoding and line ending.`}>
+                {fileInfo.name} · {describeFormat(fileInfo)}
+              </span>
+            )}
           </div>
           {inputActions}
         </div>
         <textarea
           className="code-textarea"
+          {...dropProps}
           value={input}
           onChange={(e) => typeInput(e.target.value)}
           onPaste={() => (revealNextRef.current = true)}

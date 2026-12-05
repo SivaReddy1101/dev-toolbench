@@ -19,9 +19,10 @@ import { formatZpl, imageToGfa, lintZpl, splitLabels, type LintMessage } from '.
 import { buildImagePdf, canvasToGray } from '../../utils/pdf-lite';
 import { detectLanguage, parseCsv, toZpl, type LabelLanguage } from '../../utils/label-convert';
 import { commandAt, docsFor, INTROS, lintLabelCode } from '../../utils/label-docs';
-import { convertLabel, DESIGNER_IMPORT_KEY, LABEL_HANDOFF_KEY } from '../../utils/label-model';
+import { convertLabel, DESIGNER_IMPORT_KEY, LABEL_HANDOFF_KEY, takeHandoff } from '../../utils/label-model';
 import { LABEL_TEMPLATES, templatesFor } from '../../data/label-templates';
 import { BACKEND_URL, callBackend } from '../../utils/backend';
+import { findBinary, latin1Bytes } from '../../utils/label-bitmap';
 
 const LANGS: { id: LabelLanguage; name: string; printers: string; ext: string }[] = [
   { id: 'zpl', name: 'ZPL', printers: 'Zebra and compatibles', ext: 'zpl' },
@@ -94,9 +95,8 @@ function readInitialState(): { state: SavedState; templateId: string; remember: 
   };
   // a label sent from the designer
   try {
-    const handoff = localStorage.getItem(LABEL_HANDOFF_KEY);
+    const handoff = takeHandoff(LABEL_HANDOFF_KEY);
     if (handoff) {
-      localStorage.removeItem(LABEL_HANDOFF_KEY);
       const h = JSON.parse(handoff) as { code: string; lang: LabelLanguage; widthIn: number; heightIn: number; dpmm: number };
       return {
         state: { zpl: h.code, vars: {}, lang: h.lang, settings: { ...fallback.settings, dpmm: h.dpmm, width: h.widthIn, height: h.heightIn, unit: 'in' } },
@@ -125,6 +125,10 @@ function readInitialState(): { state: SavedState; templateId: string; remember: 
   }
   return { state: fallback, templateId: LABEL_TEMPLATES[0].id, remember: false };
 }
+
+/** EPL GW / TSPL BITMAP images are raw bytes in the code: keep one byte per character when saving or printing. */
+const hasBinary = (code: string, lang: string) => (lang === 'epl' || lang === 'tspl') && findBinary(code, lang).length > 0;
+const codeFile = (code: string, lang: string): BlobPart => (hasBinary(code, lang) ? latin1Bytes(code) : code);
 
 function downloadBlob(data: BlobPart, type: string, filename: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -412,7 +416,7 @@ export default function ZplPreviewerView() {
       const res = await fetch(`${BACKEND_URL}/api/print/raw`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Dev-Toolbench': '1' },
-        body: JSON.stringify({ printer, data: code }),
+        body: JSON.stringify({ printer, data: code, encoding: hasBinary(code, effLang) ? 'latin-1' : 'utf-8' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Backend error (${res.status})`);
@@ -549,6 +553,12 @@ export default function ZplPreviewerView() {
             />
           </div>
           {notice && <div className="zpl-notice">{notice}</div>}
+          {hasBinary(zpl, effLang) && (
+            <div className="zpl-notice">
+              This code has an image stored as raw bytes, so part of it looks like strange characters. Leave those
+              characters as they are. Save and Print raw send the real bytes; text copied from here loses the image.
+            </div>
+          )}
 
           <section className="options-panel zpl-settings" aria-label="Label settings">
             <div className="zpl-setting-row">
@@ -797,7 +807,7 @@ export default function ZplPreviewerView() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadPdf(true)} disabled={labels.length < 2}>
               <FileDown size={14} /> Multi-label PDF
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(filledSource.join('\n'), 'text/plain', `label.${langInfo.ext}`)} title={`Save the ${langInfo.name} code with the values filled in`}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(codeFile(filledSource.join('\n'), effLang), 'text/plain', `label.${langInfo.ext}`)} title={`Save the ${langInfo.name} code with the values filled in`}>
               <FileText size={14} /> Save .{langInfo.ext}
             </button>
             {(variableNames.length > 0 || batch) && <CopyButton text={filledSource.join('\n')} label={batch ? 'Copy all labels' : 'Copy filled code'} />}
@@ -848,7 +858,7 @@ export default function ZplPreviewerView() {
                 )}
                 <div className="zpl-toolbar">
                   <CopyButton text={converted.code} />
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(converted.code, 'text/plain', `label.${LANGS.find((l) => l.id === convertTo)!.ext}`)}>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadBlob(codeFile(converted.code, convertTo), 'text/plain', `label.${LANGS.find((l) => l.id === convertTo)!.ext}`)}>
                     <Download size={14} /> Save
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={useConverted}>

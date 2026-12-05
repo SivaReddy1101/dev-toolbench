@@ -418,7 +418,7 @@ export default function ImageToolsView() {
                 ))}
               </div>
             ) : (
-              <span className="muted-hint">Load an image to extract its dominant colours.</span>
+              <div className="muted-hint empty-centre">Load an image to extract its dominant colours.</div>
             )}
           </div>
         </section>

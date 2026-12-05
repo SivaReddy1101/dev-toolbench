@@ -10,7 +10,7 @@ import tempfile
 import time
 import urllib.parse
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -372,6 +372,8 @@ class RawPrintPayload(BaseModel):
     printer: str
     data: str
     job_name: str = "Dev Toolbench label"
+    # "latin-1" sends one byte per character, which keeps binary image data (EPL GW, TSPL BITMAP) intact
+    encoding: Literal["utf-8", "latin-1"] = "utf-8"
 
 
 def _installed_printers() -> list[str]:
@@ -427,7 +429,7 @@ def print_raw(payload: RawPrintPayload, request: Request) -> dict[str, Any]:
     if payload.printer not in _installed_printers():
         raise HTTPException(status_code=404, detail=f"Printer not found: {payload.printer}")
     try:
-        sent = _send_raw_windows(payload.printer, payload.data.encode("utf-8"), payload.job_name[:120])
+        sent = _send_raw_windows(payload.printer, payload.data.encode(payload.encoding, errors="replace"), payload.job_name[:120])
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Printing failed: {exc}") from exc
     return {"sent": sent, "printer": payload.printer}

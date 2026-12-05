@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignHorizontalDistributeCenter,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  AlignVerticalDistributeCenter,
   ArrowDown,
   ArrowUp,
   Barcode,
@@ -28,6 +36,8 @@ import {
   elementToZpl,
   modelTo,
   modelToZpl,
+  takeHandoff,
+  hasBinaryImage,
   newId,
   zplToModel,
   type LabelElement,
@@ -36,6 +46,7 @@ import {
   type Symbology,
 } from '../../utils/label-model';
 import { LABEL_TEMPLATES } from '../../data/label-templates';
+import { displayCode, latin1Bytes } from '../../utils/label-bitmap';
 
 const STORE = 'dev-toolbench:label-designer-v1';
 const DPI: Record<number, number> = { 6: 152, 8: 203, 12: 300, 24: 600 };
@@ -73,9 +84,8 @@ function blankModel(): LabelModel {
 
 function loadInitial(): { model: LabelModel; dpmm: number; imported: boolean } {
   try {
-    const imp = localStorage.getItem(DESIGNER_IMPORT_KEY);
+    const imp = takeHandoff(DESIGNER_IMPORT_KEY);
     if (imp) {
-      localStorage.removeItem(DESIGNER_IMPORT_KEY);
       const d = JSON.parse(imp) as { zpl: string; widthDots: number; heightDots: number; dpmm: number };
       return { model: zplToModel(d.zpl, d.widthDots, d.heightDots), dpmm: d.dpmm || 8, imported: true };
     }
@@ -153,7 +163,12 @@ export default function LabelDesignerView() {
   const [model, setModel] = useState<LabelModel>(initial.model);
   const [dpmm, setDpmm] = useState(initial.dpmm);
   const [unit, setUnit] = useState<Unit>('in');
-  const [selected, setSelected] = useState<string | null>(null);
+  // several fields can be selected (Shift/Ctrl+click, drag a box on the label, Ctrl+A); the last one is edited
+  const [selection, setSelection] = useState<string[]>([]);
+  const selected = selection[selection.length - 1] ?? null;
+  const setSelected = (id: string | null) => setSelection(id ? [id] : []);
+  const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
   const [outLang, setOutLang] = useState<LabelLanguage>('zpl');
   const [snap, setSnap] = useState(true);
   const [notice, setNotice] = useState(initial.imported ? 'Opened the label from the previewer.' : '');
@@ -163,7 +178,7 @@ export default function LabelDesignerView() {
   const stageRef = useRef<HTMLDivElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const history = useRef<{ past: LabelModel[]; future: LabelModel[]; last: number }>({ past: [], future: [], last: 0 });
-  const drag = useRef<{ id: string; mode: 'move' | 'resize'; sx: number; sy: number; start: LabelElement; box: Bbox } | null>(null);
+  const drag = useRef<{ id: string; mode: 'move' | 'resize'; sx: number; sy: number; start: LabelElement; box: Bbox; starts: Map<string, LabelElement> } | null>(null);
 
   const scale = Math.min(1, (stageWidth - 24) / model.widthDots);
   const sel = model.elements.find((e) => e.id === selected) ?? null;
@@ -251,19 +266,29 @@ export default function LabelDesignerView() {
         redo();
         return;
       }
-      if (!selected) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setSelection(model.elements.filter((x) => x.type !== 'raw').map((x) => x.id));
+        return;
+      }
+      if (!selection.length) return;
       const step = e.shiftKey ? 10 : 1;
       const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       if (moves[e.key]) {
         e.preventDefault();
         const [dx, dy] = moves[e.key];
-        const el = model.elements.find((x) => x.id === selected);
-        if (el && el.type !== 'raw') updateEl(selected, { x: Math.max(0, el.x + dx), y: Math.max(0, el.y + dy) });
+        commit(
+          (m) => ({
+            ...m,
+            elements: m.elements.map((x) => (selection.includes(x.id) && x.type !== 'raw' ? ({ ...x, x: Math.max(0, x.x + dx), y: Math.max(0, x.y + dy) } as LabelElement) : x)),
+          }),
+          true,
+        );
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        commit((m) => ({ ...m, elements: m.elements.filter((x) => x.id !== selected) }));
-        setSelected(null);
-      } else if (e.key === 'Escape') setSelected(null);
+        commit((m) => ({ ...m, elements: m.elements.filter((x) => !selection.includes(x.id)) }));
+        setSelection([]);
+      } else if (e.key === 'Escape') setSelection([]);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -275,12 +300,20 @@ export default function LabelDesignerView() {
   const onPointerDown = (e: React.PointerEvent, id: string, mode: 'move' | 'resize') => {
     e.stopPropagation();
     e.preventDefault();
-    setSelected(id);
+    if (mode === 'move' && (e.shiftKey || e.ctrlKey || e.metaKey)) {
+      // add to or take out of the selection
+      setSelection((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+      return;
+    }
+    // dragging one of several selected fields moves them all
+    const group = mode === 'move' && selection.includes(id) ? selection : [id];
+    setSelection(group.includes(id) && group.length > 1 ? [...group.filter((x) => x !== id), id] : [id]);
     const el = model.elements.find((x) => x.id === id);
     if (!el || el.type === 'raw') return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const p = toDots(e);
-    drag.current = { id, mode, sx: p.x, sy: p.y, start: el, box: boxes.find((b) => b.id === id)!.box };
+    const starts = new Map(model.elements.filter((x) => group.includes(x.id) && x.type !== 'raw').map((x) => [x.id, x]));
+    drag.current = { id, mode, sx: p.x, sy: p.y, start: el, box: boxes.find((b) => b.id === id)!.box, starts };
     commit((m) => m); // one undo step for the whole drag
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -291,7 +324,16 @@ export default function LabelDesignerView() {
     const dy = p.y - d.sy;
     const s = d.start;
     if (d.mode === 'move') {
-      setModel((m) => ({ ...m, elements: m.elements.map((x) => (x.id === d.id ? ({ ...x, x: Math.max(0, grid(s.x + dx)), y: Math.max(0, grid(s.y + dy)) } as LabelElement) : x)) }));
+      // the field being dragged snaps; the others keep their distance from it
+      const mx = Math.max(0, grid(s.x + dx)) - s.x;
+      const my = Math.max(0, grid(s.y + dy)) - s.y;
+      setModel((m) => ({
+        ...m,
+        elements: m.elements.map((x) => {
+          const st = d.starts.get(x.id);
+          return st ? ({ ...x, x: Math.max(0, st.x + mx), y: Math.max(0, st.y + my) } as LabelElement) : x;
+        }),
+      }));
       return;
     }
     // resize from the bottom-right corner
@@ -319,15 +361,107 @@ export default function LabelDesignerView() {
     setSelected(el.id);
   };
   const duplicate = () => {
-    if (!sel) return;
-    const el = { ...sel, id: newId(), x: sel.x + 20, y: sel.y + 20 } as LabelElement;
-    commit((m) => ({ ...m, elements: [...m.elements, el] }));
-    setSelected(el.id);
+    const copies = model.elements.filter((x) => selection.includes(x.id)).map((x) => ({ ...x, id: newId(), x: x.x + 20, y: x.y + 20 }) as LabelElement);
+    if (!copies.length) return;
+    commit((m) => ({ ...m, elements: [...m.elements, ...copies] }));
+    setSelection(copies.map((c) => c.id));
   };
   const remove = () => {
-    if (!sel) return;
-    commit((m) => ({ ...m, elements: m.elements.filter((x) => x.id !== sel.id) }));
-    setSelected(null);
+    if (!selection.length) return;
+    commit((m) => ({ ...m, elements: m.elements.filter((x) => !selection.includes(x.id)) }));
+    setSelection([]);
+  };
+
+  /** Line up the selected fields (or one field on the label) by their drawn edges or centres. */
+  const align = (how: 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom' | 'hspace' | 'vspace') => {
+    const items = boxes.filter((b) => selection.includes(b.id) && !b.raw);
+    if (!items.length) return;
+    const ref =
+      items.length === 1
+        ? { x: 0, y: 0, w: model.widthDots, h: model.heightDots }
+        : (() => {
+            const x = Math.min(...items.map((b) => b.box.x));
+            const y = Math.min(...items.map((b) => b.box.y));
+            return { x, y, w: Math.max(...items.map((b) => b.box.x + b.box.w)) - x, h: Math.max(...items.map((b) => b.box.y + b.box.h)) - y };
+          })();
+    const shift = new Map<string, [number, number]>();
+    if (how === 'hspace' || how === 'vspace') {
+      const horiz = how === 'hspace';
+      const sorted = [...items].sort((a, b) => (horiz ? a.box.x - b.box.x : a.box.y - b.box.y));
+      const size = (b: Bbox) => (horiz ? b.w : b.h);
+      const gap = ((horiz ? ref.w : ref.h) - sorted.reduce((t, b) => t + size(b.box), 0)) / Math.max(1, sorted.length - 1);
+      let at = horiz ? ref.x : ref.y;
+      for (const b of sorted) {
+        const delta = Math.round(at - (horiz ? b.box.x : b.box.y));
+        shift.set(b.id, horiz ? [delta, 0] : [0, delta]);
+        at += size(b.box) + gap;
+      }
+    } else {
+      for (const { id, box } of items) {
+        const dx = how === 'left' ? ref.x - box.x : how === 'right' ? ref.x + ref.w - box.x - box.w : how === 'hcenter' ? ref.x + (ref.w - box.w) / 2 - box.x : 0;
+        const dy = how === 'top' ? ref.y - box.y : how === 'bottom' ? ref.y + ref.h - box.y - box.h : how === 'vcenter' ? ref.y + (ref.h - box.h) / 2 - box.y : 0;
+        shift.set(id, [Math.round(dx), Math.round(dy)]);
+      }
+    }
+    commit((m) => ({
+      ...m,
+      elements: m.elements.map((x) => {
+        const d = shift.get(x.id);
+        return d ? ({ ...x, x: Math.max(0, x.x + d[0]), y: Math.max(0, x.y + d[1]) } as LabelElement) : x;
+      }),
+    }));
+  };
+
+  const alignBar = () => {
+    const many = selection.length > 1;
+    const b = (how: Parameters<typeof align>[0], icon: React.ReactNode, title: string, disabled = false) => (
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => align(how)} title={title} aria-label={title} disabled={disabled}>
+        {icon}
+      </button>
+    );
+    const on = many ? 'the selection' : 'the label';
+    return (
+      <div className="ld-align" role="toolbar" aria-label="Align">
+        <span className="option-label">{many ? 'Align' : 'Place on label'}</span>
+        {b('left', <AlignStartVertical size={15} />, `Align left edges (${on})`)}
+        {b('hcenter', <AlignCenterVertical size={15} />, `Centre horizontally (${on})`)}
+        {b('right', <AlignEndVertical size={15} />, `Align right edges (${on})`)}
+        {b('top', <AlignStartHorizontal size={15} />, `Align top edges (${on})`)}
+        {b('vcenter', <AlignCenterHorizontal size={15} />, `Centre vertically (${on})`)}
+        {b('bottom', <AlignEndHorizontal size={15} />, `Align bottom edges (${on})`)}
+        {many && b('hspace', <AlignHorizontalDistributeCenter size={15} />, 'Spread evenly left to right (3 or more fields)', selection.length < 3)}
+        {many && b('vspace', <AlignVerticalDistributeCenter size={15} />, 'Spread evenly top to bottom (3 or more fields)', selection.length < 3)}
+      </div>
+    );
+  };
+
+  // drag on an empty part of the label to select the fields inside the box
+  const paperPoint = (e: React.PointerEvent) => {
+    const r = paperRef.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  };
+  const onStageDown = (e: React.PointerEvent) => {
+    if (!paperRef.current) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const p = paperPoint(e);
+    setMarquee({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
+    if (!(e.shiftKey || e.ctrlKey || e.metaKey)) setSelection([]);
+  };
+  const onStageMove = (e: React.PointerEvent) => {
+    if (!marquee) return;
+    const p = paperPoint(e);
+    setMarquee({ ...marquee, x1: p.x, y1: p.y });
+  };
+  const onStageUp = (e: React.PointerEvent) => {
+    if (!marquee) return;
+    const x = Math.min(marquee.x0, marquee.x1);
+    const y = Math.min(marquee.y0, marquee.y1);
+    const w = Math.abs(marquee.x1 - marquee.x0);
+    const h = Math.abs(marquee.y1 - marquee.y0);
+    setMarquee(null);
+    if (w < 4 && h < 4) return;
+    const hit = boxes.filter((b) => !b.raw && b.box.x < x + w && b.box.x + b.box.w > x && b.box.y < y + h && b.box.y + b.box.h > y).map((b) => b.id);
+    setSelection((s) => (e.shiftKey || e.ctrlKey || e.metaKey ? [...new Set([...s, ...hit])] : hit));
   };
   const reorder = (dir: -1 | 1) => {
     if (!sel) return;
@@ -403,8 +537,11 @@ export default function LabelDesignerView() {
     );
     window.location.hash = 'tool=zpl-previewer';
   };
+  // EPL / TSPL images are raw bytes inside the code: save one byte per character and show a note instead
+  const binary = hasBinaryImage(model, outLang);
+  const shownCode = binary ? displayCode(output.code, outLang) : output.code;
   const save = () => {
-    const url = URL.createObjectURL(new Blob([output.code], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([binary ? latin1Bytes(output.code) : output.code], { type: binary ? 'application/octet-stream' : 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `label.${outLang}`;
@@ -431,7 +568,27 @@ export default function LabelDesignerView() {
   );
 
   const props = () => {
-    if (!sel) return <p className="muted">Click a field on the label to edit it, drag it to move it, and drag its corner to resize it. Arrow keys nudge (Shift = 10 dots).</p>;
+    if (!sel)
+      return (
+        <p className="muted">
+          Click a field on the label to edit it, drag it to move it, and drag its corner to resize it. Arrow keys nudge (Shift = 10 dots). To select several fields,
+          Shift+click them or drag a box around them on the label (Ctrl+A selects all).
+        </p>
+      );
+    if (selection.length > 1)
+      return (
+        <>
+          <div className="ld-props-head">
+            <strong>{selection.length} fields selected</strong>
+            <span className="ld-props-actions">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={duplicate} title="Duplicate"><Copy size={14} /></button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={remove} title="Delete (Del)"><Trash2 size={14} /></button>
+            </span>
+          </div>
+          {alignBar()}
+          <p className="muted">Drag any of them to move them together; arrow keys nudge them all. Shift+click a field to add or remove it.</p>
+        </>
+      );
     const u = (patch: Partial<LabelElement>) => updateEl(sel.id, patch);
     return (
       <>
@@ -444,6 +601,7 @@ export default function LabelDesignerView() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={remove} title="Delete (Del)"><Trash2 size={14} /></button>
           </span>
         </div>
+        {sel.type !== 'raw' && alignBar()}
         {sel.type !== 'raw' && (
           <div className="ld-grid">
             {num('X (dots)', sel.x, (v) => u({ x: v }))}
@@ -605,22 +763,33 @@ export default function LabelDesignerView() {
       {notice && <div className="zpl-notice">{notice}</div>}
 
       <div className="ld-main">
-        <div className="ld-stage" ref={stageRef} onPointerDown={() => setSelected(null)}>
-          <div className="ld-paper" style={{ width: model.widthDots * scale, height: model.heightDots * scale }}>
+        <div className="ld-stage" ref={stageRef} onPointerDown={onStageDown} onPointerMove={onStageMove} onPointerUp={onStageUp}>
+          <div className="ld-paper" ref={paperRef} style={{ width: model.widthDots * scale, height: model.heightDots * scale }}>
             <canvas ref={canvasRef} className="ld-canvas" style={{ width: model.widthDots * scale, height: model.heightDots * scale }} />
             {boxes.map(({ id, box, raw }) => (
               <div
                 key={id}
-                className={`ld-hit${id === selected ? ' is-selected' : ''}${raw ? ' is-raw' : ''}`}
+                className={`ld-hit${selection.includes(id) ? ' is-selected' : ''}${raw ? ' is-raw' : ''}`}
                 style={{ left: box.x * scale - 2, top: box.y * scale - 2, width: box.w * scale + 4, height: box.h * scale + 4 }}
                 onPointerDown={(e) => onPointerDown(e, id, 'move')}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 title={raw ? 'Kept as ZPL code: edit it in the panel' : 'Drag to move'}
               >
-                {id === selected && !raw && <span className="ld-handle" onPointerDown={(e) => onPointerDown(e, id, 'resize')} onPointerMove={onPointerMove} onPointerUp={onPointerUp} />}
+                {id === selected && selection.length === 1 && !raw && <span className="ld-handle" onPointerDown={(e) => onPointerDown(e, id, 'resize')} onPointerMove={onPointerMove} onPointerUp={onPointerUp} />}
               </div>
             ))}
+            {marquee && (
+              <div
+                className="ld-marquee"
+                style={{
+                  left: Math.min(marquee.x0, marquee.x1) * scale,
+                  top: Math.min(marquee.y0, marquee.y1) * scale,
+                  width: Math.abs(marquee.x1 - marquee.x0) * scale,
+                  height: Math.abs(marquee.y1 - marquee.y0) * scale,
+                }}
+              />
+            )}
           </div>
         </div>
 
@@ -631,7 +800,11 @@ export default function LabelDesignerView() {
             <ul>
               {[...model.elements].reverse().map((e) => (
                 <li key={e.id}>
-                  <button type="button" className={e.id === selected ? 'is-active' : ''} onClick={() => setSelected(e.id)}>
+                  <button
+                    type="button"
+                    className={selection.includes(e.id) ? 'is-active' : ''}
+                    onClick={(ev) => (ev.shiftKey || ev.ctrlKey || ev.metaKey ? setSelection((s) => (s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id])) : setSelected(e.id))}
+                  >
                     <span className="ld-layer-type">{TYPE_NAMES[e.type]}</span>
                     <span className="ld-layer-text">{e.type === 'text' ? e.text : 'data' in e ? e.data : e.type === 'raw' ? e.zpl : `${e.x},${e.y}`}</span>
                   </button>
@@ -652,15 +825,20 @@ export default function LabelDesignerView() {
                 </button>
               ))}
             </div>
-            <span className="pane-info">{output.code.split('\n').length} lines</span>
+            <span className="pane-info">{shownCode.split('\n').length} lines</span>
           </div>
           <div className="pane-actions">
-            <CopyButton text={output.code} />
+            <CopyButton text={binary ? shownCode : output.code} label={binary ? 'Copy (without image)' : 'Copy'} />
             <button type="button" className="btn btn-ghost btn-sm" onClick={save}><Download size={14} /> Save</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={openInPreviewer} title="Fill {variables}, batch from CSV, print"><Send size={14} /> Open in previewer</button>
           </div>
         </div>
-        <textarea className="code-textarea ld-output" readOnly value={output.code} spellCheck={false} aria-label="Label code" />
+        <textarea className="code-textarea ld-output" readOnly value={shownCode} spellCheck={false} aria-label="Label code" />
+        {binary && (
+          <p className="zpl-notice ld-binary-note">
+            The image is sent as raw bytes, shown here as «… bytes of image data». Use <strong>Save</strong> (or Open in previewer → Print raw) to get a working file; copied text has no image.
+          </p>
+        )}
         {output.warnings.length > 0 && (
           <ul className="zpl-convert-warn">
             {output.warnings.map((w) => <li key={w}>{w}</li>)}

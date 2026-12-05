@@ -84,6 +84,8 @@ def show_window(url: str) -> None:
         profile = data_dir() / "edge"
         subprocess.run([str(edge), f"--app={url}", f"--user-data-dir={profile}", "--no-first-run"], check=False)
         return
+    # pywebview blocks downloads unless told otherwise, which made every Save / Download button do nothing
+    webview.settings["ALLOW_DOWNLOADS"] = True
     webview.create_window(APP_NAME, url, width=1440, height=900, min_size=(900, 600))
     webview.start(private_mode=False, storage_path=str(data_dir() / "webview"))
 

@@ -3,6 +3,8 @@
  * preview all three. Covers the common drawing commands; others are reported, not drawn.
  */
 
+import { protectBinary } from './label-bitmap';
+
 export type LabelLanguage = 'zpl' | 'epl' | 'tspl';
 
 export interface ConvertResult {
@@ -93,7 +95,8 @@ export function eplToZpl(src: string): ConvertResult {
     body = [];
     started = false;
   };
-  src.split(/\r?\n/).forEach((raw, li) => {
+  // GW image data is binary and may contain line breaks: turn it into one hex line first
+  protectBinary(src, 'epl').split(/\r?\n/).forEach((raw, li) => {
     const line = raw.trim();
     if (!line || line.startsWith(';')) return;
     const m = line.match(/^([A-Za-z]{1,2})(.*)$/);
@@ -106,6 +109,13 @@ export function eplToZpl(src: string): ConvertResult {
     }
     const a = args(rest);
     switch (cmd) {
+      case 'GW': {
+        const [x, y, bpr, rows, data] = a;
+        const hex = (data ?? '').replace(/^HEX:/, '');
+        const total = n(bpr) * n(rows);
+        if (total > 0) body.push(`^FO${n(x)},${n(y)}^GFA,${total},${total},${n(bpr)},${hex}^FS`);
+        break;
+      }
       case 'N':
         if (started || body.length) flush();
         started = true;
@@ -240,7 +250,7 @@ export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
     labels.push(['^XA', ...head, ...body, qty > 1 ? `^PQ${qty}` : '', '^XZ'].filter(Boolean).join('\n'));
     body = [];
   };
-  src.split(/\r?\n/).forEach((raw, li) => {
+  protectBinary(src, 'tspl').split(/\r?\n/).forEach((raw, li) => {
     const line = raw.trim();
     if (!line || /^(REM|;)/i.test(line)) return;
     const m = line.match(/^([A-Za-z]+)\s*(.*)$/);
@@ -248,6 +258,14 @@ export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
     const cmd = m[1].toUpperCase();
     const a = args(m[2]);
     switch (cmd) {
+      case 'BITMAP': {
+        const [x, y, bpr, rows, mode, data] = a;
+        const hex = (data ?? '').replace(/^HEX:/, '');
+        const total = n(bpr) * n(rows);
+        if (n(mode) !== 0) warnings.push(`Line ${li + 1}: BITMAP mode ${mode} (OR/XOR) is shown as a plain overwrite.`);
+        if (total > 0) body.push(`^FO${n(x)},${n(y)}^GFA,${total},${total},${n(bpr)},${hex}^FS`);
+        break;
+      }
       case 'SIZE':
         head = head.filter((h) => !/^\^(PW|LL)/.test(h));
         head.push(`^PW${toDots(a[0])}`);

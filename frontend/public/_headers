@@ -1,0 +1,6 @@
+# Netlify and Cloudflare Pages read this file. These two headers make the page "cross-origin isolated",
+# which the XML workbench's XSLT engine (libxslt-wasm, uses threads) needs. "credentialless" still lets
+# images and other files from other sites load (without cookies).
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless

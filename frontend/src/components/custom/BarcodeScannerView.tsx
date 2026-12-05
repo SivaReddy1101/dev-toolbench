@@ -198,11 +198,11 @@ export default function BarcodeScannerView() {
             <canvas ref={canvasRef} className="scan-canvas" style={{ display: live || !hasImage ? 'none' : 'block' }} />
           </div>
         </section>
-        <section className="size-table-card">
+        <section className="size-table-card scan-results">
           <header>
             <div className="size-heading">Results</div>
           </header>
-          {results.length === 0 && <p className="muted" style={{ padding: 12 }}>{hasImage || live ? 'No code found yet.' : 'What the code says appears here: text, links, Wi-Fi details, contacts.'}</p>}
+          {results.length === 0 && <p className="muted empty-centre">{hasImage || live ? 'No code found yet.' : 'What the code says appears here: text, links, Wi-Fi details, contacts.'}</p>}
           {results.map((r, i) => (
             <div key={i} className="scan-result">
               <div className="zpl-toolbar">

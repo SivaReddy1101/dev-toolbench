@@ -9,6 +9,7 @@
  */
 import { applyFieldHex, splitLabels, tokenizeZpl, type ZplToken } from './zpl';
 import { BITMAP_ADVANCE, toZpl, type LabelLanguage } from './label-convert';
+import { bitmapToBinary, gfToBitmap } from './label-bitmap';
 
 export type Rotation = 0 | 90 | 180 | 270;
 export type Symbology = 'code128' | 'code39' | 'code93' | 'ean13' | 'ean8' | 'upca' | 'i2of5';
@@ -104,6 +105,21 @@ export interface EmitResult {
 /** One-time hand-over between the label previewer and the designer (read once, then removed). */
 export const LABEL_HANDOFF_KEY = 'dev-toolbench:label-handoff';
 export const DESIGNER_IMPORT_KEY = 'dev-toolbench:designer-import';
+
+const taken = new Map<string, string>();
+/**
+ * Read a hand-over and remove it from storage. React (in development) runs a component's first render twice, so the
+ * value is kept for a moment and a second read straight after gets the same answer instead of nothing.
+ */
+export function takeHandoff(key: string): string | null {
+  if (taken.has(key)) return taken.get(key)!;
+  const value = localStorage.getItem(key);
+  if (value === null) return null;
+  localStorage.removeItem(key);
+  taken.set(key, value);
+  setTimeout(() => taken.delete(key), 0);
+  return value;
+}
 
 let seq = 0;
 export const newId = () => `e${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -359,6 +375,17 @@ export function pickEplFont(h: number, w: number): { font: string; hm: number; v
   return { font: best.font, hm, vm: best.vm };
 }
 
+const imageBitmap = (el: ImageEl) => {
+  try {
+    return gfToBitmap(el.gf);
+  } catch {
+    return null;
+  }
+};
+
+/** EPL and TSPL images are binary: the code then holds bytes 0–255 as characters and must be saved byte for byte. */
+export const hasBinaryImage = (m: LabelModel, lang: LabelLanguage) => lang !== 'zpl' && m.elements.some((e) => e.type === 'image');
+
 export function modelToEpl(m: LabelModel): EmitResult {
   const warnings: string[] = [];
   const lines = ['N', `q${m.widthDots}`, `Q${m.heightDots},24`];
@@ -401,9 +428,13 @@ export function modelToEpl(m: LabelModel): EmitResult {
       case 'ellipse':
         warnings.push('EPL cannot draw circles or ellipses; one was left out.');
         break;
-      case 'image':
-        warnings.push('Images are not converted to EPL (EPL needs binary GW data); store the logo on the printer and print it with GG.');
+      case 'image': {
+        // GW sends the picture as raw bytes right after the command (0 = black)
+        const b = imageBitmap(el);
+        if (b) lines.push(`GW${x},${y},${b.bytesPerRow},${b.rows},${bitmapToBinary(b)}`);
+        else warnings.push('An image could not be converted for EPL and was left out.');
         break;
+      }
       case 'raw':
         warnings.push(`ZPL kept as-is has no EPL equivalent and was left out: ${el.zpl.slice(0, 40)}`);
         break;
@@ -479,9 +510,12 @@ export function modelToTspl(m: LabelModel, dpmm = 8): EmitResult {
       case 'ellipse':
         lines.push(el.w === el.h ? `CIRCLE ${x},${y},${el.w},${el.thickness}` : `ELLIPSE ${x},${y},${el.w},${el.h},${el.thickness}`);
         break;
-      case 'image':
-        warnings.push('Images are not converted to TSPL (TSPL needs binary BITMAP data); store the logo on the printer and print it with PUTBMP.');
+      case 'image': {
+        const b = imageBitmap(el);
+        if (b) lines.push(`BITMAP ${x},${y},${b.bytesPerRow},${b.rows},0,${bitmapToBinary(b)}`);
+        else warnings.push('An image could not be converted for TSPL and was left out.');
         break;
+      }
       case 'raw':
         warnings.push(`ZPL kept as-is has no TSPL equivalent and was left out: ${el.zpl.slice(0, 40)}`);
         break;

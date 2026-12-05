@@ -40,7 +40,6 @@ const tool: TextToolDefinition = {
           name: result.browser.name ?? null,
           version: result.browser.version ?? null,
           major: result.browser.major ?? null,
-          type: result.browser.type ?? null,
         },
         engine: {
           name: result.engine.name ?? null,
@@ -65,7 +64,7 @@ const tool: TextToolDefinition = {
       }
 
       const lines = [
-        `Browser:  ${plain.browser.name ?? 'Unknown'}${plain.browser.version ? ` ${plain.browser.version}` : ''}${plain.browser.type ? ` (${plain.browser.type})` : ''}`,
+        `Browser:  ${plain.browser.name ?? 'Unknown'}${plain.browser.version ? ` ${plain.browser.version}` : ''}`,
         `Engine:   ${plain.engine.name ?? 'Unknown'}${plain.engine.version ? ` ${plain.engine.version}` : ''}`,
         `OS:       ${plain.os.name ?? 'Unknown'}${plain.os.version ? ` ${plain.os.version}` : ''}`,
         `Device:   ${[plain.device.vendor, plain.device.model].filter(Boolean).join(' ') || 'Desktop / Unknown'}${plain.device.type ? ` (${plain.device.type})` : ''}`,

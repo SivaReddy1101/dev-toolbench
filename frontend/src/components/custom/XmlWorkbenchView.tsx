@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Check, CheckCircle2, Copy, Download, Play, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, CheckCircle2, Copy, Download, FolderOpen, Play, Save, XCircle } from 'lucide-react';
+import { describeFormat, encodeText, readTextFile, unstorable, type TextFileInfo } from '../../utils/text-file';
 import { BackendUnavailableError, callBackend } from '../../utils/backend';
 import { transformWithLibrary } from '../../utils/xslt';
-import { transformXslt, validateXsd, XsltEngineUnavailable, type XsdResult } from '../../utils/xml-wasm';
+import { asDecoded, transformXslt, validateXsd, XsltEngineUnavailable, type XsdResult } from '../../utils/xml-wasm';
 
 type WorkbenchMode = 'xsd' | 'xslt';
 
@@ -115,6 +116,83 @@ export default function XmlWorkbenchView() {
   const engine = engines[mode];
   const setEngine = (name: string) => setEngines((e) => ({ ...e, [mode]: name }));
   const [copied, setCopied] = useState(false);
+  // files opened into the two boxes: kept so Save writes them back in the same encoding and line endings
+  type Opened = TextFileInfo & { name: string };
+  const [files, setFiles] = useState<{ xml: Opened | null; side: Opened | null }>({ xml: null, side: null });
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const t = window.setTimeout(() => setNotice(''), 2500);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
+  const openFile = async (which: 'xml' | 'side', file: File) => {
+    try {
+      const d = await readTextFile(file);
+      if (which === 'xml') setXml(d.text);
+      else if (mode === 'xsd') setXsd(d.text);
+      else setXslt(d.text);
+      setFiles((f) => ({ ...f, [which]: { ...d, name: file.name } }));
+      setXsdResult(null);
+      setError(null);
+      setNotice(`Opened ${file.name} (${describeFormat(d)}).`);
+    } catch {
+      setError(`Could not read "${file.name}".`);
+    }
+  };
+  const saveFile = (which: 'xml' | 'side') => {
+    const text = which === 'xml' ? xml : mode === 'xsd' ? xsd : xslt;
+    const info = files[which];
+    if (info) {
+      const lost = unstorable(text, info.encoding);
+      if (lost.length && !window.confirm(`${info.name} is ${describeFormat(info)}, which cannot store ${lost.slice(0, 8).join(' ')}. Those characters will be saved as "?". Save anyway?`)) return;
+    }
+    const name = info?.name ?? (which === 'xml' ? 'document.xml' : mode === 'xsd' ? 'schema.xsd' : 'stylesheet.xslt');
+    const blob = new Blob([info ? encodeText(text, info) : text], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const fileActions = (which: 'xml' | 'side') => {
+    const info = files[which];
+    return (
+      <div className="pane-actions">
+        {info && <span className="pane-info file-format" title={`Save keeps ${describeFormat(info)}`}>{info.name} · {describeFormat(info)}</span>}
+        <label className="btn btn-ghost btn-sm" title="Open a file (or drop it on the box)">
+          <FolderOpen size={14} />
+          <span>Open file</span>
+          <input
+            type="file"
+            hidden
+            accept=".xml,.xsd,.xsl,.xslt,.txt,.config,.svg,application/xml,text/xml"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void openFile(which, f);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => saveFile(which)} title={info ? `Save in the same encoding (${describeFormat(info)})` : 'Save as a UTF-8 file'}>
+          <Save size={14} />
+          <span>Save</span>
+        </button>
+      </div>
+    );
+  };
+  const dropInto = (which: 'xml' | 'side') => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+    },
+    onDrop: (e: React.DragEvent) => {
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      e.preventDefault();
+      void openFile(which, f);
+    },
+  });
 
   const handleRun = async () => {
     setError(null);
@@ -128,7 +206,7 @@ export default function XmlWorkbenchView() {
           res = await validateXsd(xml, xsd);
           setEngine('libxml2 in your browser');
         } catch {
-          res = await callBackend<XsdValidateResponse>('/api/xml/validate-xsd', { xml, xsd });
+          res = await callBackend<XsdValidateResponse>('/api/xml/validate-xsd', { xml: asDecoded(xml), xsd: asDecoded(xsd) });
           setEngine('the desktop helper');
         }
         setXsdResult(res);
@@ -146,7 +224,7 @@ export default function XmlWorkbenchView() {
             setEngine('your browser');
           } else {
             try {
-              const res = await callBackend<XsltTransformResponse>('/api/xml/transform-xslt', { xml, xslt });
+              const res = await callBackend<XsltTransformResponse>('/api/xml/transform-xslt', { xml: asDecoded(xml), xslt: asDecoded(xslt) });
               setXsltOutput(res.output);
               setEngine('the desktop helper');
             } catch (e) {
@@ -166,6 +244,8 @@ export default function XmlWorkbenchView() {
   };
 
   const handleLoadSample = () => {
+    setFiles({ xml: null, side: null });
+    setNotice(mode === 'xsd' ? 'Loaded the sample document and schema.' : 'Loaded the sample document and stylesheet.');
     setXml(SAMPLE_XML);
     if (mode === 'xsd') {
       setXsd(SAMPLE_XSD);
@@ -245,13 +325,17 @@ export default function XmlWorkbenchView() {
         </div>
       )}
 
+      {notice && <div className="zpl-notice" role="status">{notice}</div>}
+
       <div className="panes">
         <section className="pane">
           <div className="pane-header">
             <span className="pane-title">XML Document</span>
+            {fileActions('xml')}
           </div>
           <textarea
             className="code-textarea"
+            {...dropInto('xml')}
             value={xml}
             onChange={(e) => setXml(e.target.value)}
             placeholder="Paste XML document..."
@@ -265,9 +349,11 @@ export default function XmlWorkbenchView() {
             <span className="pane-title">
               {mode === 'xsd' ? 'XSD Schema' : 'XSLT Stylesheet'}
             </span>
+            {fileActions('side')}
           </div>
           <textarea
             className="code-textarea"
+            {...dropInto('side')}
             value={mode === 'xsd' ? xsd : xslt}
             onChange={(e) => (mode === 'xsd' ? setXsd(e.target.value) : setXslt(e.target.value))}
             placeholder={mode === 'xsd' ? 'Paste XSD schema...' : 'Paste XSLT stylesheet...'}
