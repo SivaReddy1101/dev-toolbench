@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Square, Upload } from 'lucide-react';
+import { Camera, Square, Upload, ScanLine } from 'lucide-react';
 import { CopyButton } from '../CopyButton';
 
 type ReadResult = {
@@ -39,6 +39,8 @@ export default function BarcodeScannerView() {
   const [status, setStatus] = useState('Open an image, paste a screenshot (Ctrl+V) or use the camera.');
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(false);
+  const [hasImage, setHasImage] = useState(false);
+  const [over, setOver] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -76,6 +78,7 @@ export default function BarcodeScannerView() {
       cv.width = img.width;
       cv.height = img.height;
       cv.getContext('2d')!.drawImage(img, 0, 0);
+      setHasImage(true);
       const found = await scanCanvas(cv);
       setResults(found);
       drawBoxes(found);
@@ -169,16 +172,37 @@ export default function BarcodeScannerView() {
       </section>
       <div className="panes">
         <section className="pane">
-          <div className="zpl-stage">
+          <div
+            className="zpl-stage"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/'));
+              if (f) void scanImage(f);
+            }}
+          >
+            {!live && !hasImage && (
+              <label className={`pk-drop scan-empty ${over ? 'is-over' : ''}`}>
+                <ScanLine size={34} />
+                <strong>Drop a picture of a QR code or barcode here</strong>
+                <span>Or paste a screenshot with Ctrl+V, click to open an image, or use the camera.</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && scanImage(e.target.files[0])} />
+              </label>
+            )}
             <video ref={videoRef} className="cam-video" muted playsInline style={{ display: live ? 'block' : 'none' }} />
-            <canvas ref={canvasRef} className="scan-canvas" style={{ display: live ? 'none' : 'block' }} />
+            <canvas ref={canvasRef} className="scan-canvas" style={{ display: live || !hasImage ? 'none' : 'block' }} />
           </div>
         </section>
         <section className="size-table-card">
           <header>
             <div className="size-heading">Results</div>
           </header>
-          {results.length === 0 && <p className="muted" style={{ padding: 12 }}>Nothing read yet.</p>}
+          {results.length === 0 && <p className="muted" style={{ padding: 12 }}>{hasImage || live ? 'No code found yet.' : 'What the code says appears here: text, links, Wi-Fi details, contacts.'}</p>}
           {results.map((r, i) => (
             <div key={i} className="scan-result">
               <div className="zpl-toolbar">

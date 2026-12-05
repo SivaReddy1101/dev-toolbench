@@ -15,6 +15,7 @@ const tokenCounterTool: TextToolDefinition = {
     'Count exact OpenAI tokens (o200k_base via gpt-tokenizer), estimated Claude/Gemini tokens, and text stats.',
   keywords: ['token counter', 'token', 'tokenizer', 'openai', 'gpt', 'claude', 'gemini', 'llm', 'count', 'bpe'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputPlaceholder: 'Paste prompt or text here to count tokens...',
   outputPlaceholder: 'Token counts and text statistics will appear here...',
   options: [

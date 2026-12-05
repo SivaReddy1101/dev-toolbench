@@ -28,6 +28,8 @@ const randomStringTool: TextToolDefinition = {
   description: 'Generate cryptographically random alphanumeric, hex, or custom-charset strings.',
   keywords: ['Random Text / Token Generator', 'random string generator', 'random', 'string', 'token', 'hex', 'alphanumeric', 'charset'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   outputLabel: 'Generated Strings',
   options: [

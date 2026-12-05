@@ -161,8 +161,8 @@ const propertiesJsonTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'separator',
-      label: 'Separator (JSON → .properties)',
+      id: 'separator', showWhen: { option: 'mode', is: ['json-to-properties'] },
+      label: 'Separator',
       type: 'select',
       defaultValue: '=',
       choices: [
@@ -171,7 +171,7 @@ const propertiesJsonTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'indent',
+      id: 'indent', showWhen: { option: 'mode', is: ['properties-to-json'] },
       label: 'JSON Indent',
       type: 'number',
       defaultValue: 2,

@@ -34,6 +34,7 @@ const tool: TextToolDefinition = {
     'utf-8 bytes', 'utf-16', 'escape sequence', 'character code', 'decode \\u', '&amp;', 'percent encoding', 'char code',
   ],
   kind: 'text',
+  resultView: { kind: 'cards' },
   inputMode: 'compact',
   inputPlaceholder: 'Type a character such as & • é ₹ 😀 — or paste &amp; \\u2022 %E2%82%B9 U+1F600',
   options: [
@@ -50,14 +51,14 @@ const tool: TextToolDefinition = {
       ],
     },
     {
-      id: 'target',
-      label: 'Notation (Text → one notation)',
+      id: 'target', showWhen: { option: 'mode', is: ['encode'] },
+      label: 'Notation',
       type: 'select',
       defaultValue: 'html-named',
       choices: NOTATIONS.map((n) => ({ value: n.id, label: `${n.label} — ${n.where}` })),
     },
-    { id: 'keepAscii', label: 'Keep plain letters and digits as they are', type: 'boolean', defaultValue: true },
-    { id: 'css', label: 'Also read CSS escapes (\\26)', type: 'boolean', defaultValue: false },
+    { id: 'keepAscii', showWhen: { option: 'mode', is: ['encode'] }, label: 'Keep plain letters and digits as they are', type: 'boolean', defaultValue: true },
+    { id: 'css', showWhen: { option: 'mode', not: ['encode'] }, label: 'Also read CSS escapes (\\26)', type: 'boolean', defaultValue: false },
   ],
   examples: [
     { label: '& and friends', input: '& < > " \' © ™ • → €' },

@@ -13,6 +13,8 @@ export interface FormatSettings {
   semi: boolean;
   singleQuote: boolean;
   trailingComma: 'all' | 'es5' | 'none';
+  /** Markdown: re-wrap paragraphs at printWidth ('always') or keep the author's line breaks ('preserve'). */
+  proseWrap?: 'always' | 'preserve';
 }
 
 async function pluginsFor(lang: PrettierLang): Promise<Plugin[]> {
@@ -70,8 +72,11 @@ export async function prettierFormat(code: string, lang: PrettierLang, s: Format
       semi: s.semi,
       singleQuote: s.singleQuote,
       trailingComma: s.trailingComma,
+      proseWrap: s.proseWrap ?? 'preserve',
       filepath: lang === 'tsx' ? 'file.tsx' : undefined,
-    });
+      // the PHP plugin's default ('auto') looks for composer.json on disk, which a browser cannot do
+      ...(lang === 'php' ? { phpVersion: '8.4' } : {}),
+    } as Parameters<typeof prettier.format>[1]);
   } catch (err) {
     throw new Error(cleanError(err));
   }

@@ -16,6 +16,7 @@ const sha3KeccakTool: TextToolDefinition = {
   description: 'Compute NIST SHA3-256, SHA3-512, and Ethereum-style Keccak-256 digests.',
   keywords: ['SHA-3 / Keccak Hash', 'sha-3 & keccak hash', 'sha3', 'keccak', 'sha3-256', 'sha3-512', 'keccak-256', 'ethereum'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   allowSwap: false,
   inputPlaceholder: 'Enter text to hash with SHA-3 / Keccak...',

@@ -39,6 +39,8 @@ const uuidTool: TextToolDefinition = {
   description: 'Generate random UUID v4 or time-ordered UUID v7 identifiers.',
   keywords: ['uuid', 'guid', 'v4', 'v7', 'id', 'identifier', 'random'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   outputLabel: 'Generated UUIDs',
   options: [

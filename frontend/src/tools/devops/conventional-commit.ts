@@ -46,8 +46,8 @@ const tool: TextToolDefinition = {
       defaultValue: false,
     },
     {
-      id: 'breakingNote',
-      label: 'BREAKING CHANGE Footer (when breaking)',
+      id: 'breakingNote', showWhen: { option: 'breaking', is: [true] },
+      label: 'BREAKING CHANGE note',
       type: 'text',
       defaultValue: '',
       placeholder: 'Requires passing refresh_token in request body',

@@ -18,6 +18,7 @@ const aspectRatio: TextToolDefinition = {
   description: 'Simplify aspect ratios using GCD and compute target width or height.',
   keywords: ['Aspect Ratio Calculator (16:9…)', 'aspect ratio calculator', 'aspect', 'ratio', 'gcd', 'width', 'height', 'resolution', 'css', '16:9'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   inputLabel: 'Dimensions or Ratio (e.g. 1920x1080 or 16:9)',
   inputPlaceholder: '1920x1080',

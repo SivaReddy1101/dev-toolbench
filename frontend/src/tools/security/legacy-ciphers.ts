@@ -152,8 +152,8 @@ const legacyCiphersTool: TextToolDefinition = {
       placeholder: 'Enter cipher key...',
     },
     {
-      id: 'encoding',
-      label: 'Binary Format (RC4 / XOR)',
+      id: 'encoding', showWhen: { option: 'cipher', is: ['xor', 'rc4'] },
+      label: 'Ciphertext format',
       type: 'select',
       defaultValue: 'hex',
       choices: [

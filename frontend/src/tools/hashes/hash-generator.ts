@@ -17,6 +17,7 @@ const hashGeneratorTool: TextToolDefinition = {
   description: 'Compute MD5, SHA-1, SHA-256, and SHA-512 cryptographic digests of UTF-8 text.',
   keywords: ['Text Hash (MD5, SHA-1, SHA-256, SHA-512)', 'hash generator (md5 / sha-1 / sha-2)', 'hash', 'md5', 'sha1', 'sha256', 'sha512', 'digest', 'checksum'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   allowSwap: false,
   inputPlaceholder: 'Enter text to hash (empty string is also valid)...',

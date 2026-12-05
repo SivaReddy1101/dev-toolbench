@@ -22,6 +22,7 @@ const unixTimestampTool: TextToolDefinition = {
   kind: 'text',
   reference: UNIX_TIME_REFERENCE,
   inputMode: 'line',
+  resultView: { kind: 'fields' },
   inputPlaceholder: 'Enter a Unix timestamp or date string (leave empty for current time)...',
   outputPlaceholder: 'Converted timestamp and date formats will appear here...',
   options: [

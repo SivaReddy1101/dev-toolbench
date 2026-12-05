@@ -93,6 +93,7 @@ const tool: TextToolDefinition = {
   description: 'Generate realistic fake rows (names, emails, dates, prices…) as JSON, CSV, SQL INSERT or NDJSON. Same seed = same data.',
   keywords: ['Fake Test Data Generator', 'mock data generator', 'mock', 'fake', 'faker', 'test data', 'dummy', 'seed', 'sample', 'random data', 'fixtures'],
   kind: 'text',
+  random: true,
   generatorMode: true,
   outputLabel: 'Mock data',
   options: [

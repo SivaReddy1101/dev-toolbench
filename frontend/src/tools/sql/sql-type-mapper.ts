@@ -226,18 +226,6 @@ const sqlTypeMapperTool: TextToolDefinition = {
   outputPlaceholder: 'INT AUTO_INCREMENT\nVARCHAR(255)\nTINYINT(1)...',
   options: [
     {
-      id: 'sourceDialect',
-      label: 'Source Dialect',
-      type: 'select',
-      defaultValue: 'postgresql',
-      choices: [
-        { value: 'postgresql', label: 'PostgreSQL' },
-        { value: 'mysql', label: 'MySQL' },
-        { value: 'sqlite', label: 'SQLite' },
-        { value: 'mssql', label: 'SQL Server' },
-      ],
-    },
-    {
       id: 'targetDialect',
       label: 'Target Dialect',
       type: 'select',
@@ -256,12 +244,6 @@ const sqlTypeMapperTool: TextToolDefinition = {
       return { output: '' };
     }
 
-    const sourceDialect: SqlDialect =
-      options.sourceDialect === 'mysql' ||
-      options.sourceDialect === 'sqlite' ||
-      options.sourceDialect === 'mssql'
-        ? options.sourceDialect
-        : 'postgresql';
     const targetDialect: SqlDialect =
       options.targetDialect === 'postgresql' ||
       options.targetDialect === 'sqlite' ||
@@ -282,7 +264,7 @@ const sqlTypeMapperTool: TextToolDefinition = {
       return res.mapped;
     });
 
-    const infoParts = [`${sourceDialect} -> ${targetDialect}`, `${mappedCount} mapped`];
+    const infoParts = [`to ${targetDialect}`, `${mappedCount} mapped`];
     if (unmappedCount > 0) {
       infoParts.push(`${unmappedCount} unmapped`);
     }

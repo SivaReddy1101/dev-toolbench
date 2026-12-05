@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { ArrowLeft, Home, Search, X } from 'lucide-react';
 import type { SectionGroup } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
 import { ToolCard, toolMatches } from './ToolCard';
@@ -12,10 +12,11 @@ interface AllToolsViewProps {
   onQueryChange: (q: string) => void;
   onCategoryChange: (cat: string | null) => void;
   onSelectTool: (id: string) => void;
+  onHome: () => void;
 }
 
 /** Every tool on one page: search box at the top, category chips, then the tools grouped by section and category. */
-export function AllToolsView({ sections, category, query, onQueryChange, onCategoryChange, onSelectTool }: AllToolsViewProps) {
+export function AllToolsView({ sections, category, query, onQueryChange, onCategoryChange, onSelectTool, onHome }: AllToolsViewProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const q = query.trim().toLowerCase();
   const total = sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.tools.length, 0), 0);
@@ -45,6 +46,16 @@ export function AllToolsView({ sections, category, query, onQueryChange, onCateg
   return (
     <div className="home-view all-tools">
       <div className="all-tools-head">
+        <nav className="tool-nav all-tools-nav" aria-label="Back">
+          <button type="button" className="btn btn-ghost btn-sm tool-back" onClick={() => (category ? onCategoryChange(null) : onHome())}>
+            <ArrowLeft size={15} /> {category ? 'All tools' : 'Back to Home'}
+          </button>
+          {category && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onHome}>
+              <Home size={14} /> Home
+            </button>
+          )}
+        </nav>
         <h1>{category ?? 'All tools'}</h1>
         <p className="muted">{meta ? meta.blurb : `${total} tools in ${sections.reduce((n, s) => n + s.groups.length, 0)} categories. Type to narrow the list.`}</p>
       </div>

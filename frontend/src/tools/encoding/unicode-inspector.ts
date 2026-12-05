@@ -23,7 +23,7 @@ export function inspect(text: string): string[] {
     const utf8 = [...enc.encode(ch)].map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
     const utf16 = [...Array(ch.length).keys()].map((k) => ch.charCodeAt(k).toString(16).toUpperCase().padStart(4, '0')).join(' ');
     const shown = cp === 127 ? 'DEL' : cp < 32 ? `^${String.fromCharCode(cp + 64)}` : /\p{Cf}|\p{Zs}/u.test(ch) ? '·' : ch;
-    return `${String(i + 1).padStart(4)}  ${shown.padEnd(3)} U+${cp.toString(16).toUpperCase().padStart(4, '0').padEnd(7)} ${String(cp).padEnd(8)} ${utf8.padEnd(12)} ${utf16.padEnd(10)} &#${cp};  ${category(ch)}`;
+    return [String(i + 1).padStart(4), shown.padEnd(3), `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`.padEnd(8), String(cp).padEnd(7), utf8.padEnd(11), utf16.padEnd(9), `&#${cp};`.padEnd(9), category(ch)].join('  ');
   });
 }
 
@@ -34,6 +34,7 @@ const tool: TextToolDefinition = {
   description: 'See every character’s code point, decimal value, UTF-8 and UTF-16 bytes, HTML entity and type — handy for odd characters and emoji.',
   keywords: ['Inspect Characters (Unicode Code Points)', 'unicode character inspector', 'unicode', 'code point', 'utf-8', 'utf-16', 'bytes', 'emoji', 'character', 'charcode', 'inspect'],
   kind: 'text',
+  resultView: { kind: 'table' },
   inputMode: 'compact',
   allowSwap: false,
   inputPlaceholder: 'Café ☕ – naïve',
@@ -43,7 +44,7 @@ const tool: TextToolDefinition = {
     const rows = inspect(input);
     const bytes = new TextEncoder().encode(input).length;
     return {
-      output: ['   #  Chr Code     Decimal  UTF-8        UTF-16     HTML      Type', ...rows].join('\n'),
+      output: [['#'.padStart(4), 'Chr', 'Code'.padEnd(8), 'Decimal', 'UTF-8'.padEnd(11), 'UTF-16'.padEnd(9), 'HTML'.padEnd(9), 'Type'].join('  '), ...rows].join('\n'),
       info: `${rows.length} characters · ${input.length} UTF-16 units · ${bytes} UTF-8 bytes`,
     };
   },

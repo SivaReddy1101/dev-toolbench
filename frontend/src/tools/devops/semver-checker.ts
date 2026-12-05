@@ -9,6 +9,7 @@ const tool: TextToolDefinition = {
   description: 'Validate Semantic Versioning strings, test version ranges, bump versions, and compare two versions.',
   keywords: ['Version Number Checker (SemVer)', 'semver checker & bumper', 'semver', 'version', 'satisfies', 'range', 'npm', 'bump', 'compare'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   reference: SEMVER_REFERENCE,
   inputMode: 'line',
   options: [

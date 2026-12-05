@@ -99,6 +99,7 @@ const tool: TextToolDefinition = {
   description: 'Validate IPv4 and IPv6 addresses and classify them (loopback, private RFC 1918, link-local, public, etc.).',
   keywords: ['Check IP Addresses (IPv4 / IPv6)', 'ipv4 / ipv6 validator & classifier', 'ip', 'ipv4', 'ipv6', 'validate', 'rfc1918', 'private', 'loopback', 'link-local', 'public'],
   kind: 'text',
+  resultView: { kind: 'cards' },
   inputMode: 'compact',
   allowSwap: false,
   inputLabel: 'IP Address(es)',

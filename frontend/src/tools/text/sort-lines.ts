@@ -80,7 +80,7 @@ const sortLinesTool: TextToolDefinition = {
     { id: 'caseSensitive', label: 'Case sensitive', type: 'boolean', defaultValue: true },
     { id: 'column', label: 'Sort by column (0 = whole line)', type: 'number', defaultValue: 0, min: 0, max: 100 },
     {
-      id: 'delimiter',
+      id: 'delimiter', showWhen: { option: 'column', not: [0] },
       label: 'Column delimiter',
       type: 'select',
       defaultValue: ',',

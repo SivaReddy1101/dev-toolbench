@@ -94,6 +94,7 @@ const bomDetectorTool: TextToolDefinition = {
     'Inspect text or hex bytes for BOM markers (UTF-8, UTF-16 LE/BE, UTF-32) and encoding stats.',
   keywords: ['Detect File Encoding & BOM', 'bom & encoding inspector', 'bom', 'utf8', 'utf16', 'utf32', 'encoding', 'ascii', 'line endings'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   allowSwap: false,
   inputPlaceholder: 'Paste text or hex bytes (e.g. EF BB BF 48 69)...',
   options: [

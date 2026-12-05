@@ -1,3 +1,4 @@
+import type { ResultViewConfig } from '../utils/result-view';
 export type ToolKind = 'text' | 'custom';
 
 export interface SelectChoice {
@@ -5,7 +6,14 @@ export interface SelectChoice {
   label: string;
 }
 
-export type ToolOption =
+/** Show an option only when another option has (or does not have) one of these values. */
+export interface ShowWhen {
+  option: string;
+  is?: (string | number | boolean)[];
+  not?: (string | number | boolean)[];
+}
+
+export type ToolOption = { showWhen?: ShowWhen } & (
   | {
       id: string;
       label: string;
@@ -42,7 +50,18 @@ export type ToolOption =
       placeholder?: string;
       description?: string;
       group?: string;
-    };
+    }
+);
+
+/** Whether an option applies with the current values (hidden options keep their value but are not shown). */
+export function optionVisible(o: ToolOption, values: Record<string, string | boolean | number>): boolean {
+  const w = o.showWhen;
+  if (!w) return true;
+  const v = values[w.option];
+  if (w.is && !w.is.some((x) => String(x) === String(v))) return false;
+  if (w.not && w.not.some((x) => String(x) === String(v))) return false;
+  return true;
+}
 
 export type ToolOptionValues = Record<string, string | boolean | number>;
 
@@ -68,10 +87,19 @@ export interface ReferenceSection {
   note?: string;
 }
 
+/** A visual shown above the output, for tools whose result is easier to judge by eye (colours, CSS). */
+export type ToolPreview =
+  | { kind: 'swatches'; rows: { label?: string; colours: { value: string; label?: string }[] }[] }
+  /** A sample box with these CSS properties (camelCase or kebab-case names). */
+  | { kind: 'box'; style: Record<string, string>; text?: string }
+  /** Colour 1 as text on colour 2 and the other way round, with the WCAG results. */
+  | { kind: 'contrast'; a: string; b: string; ratio: number };
+
 export interface ToolRunResult {
   output: string;
   error?: string;
   info?: string;
+  preview?: ToolPreview;
 }
 
 export interface TextToolDefinition {
@@ -97,6 +125,10 @@ export interface TextToolDefinition {
   reference?: ReferenceSection[];
   /** Set true for generator tools that produce output without requiring text input. */
   generatorMode?: boolean;
+  /** Show the output as fields, cards, a table, a list or a command sheet (plain text stays one click away). */
+  resultView?: ResultViewConfig;
+  /** The result is random (UUIDs, passwords…): show a "Generate new" button. */
+  random?: boolean;
   /** Whether the Swap Input/Output button should be enabled (default: true when not generatorMode). */
   allowSwap?: boolean;
   run: (input: string, options: ToolOptionValues) => ToolRunResult | Promise<ToolRunResult>;

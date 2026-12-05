@@ -23,8 +23,15 @@ function toRows(value: Json, flatten: boolean): { columns: string[]; rows: Recor
   if (Array.isArray(value)) {
     if (value.every((v) => isObj(v))) {
       const rows = (value as Record<string, Json>[]).map((o) => flat(o));
-      const columns: string[] = [];
+      let columns: string[] = [];
       for (const r of rows) for (const k of Object.keys(r)) if (!columns.includes(k)) columns.push(k);
+      // "address": null in one row while others have address.city → no separate, mostly-empty "address" column
+      columns = columns.filter((c) => !(columns.some((o) => o.startsWith(c + '.')) && rows.every((r) => r[c] === null || r[c] === undefined)));
+      if (flatten) {
+        // keep address.city next to address.zip even when the first row had no address
+        const order = (c: string) => columns.findIndex((o) => o.split('.')[0] === c.split('.')[0]);
+        columns = columns.map((c, i) => ({ c, i })).sort((a, b) => order(a.c) - order(b.c) || a.i - b.i).map((x) => x.c);
+      }
       return { columns, rows };
     }
     return { columns: ['value'], rows: value.map((v) => (isObj(v) ? flat(v) : { value: v })) };
@@ -85,6 +92,11 @@ export function JsonTable({ data, initialPath }: { data: Json; initialPath?: str
     return list;
   }, [rows, filter, sort]);
 
+  // number columns are right-aligned, header included, so "total" sits above its numbers
+  const numeric = useMemo(
+    () => new Set(columns.filter((c) => rows.some((r) => typeof r[c] === 'number') && rows.every((r) => r[c] === undefined || r[c] === null || typeof r[c] === 'number'))),
+    [columns, rows],
+  );
   const csv = [columns.map(csvCell).join(','), ...shown.map(({ r }) => columns.map((c) => csvCell(r[c])).join(','))].join('\n');
   const isArrayView = Array.isArray(current);
   const drill = (rowIndex: number, col: string) => {
@@ -126,7 +138,7 @@ export function JsonTable({ data, initialPath }: { data: Json; initialPath?: str
             <tr>
               <th className="jt-idx">#</th>
               {columns.map((c) => (
-                <th key={c}>
+                <th key={c} className={numeric.has(c) ? 'jt-num-col' : undefined}>
                   <button type="button" className="th-sort" onClick={() => setSort((s) => ({ col: c, dir: s?.col === c ? (-s.dir as 1 | -1) : 1 }))}>
                     {c} {sort?.col === c ? (sort.dir === 1 ? '▲' : '▼') : ''}
                   </button>
@@ -142,13 +154,13 @@ export function JsonTable({ data, initialPath }: { data: Json; initialPath?: str
                   const v = r[c];
                   const nested = typeof v === 'object' && v !== null;
                   return (
-                    <td key={c} className={`jt-cell jt-${v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v}`}>
+                    <td key={c} className={`jt-cell jt-${v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v}${numeric.has(c) ? ' jt-num-col' : ''}`}>
                       {nested ? (
                         <button type="button" className="jt-nested" onClick={() => drill(i, c)} title="Open as a table">
                           {summary(v)}
                         </button>
                       ) : v === undefined ? (
-                        ''
+                        <span className="jt-missing" title="Not present in this row">—</span>
                       ) : v === null ? (
                         'null'
                       ) : (

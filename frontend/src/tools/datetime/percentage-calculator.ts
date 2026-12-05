@@ -9,6 +9,7 @@ const tool: TextToolDefinition = {
   description: 'X% of Y, X is what % of Y, % change from X to Y, and adding/removing a percentage (tax, discount, margin).',
   keywords: ['percent', 'percentage', 'change', 'increase', 'decrease', 'discount', 'tax', 'gst', 'vat', 'margin'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   outputLabel: 'Results',
   options: [

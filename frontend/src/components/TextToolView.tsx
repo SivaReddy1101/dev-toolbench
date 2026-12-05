@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowLeftRight,
   Check,
@@ -12,11 +12,15 @@ import {
 } from 'lucide-react';
 import {
   getDefaultOptions,
+  optionVisible,
   type TextToolDefinition,
   type ToolOption,
   type ToolOptionValues,
+  type ToolPreview,
 } from '../tools/types';
 import { loadToolOptions, saveToolOptions } from '../utils/storage';
+import { ToolPreviewView } from './ToolPreview';
+import { ResultView } from './ResultView';
 import { ReferencePanel } from './ReferencePanel';
 
 interface TextToolViewProps {
@@ -47,11 +51,19 @@ function countLines(text: string): number {
   return text ? text.split(/\r?\n/).length : 0;
 }
 
+/** Text settings are as wide as their hint or value needs (within limits), so hints are not cut off. */
+function textWidth(placeholder: string | undefined, value: string): CSSProperties {
+  const n = Math.min(46, Math.max(14, (placeholder?.length ?? 0) * 0.92, value.length + 2));
+  return { width: `calc(${Math.ceil(n)}ch + 22px)`, maxWidth: '100%' };
+}
+
 export function TextToolView({ tool }: TextToolViewProps) {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | undefined>(undefined);
   const [info, setInfo] = useState<string | undefined>(undefined);
+  const [preview, setPreview] = useState<ToolPreview | undefined>(undefined);
+  const [plain, setPlain] = useState(false);
   const [options, setOptions] = useState<ToolOptionValues>(() => loadValidOptions(tool));
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +123,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
     setHeldError(undefined);
     revealNextRef.current = true;
     setInfo(undefined);
+    setPreview(undefined);
     setCopied(false);
     setOptions(loadValidOptions(tool));
   }, [tool]);
@@ -126,12 +139,14 @@ export function TextToolView({ tool }: TextToolViewProps) {
         const blank = !tool.generatorMode && currentInput.trim() === '';
         showError(blank ? undefined : result.error);
         setInfo(result.info);
+        setPreview(result.error ? undefined : result.preview);
       } catch (err) {
         if (id !== runIdRef.current) return;
         const message = err instanceof Error ? err.message : 'Something went wrong.';
         setOutput('');
         showError(message);
         setInfo(undefined);
+        setPreview(undefined);
       }
     },
     [tool, showError],
@@ -219,9 +234,20 @@ export function TextToolView({ tool }: TextToolViewProps) {
   const showSwap = !tool.generatorMode && tool.allowSwap !== false;
   const mode = tool.generatorMode ? 'generator' : (tool.inputMode ?? 'split');
 
+  const sample = useMemo(() => {
+    const ex = tool.examples?.[0];
+    if (ex) return { input: ex.input, options: ex.options };
+    const ph = tool.inputPlaceholder?.trim() ?? '';
+    if (!ph || /^(paste|enter|type|leave|drop|write|add|put|e\.g|optional|one |input)/i.test(ph) || /(\.\.\.|…)$/.test(ph)) return null;
+    // "755 or rwxr-xr-x" → the first alternative is the sample
+    return { input: ph.split(/\s+or\s+/i)[0].trim(), options: undefined };
+  }, [tool]);
+
   const optionGroups = useMemo(() => {
     const groups: { name: string; options: ToolOption[] }[] = [];
     for (const opt of tool.options) {
+      // an option that does nothing with the current settings (e.g. a JSON → .env setting while converting .env → JSON) is hidden
+      if (!optionVisible(opt, options)) continue;
       const name = opt.group ?? '';
       let g = groups.find((x) => x.name === name);
       if (!g) {
@@ -231,7 +257,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
       g.options.push(opt);
     }
     return groups;
-  }, [tool]);
+  }, [tool, options]);
 
   const activePreset = tool.presets?.findIndex((p) =>
     Object.entries(p.values).every(([k, v]) => options[k] === v),
@@ -270,7 +296,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
         </label>
         <input
           id={`${tool.id}-input`}
-          className="line-input"
+          className={`line-input ${(tool.inputPlaceholder?.length ?? 0) > 26 ? 'has-hint' : ''}`}
           value={input}
           onChange={(e) => typeInput(e.target.value)}
           onPaste={() => (revealNextRef.current = true)}
@@ -289,6 +315,8 @@ export function TextToolView({ tool }: TextToolViewProps) {
           <Trash2 size={14} />
           <span>Clear</span>
         </button>
+        {/* on phones a long hint does not fit in the box, so it is shown in full under it */}
+        {!input && (tool.inputPlaceholder?.length ?? 0) > 26 && <div className="line-hint">{tool.inputPlaceholder}</div>}
       </section>
     ) : mode === 'generator' ? null : (
       <section className={`pane ${mode === 'compact' ? 'pane-compact' : ''}`}>
@@ -317,6 +345,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
       </section>
     );
 
+
   const outputPane = (
     <section className="pane">
       <div className="pane-header">
@@ -325,10 +354,20 @@ export function TextToolView({ tool }: TextToolViewProps) {
           {info && <span className="pane-info">{info}</span>}
         </div>
         <div className="pane-actions">
-          {tool.generatorMode && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void executeTool('', options)}>
+          {tool.resultView && output && !error && (
+            <div className="seg seg-sm" role="group" aria-label="Output view">
+              <button type="button" className={!plain ? 'seg-active' : ''} onClick={() => setPlain(false)}>
+                Formatted
+              </button>
+              <button type="button" className={plain ? 'seg-active' : ''} onClick={() => setPlain(true)}>
+                Plain text
+              </button>
+            </div>
+          )}
+          {tool.random && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => void executeTool(input, options)} title="Make a new random result">
               <RefreshCw size={14} />
-              <span>Generate</span>
+              <span>Generate new</span>
             </button>
           )}
           {showSwap && (
@@ -365,6 +404,26 @@ export function TextToolView({ tool }: TextToolViewProps) {
           </button>
         </div>
       </div>
+      {!input && !output && !error && mode !== 'generator' ? (
+        <div className="out-empty">
+          <p>
+            {mode === 'line' || mode === 'compact' ? 'Type above' : 'Paste or type on the left'} and the result appears here straight away.
+          </p>
+          {sample && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setCompleteInput(sample.input);
+                if (sample.options) updateOptions(sample.options);
+              }}
+            >
+              <Sparkles size={14} /> Try an example
+            </button>
+          )}
+        </div>
+      ) : tool.resultView && output && !error && !plain ? (
+        <ResultView text={output} config={tool.resultView} fallback={
       <textarea
         className="code-textarea"
         value={output}
@@ -373,6 +432,17 @@ export function TextToolView({ tool }: TextToolViewProps) {
         spellCheck={false}
         aria-label={tool.outputLabel ?? 'Output'}
       />
+        } />
+      ) : (
+      <textarea
+        className="code-textarea"
+        value={output}
+        readOnly
+        placeholder={tool.outputPlaceholder ?? 'Output will appear here...'}
+        spellCheck={false}
+        aria-label={tool.outputLabel ?? 'Output'}
+      />
+      )}
     </section>
   );
 
@@ -467,6 +537,8 @@ export function TextToolView({ tool }: TextToolViewProps) {
         </div>
       )}
 
+      {preview && <ToolPreviewView preview={preview} />}
+
       {mode === 'split' ? (
         <div className="panes">
           {inputPane}
@@ -488,6 +560,24 @@ interface OptionControlProps {
   option: ToolOption;
   value: string | boolean | number;
   onChange: (value: string | boolean | number) => void;
+}
+
+/** A CSS colour as "#rrggbb" for the native picker (hex and rgb()/rgba() are read; anything else shows black). */
+function colourToHex(v: string): string {
+  const t = v.trim();
+  const hex = t.match(/^#([0-9a-f]{3}|[0-9a-f]{6})/i);
+  if (hex) return '#' + (hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join('') : hex[1]).toLowerCase();
+  const rgb = t.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  if (rgb) return '#' + [rgb[1], rgb[2], rgb[3]].map((n) => Math.min(255, +n).toString(16).padStart(2, '0')).join('');
+  return '#000000';
+}
+
+/** Picked colour in the same form as before: an rgba() value keeps its transparency. */
+function withSameAlpha(before: string, hex: string): string {
+  const a = before.trim().match(/^rgba\([^)]*?[,/]\s*([\d.]+%?)\s*\)$/i);
+  if (!a) return hex;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${a[1]})`;
 }
 
 function OptionControl({ option, value, onChange }: OptionControlProps) {
@@ -534,11 +624,28 @@ function OptionControl({ option, value, onChange }: OptionControlProps) {
         }}
       />
     );
+  } else if (/colou?r\b/i.test(option.label) || /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(value).trim())) {
+    // colour settings get a picker next to the text box, so nobody has to type hex codes
+    const text = String(value);
+    control = (
+      <div className="option-colour">
+        <input
+          type="color"
+          className="option-colour-swatch"
+          value={colourToHex(text)}
+          onChange={(e) => onChange(withSameAlpha(text, e.target.value))}
+          aria-label={`Pick ${option.label}`}
+          title="Pick a colour"
+        />
+        <input type="text" className="option-input" style={textWidth(option.placeholder, text)} value={text} placeholder={option.placeholder} onChange={(e) => onChange(e.target.value)} />
+      </div>
+    );
   } else {
     control = (
       <input
         type="text"
         className="option-input"
+        style={textWidth(option.placeholder, String(value))}
         value={String(value)}
         placeholder={option.placeholder}
         onChange={(e) => onChange(e.target.value)}

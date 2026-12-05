@@ -22,6 +22,8 @@ const tool: TextToolDefinition = {
     'Generate random MAC addresses (with an optional vendor prefix, locally administered / unicast bits set correctly) or reformat MACs you paste: colons, dashes, Cisco dots, upper or lower case.',
   keywords: ['MAC Address Generator & Formatter', 'mac address generator', 'mac', 'random mac', 'oui', 'format mac', 'cisco', 'hardware address', 'eui-48'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   inputPlaceholder: 'Leave empty to generate, or paste MAC addresses (one per line) to reformat them',
   options: [

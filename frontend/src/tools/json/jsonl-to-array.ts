@@ -21,8 +21,8 @@ const jsonlToArrayTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'indent',
-      label: 'Indent (for JSON array)',
+      id: 'indent', showWhen: { option: 'mode', is: ['jsonl-to-array'] },
+      label: 'Indent',
       type: 'select',
       defaultValue: '2',
       choices: [

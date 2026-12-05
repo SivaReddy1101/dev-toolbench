@@ -70,6 +70,8 @@ const ulidTool: TextToolDefinition = {
   description: 'Generate lexicographically sortable Crockford Base32 ULIDs.',
   keywords: ['ULID Generator (sortable IDs)', 'ulid generator', 'ulid', 'id', 'identifier', 'monotonic', 'base32', 'crockford', 'sortable'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   outputLabel: 'Generated ULIDs',
   options: [

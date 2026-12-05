@@ -32,6 +32,7 @@ const tool: TextToolDefinition = {
     'Check phone numbers for any country and write them in every format: international (+91 98765 43210), national, E.164 (+919876543210) and tel: links. Tells you the country and whether it is a mobile, landline or toll-free number. One number per line, or paste text to find numbers in it.',
   keywords: ['Phone Number Parser, Validator & Formatter', 'phone number validator', 'phone parser', 'e.164', 'format phone number', 'mobile number check', 'international format', 'country code', 'libphonenumber', 'tel link'],
   kind: 'text',
+  resultView: { kind: 'cards' },
   inputPlaceholder: '+44 20 7946 0958\n09876543210\n(415) 555-2671',
   options: [
     {

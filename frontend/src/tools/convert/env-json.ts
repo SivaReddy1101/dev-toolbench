@@ -95,7 +95,7 @@ const envJsonTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'indent',
+      id: 'indent', showWhen: { option: 'mode', is: ['env-to-json'] },
       label: 'JSON Indent',
       type: 'number',
       defaultValue: 2,
@@ -104,8 +104,8 @@ const envJsonTool: TextToolDefinition = {
       step: 1,
     },
     {
-      id: 'quoteStyle',
-      label: '.env Quote Style',
+      id: 'quoteStyle', showWhen: { option: 'mode', is: ['json-to-env'] },
+      label: 'Quote values',
       type: 'select',
       defaultValue: 'auto',
       choices: [

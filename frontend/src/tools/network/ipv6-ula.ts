@@ -32,6 +32,8 @@ const tool: TextToolDefinition = {
     'Generate a random RFC 4193 Unique Local Address prefix (fdxx:xxxx:xxxx::/48) for a private IPv6 network, with example subnets.',
   keywords: ['IPv6 Private Network Prefix (ULA) Generator', 'ipv6 ula generator', 'ula', 'unique local address', 'rfc 4193', 'fd00', 'private ipv6', 'subnet'],
   kind: 'text',
+  resultView: { kind: 'fields' },
+  random: true,
   generatorMode: true,
   inputMode: 'line',
   inputLabel: 'MAC (optional)',

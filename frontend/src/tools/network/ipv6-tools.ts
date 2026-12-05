@@ -136,6 +136,7 @@ const tool: TextToolDefinition = {
   description: 'Expand compressed IPv6 addresses to full 32-hex form or compress them according to RFC 5952.',
   keywords: ['IPv6 Expand / Shorten', 'ipv6 expand & compress', 'ipv6', 'expand', 'compress', 'rfc5952', 'ip', 'network'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   inputLabel: 'IPv6 Address',
   outputLabel: 'Result',

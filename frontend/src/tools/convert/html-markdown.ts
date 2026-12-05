@@ -21,8 +21,8 @@ const htmlMarkdownTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'headingStyle',
-      label: 'Heading Style (HTML → MD)',
+      id: 'headingStyle', showWhen: { option: 'mode', is: ['html-to-md'] },
+      label: 'Heading style',
       type: 'select',
       defaultValue: 'atx',
       choices: [
@@ -31,8 +31,8 @@ const htmlMarkdownTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'bulletListMarker',
-      label: 'Bullet Marker (HTML → MD)',
+      id: 'bulletListMarker', showWhen: { option: 'mode', is: ['html-to-md'] },
+      label: 'Bullet marker',
       type: 'select',
       defaultValue: '-',
       choices: [

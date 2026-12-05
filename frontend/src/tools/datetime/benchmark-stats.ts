@@ -58,6 +58,7 @@ const tool: TextToolDefinition = {
     'Paste timings from several runs of two or more versions and get mean, median, min, max, standard deviation and p95 for each, ranked fastest first with how much slower the others are.',
   keywords: ['Compare Benchmark Timings (Mean, Median, p95)', 'benchmark builder', 'benchmark', 'timings', 'performance', 'mean', 'median', 'p95', 'standard deviation', 'compare'],
   kind: 'text',
+  resultView: { kind: 'table' },
   inputPlaceholder: 'old: 120, 118, 131, 125\nnew: 98, 101, 97, 110',
   examples: [{ label: 'Two versions', input: 'old version: 120, 118, 131, 125, 122\nnew version: 98, 101, 97, 110, 99' }],
   options: [],
@@ -68,9 +69,9 @@ const tool: TextToolDefinition = {
     suites.sort((a, b) => a.mean - b.mean);
     const best = suites[0].mean;
     const w = Math.max(5, ...suites.map((s) => s.name.length));
-    const head = `${'Suite'.padEnd(w)}  ${['runs', 'mean', 'median', 'min', 'max', 'stddev', 'p95', 'vs best'].map((h) => h.padStart(8)).join('')}`;
+    const head = `${'Suite'.padEnd(w)}  ${['runs', 'mean', 'median', 'min', 'max', 'stddev', 'p95', 'vs best'].map((h) => h.padStart(8)).join('  ')}`;
     const rows = suites.map((s, i) =>
-      `${s.name.padEnd(w)}  ${[String(s.n), f(s.mean), f(s.median), f(s.min), f(s.max), f(s.stddev), f(s.p95), i === 0 ? 'fastest' : `+${(((s.mean - best) / best) * 100).toFixed(1)}%`].map((v) => v.padStart(8)).join('')}`,
+      `${s.name.padEnd(w)}  ${[String(s.n), f(s.mean), f(s.median), f(s.min), f(s.max), f(s.stddev), f(s.p95), i === 0 ? 'fastest' : `+${(((s.mean - best) / best) * 100).toFixed(1)}%`].map((v) => v.padStart(8)).join('  ')}`,
     );
     return { output: [head, '-'.repeat(head.length), ...rows].join('\n'), info: `${suites[0].name} is fastest` };
   },

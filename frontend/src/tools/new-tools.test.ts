@@ -33,7 +33,6 @@ import goTags from './codegen/go-struct-tags';
 import hashId from './hashes/hash-identifier';
 import basicAuth from './network/basic-auth';
 import headers from './network/http-headers-parser';
-import colourBlind from './css/colour-blindness';
 import placeholder from './images/placeholder-image';
 import svgUri from './images/svg-data-uri';
 import mock from './generators/mock-data';
@@ -223,11 +222,6 @@ describe('new tools 2026-12-05', () => {
     expect(json['set-cookie']).toEqual(['a=1', 'b=2']);
     expect(r.output).toContain('missing strict-transport-security');
     expect((await run(headers, 'nothing here')).error).toBeTruthy();
-  });
-
-  it('colour blindness', async () => {
-    expect((await run(colourBlind, '#ff0000')).output.split('\n')[1].startsWith('#ff0000')).toBe(true);
-    expect((await run(colourBlind, 'red')).error).toBeTruthy();
   });
 
   it('placeholder image', async () => {

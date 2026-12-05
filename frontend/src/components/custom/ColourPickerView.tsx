@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pipette, Upload } from 'lucide-react';
+import { Check, Copy, ImageIcon, Pipette, Upload, X } from 'lucide-react';
 import { CopyButton } from '../CopyButton';
-import { colourFormats, extractColours, type Swatch } from '../../utils/colour-extract';
+import { extractColours, type Swatch } from '../../utils/colour-extract';
+import { textOn } from '../../utils/colour';
+import { formats, nearestName, parseColour } from '../../utils/colour-convert';
 
 interface EyeDropperResult {
   sRGBHex: string;
@@ -12,17 +14,14 @@ declare global {
   }
 }
 
-const hexToRgb = (hex: string): [number, number, number] => {
-  const h = hex.replace('#', '');
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-};
-
 export default function ColourPickerView() {
   const [colour, setColour] = useState('#4f5bd5');
   const [history, setHistory] = useState<string[]>([]);
   const [image, setImage] = useState<HTMLCanvasElement | null>(null);
   const [palette, setPalette] = useState<Swatch[]>([]);
   const [count, setCount] = useState(8);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [hover, setHover] = useState<{ x: number; y: number; hex: string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lensRef = useRef<HTMLCanvasElement>(null);
@@ -98,68 +97,109 @@ export default function ColourPickerView() {
     }
   };
 
-  const [r, g, b] = hexToRgb(colour);
+  const rgba = parseColour(colour) ?? { r: 79, g: 91, b: 213, a: 1 };
+  const list = formats(rgba).filter((f) => !/alpha|HSLA|RGBA|HWB|Swift|.NET|0–1/.test(f.label));
   const css = palette.map((s, i) => `  --colour-${i + 1}: ${s.hex}; /* ${(s.share * 100).toFixed(1)}% */`).join('\n');
+  const copy = (v: string) => {
+    void navigator.clipboard?.writeText(v);
+    setCopied(v);
+    setTimeout(() => setCopied((x) => (x === v ? null : x)), 1100);
+  };
 
   return (
     <div className="tool-view">
-      <section className="options-panel zpl-settings">
-        <div className="zpl-toolbar">
-          <input type="color" className="bc-colour pick-big" value={colour} onChange={(e) => choose(e.target.value)} aria-label="Colour" />
-          <button type="button" className="btn btn-primary btn-sm" onClick={dropper} disabled={!hasDropper} title={hasDropper ? 'Pick any pixel on your screen' : 'Your browser has no screen eyedropper; open an image below instead'}>
-            <Pipette size={14} /> Pick from screen
-          </button>
-          <label className="btn btn-ghost btn-sm">
-            <Upload size={14} /> Open image
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && loadImage(e.target.files[0])} />
-          </label>
-          <span className="muted" style={{ fontSize: 12 }}>or paste a screenshot (Ctrl+V), then click on it to pick a colour.</span>
-        </div>
-        <div className="pick-formats">
-          <div className="pick-swatch" style={{ background: colour }} />
-          <table className="data-table size-table">
-            <tbody>
-              {colourFormats(r, g, b).map(([label, value]) => (
-                <tr key={label}>
-                  <td className="muted">{label}</td>
-                  <td>
-                    <code>{value}</code>
-                  </td>
-                  <td>
-                    <CopyButton text={value} label="" />
-                  </td>
-                </tr>
+      <section className="options-panel pk-panel">
+        <div className="pk-layout">
+          <div className="pk-left">
+            <div className="pk-tools">
+              <input type="color" className="cc-picker" value={colour} onChange={(e) => choose(e.target.value)} aria-label="Colour" />
+              <button type="button" className="btn btn-primary btn-sm" onClick={dropper} disabled={!hasDropper} title={hasDropper ? 'Pick any pixel on your screen' : 'Your browser has no screen eyedropper; open an image instead'}>
+                <Pipette size={14} /> Pick from screen
+              </button>
+            </div>
+            <div className="pk-swatch" style={{ background: colour, color: textOn(colour) }}>
+              <span>{colour}</span>
+              <small>{nearestName(rgba).exact ? nearestName(rgba).name : `close to ${nearestName(rgba).name}`}</small>
+            </div>
+            <div className="pk-formats">
+              {list.map((f) => (
+                <button key={f.label} type="button" className="cc-format" onClick={() => copy(f.value)} title="Click to copy">
+                  <span className="cc-format-label">{f.label}</span>
+                  <code className="cc-format-value">{f.value}</code>
+                  <span className="cc-format-copy">{copied === f.value ? <Check size={14} /> : <Copy size={14} />}</span>
+                </button>
               ))}
-            </tbody>
-          </table>
-        </div>
-        {history.length > 0 && (
-          <div className="pick-history">
-            <span className="option-label">Picked</span>
-            {history.map((h) => (
-              <button key={h} type="button" className="pick-chip" style={{ background: h }} title={h} aria-label={h} onClick={() => setColour(h)} />
-            ))}
+            </div>
+            {history.length > 0 && (
+              <div className="pick-history">
+                <span className="option-label">Picked</span>
+                {history.map((h) => (
+                  <button key={h} type="button" className="pick-chip" style={{ background: h }} title={h} aria-label={h} onClick={() => setColour(h)} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+
+          <div className="pk-right">
+            {!image ? (
+              <label
+                className={`pk-drop ${dragOver ? 'is-over' : ''}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/'));
+                  if (f) loadImage(f);
+                }}
+              >
+                <ImageIcon size={34} />
+                <strong>Pick colours from an image or screenshot</strong>
+                <span>Drop an image here, paste a screenshot with Ctrl+V, or click to open one.</span>
+                <span className="muted">Then click anywhere on it to pick that colour, and see its main colours with percentages.</span>
+                <span className="btn btn-sm">
+                  <Upload size={14} /> Open image
+                </span>
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && loadImage(e.target.files[0])} />
+              </label>
+            ) : (
+              <div className="pk-image">
+                <div className="pk-image-bar">
+                  <span className="muted">Click the image to pick a colour</span>
+                  <label className="btn btn-ghost btn-sm">
+                    <Upload size={14} /> Another image
+                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && loadImage(e.target.files[0])} />
+                  </label>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setImage(null)}>
+                    <X size={14} /> Close
+                  </button>
+                </div>
+                <div className="pick-stage">
+                  <canvas ref={canvasRef} className="pick-canvas" onMouseMove={(e) => pickAt(e, false)} onMouseLeave={() => setHover(null)} onClick={(e) => pickAt(e, true)} />
+                  {hover && (
+                    <div className="pick-lens">
+                      <canvas ref={lensRef} width={110} height={110} />
+                      <code>{hover.hex}</code>
+                      <span className="muted">
+                        {hover.x}, {hover.y}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </section>
 
       {image && (
-        <div className="panes">
-          <section className="pane pick-stage">
-            <canvas ref={canvasRef} className="pick-canvas" onMouseMove={(e) => pickAt(e, false)} onMouseLeave={() => setHover(null)} onClick={(e) => pickAt(e, true)} />
-            {hover && (
-              <div className="pick-lens">
-                <canvas ref={lensRef} width={110} height={110} />
-                <code>{hover.hex}</code>
-                <span className="muted">
-                  {hover.x}, {hover.y}
-                </span>
-              </div>
-            )}
-          </section>
-          <section className="size-table-card">
-            <header className="zpl-toolbar" style={{ padding: 10 }}>
-              <div className="size-heading">Main colours in this image</div>
+        <section className="options-panel pk-panel">
+          <div className="pl-head">
+            <div className="pl-title">Main colours in this image</div>
+            <div className="pl-actions">
               <select className="option-input" style={{ width: 'auto' }} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Number of colours">
                 {[3, 5, 8, 10, 12, 16].map((n) => (
                   <option key={n} value={n}>
@@ -167,38 +207,24 @@ export default function ColourPickerView() {
                   </option>
                 ))}
               </select>
-            </header>
-            <div className="palette-bar">
-              {palette.map((s) => (
-                <span key={s.hex} style={{ background: s.hex, flexGrow: Math.max(0.02, s.share) }} title={`${s.hex} · ${(s.share * 100).toFixed(1)}%`} />
-              ))}
+              <CopyButton text={`:root {\n${css}\n}`} label="Copy as CSS variables" />
             </div>
-            <table className="data-table size-table">
-              <tbody>
-                {palette.map((s) => (
-                  <tr key={s.hex}>
-                    <td>
-                      <button type="button" className="pick-chip" style={{ background: s.hex }} onClick={() => choose(s.hex)} aria-label={`Use ${s.hex}`} />
-                    </td>
-                    <td>
-                      <code>{s.hex}</code>
-                    </td>
-                    <td className="muted">rgb({s.r}, {s.g}, {s.b})</td>
-                    <td className="num">{(s.share * 100).toFixed(1)}%</td>
-                    <td>
-                      <CopyButton text={s.hex} label="" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="pane-header">
-              <span className="pane-title">As CSS variables</span>
-              <CopyButton text={`:root {\n${css}\n}`} label="Copy" />
-            </div>
-            <pre className="cmd-output" style={{ margin: '0 10px 10px' }}>{`:root {\n${css}\n}`}</pre>
-          </section>
-        </div>
+          </div>
+          <div className="palette-bar">
+            {palette.map((s) => (
+              <span key={s.hex} style={{ background: s.hex, flexGrow: Math.max(0.02, s.share) }} title={`${s.hex} · ${(s.share * 100).toFixed(1)}%`} />
+            ))}
+          </div>
+          <div className="pk-main">
+            {palette.map((s) => (
+              <button key={s.hex} type="button" className="pk-main-chip" onClick={() => choose(s.hex)} title="Use this colour">
+                <span style={{ background: s.hex }} />
+                <code>{s.hex}</code>
+                <small className="muted">{(s.share * 100).toFixed(1)}%</small>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

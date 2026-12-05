@@ -22,6 +22,7 @@ const tool: TextToolDefinition = {
     'Work out when a job will finish: total items, how many are already done, and the speed (items per minute, hour…). Gives time remaining and the finish time.',
   keywords: ['Finish Time (ETA) Calculator', 'eta calculator', 'eta', 'estimated time', 'finish time', 'progress', 'remaining time', 'throughput'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   allowSwap: false,
   options: [

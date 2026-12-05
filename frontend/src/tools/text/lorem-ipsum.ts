@@ -31,6 +31,7 @@ const loremIpsumTool: TextToolDefinition = {
   description: 'Generate placeholder Lorem Ipsum paragraphs, sentences, or words.',
   keywords: ['Dummy Text (Lorem Ipsum)', 'lorem ipsum generator', 'lorem', 'ipsum', 'placeholder', 'dummy', 'text', 'generator'],
   kind: 'text',
+  random: true,
   generatorMode: true,
   allowSwap: false,
   outputPlaceholder: 'Generated Lorem Ipsum will appear here...',

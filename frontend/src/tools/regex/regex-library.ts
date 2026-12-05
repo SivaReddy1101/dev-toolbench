@@ -146,6 +146,7 @@ const regexLibraryTool: TextToolDefinition = {
   description: 'Searchable library of common verified regular expression patterns (Email, URL, IPv4, IPv6, UUID, ISO Date, SemVer, JWT, Slug, Hex Colour).',
   keywords: ['Ready-Made Regex Patterns', 'ISO 8601 Date (YYYY-MM-DD)', 'regex pattern library', 'regex', 'library', 'patterns', 'email', 'url', 'ipv4', 'ipv6', 'uuid', 'semver', 'jwt', 'slug'],
   kind: 'text',
+  resultView: { kind: 'cards', searchFrom: 6, searchHint: 'e.g. email, ipv4, uuid, jwt...' },
   generatorMode: true,
   outputLabel: 'Matching Regex Patterns',
   options: [
@@ -162,13 +163,6 @@ const regexLibraryTool: TextToolDefinition = {
         { value: 'dates', label: 'Dates & Times (ISO Date, DateTime)' },
         { value: 'numbers', label: 'Numbers (Integer, Decimal)' },
       ],
-    },
-    {
-      id: 'search',
-      label: 'Search filter',
-      type: 'text',
-      defaultValue: '',
-      placeholder: 'e.g. email, ipv4, uuid, jwt...',
     },
   ],
   run(input: string, options: ToolOptionValues) {

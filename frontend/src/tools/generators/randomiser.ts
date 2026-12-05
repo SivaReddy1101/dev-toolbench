@@ -33,6 +33,7 @@ const randomiserTool: TextToolDefinition = {
   description: 'Shuffle lines, pick random items from a list, or generate random integers in a range.',
   keywords: ['Pick Random Items / Shuffle / Random Numbers', 'randomiser', 'random', 'shuffle', 'pick', 'sample', 'numbers', 'dice', 'lottery'],
   kind: 'text',
+  random: true,
   inputPlaceholder: 'Enter one item per line (ignored in Random Numbers mode)...',
   outputPlaceholder: 'Randomised output will appear here...',
   options: [

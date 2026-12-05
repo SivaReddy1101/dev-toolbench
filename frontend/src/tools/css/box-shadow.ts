@@ -104,12 +104,14 @@ const boxShadow: TextToolDefinition = {
         return {
           output: `${selector} {\n  ${declaration.replace(/\n  /g, '\n    ')}\n}`,
           info: `${layers.length} shadow layer${layers.length > 1 ? 's' : ''}`,
+          preview: { kind: 'box', style: { boxShadow: layers.join(', ') }, text: 'Preview box' },
         };
       }
 
       return {
         output: declaration,
         info: `${layers.length} shadow layer${layers.length > 1 ? 's' : ''}`,
+        preview: { kind: 'box', style: { boxShadow: layers.join(', ') }, text: 'Preview box' },
       };
     } catch (err) {
       return {

@@ -8,6 +8,7 @@ const tool: TextToolDefinition = {
   description: 'Parse HTTP User-Agent strings into browser, engine, OS, device, and CPU details.',
   keywords: ['Read a Browser User-Agent', 'user-agent parser', 'user-agent', 'ua', 'browser', 'os', 'device', 'parser', 'http'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   allowSwap: false,
   inputLabel: 'User-Agent String',
   outputLabel: 'Parsed Details',

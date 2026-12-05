@@ -25,6 +25,7 @@ const tool: TextToolDefinition = {
   description: 'Turn a start–end IPv4 range into the smallest set of CIDR blocks, or list every address in it. Also expands a CIDR into its range.',
   keywords: ['IPv4 Range → CIDR Blocks / Address List', 'ipv4 range expander', 'range to cidr', 'cidr', 'ip list', 'expand', 'firewall', 'allow list'],
   kind: 'text',
+  resultView: { kind: 'list' },
   inputMode: 'line',
   inputLabel: 'Range',
   inputPlaceholder: '192.168.1.10 - 192.168.1.200   or   10.0.0.0/29',

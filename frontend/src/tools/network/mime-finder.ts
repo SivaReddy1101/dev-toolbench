@@ -65,18 +65,12 @@ const tool: TextToolDefinition = {
   description: 'Search and filter common MIME types and file extensions.',
   keywords: ['File Type (MIME) ↔ Extension', 'mime type <-> extension finder', 'mime', 'content-type', 'extension', 'file', 'media type', 'http'],
   kind: 'text',
+  resultView: { kind: 'table', searchFrom: 8, searchHint: 'e.g. .png, json, video, pdf' },
   generatorMode: true,
   allowSwap: false,
   outputLabel: 'Matching MIME Types',
   outputPlaceholder: 'Matching MIME types will appear here...',
   options: [
-    {
-      id: 'query',
-      label: 'Filter',
-      type: 'text',
-      defaultValue: '',
-      placeholder: 'e.g. .png, json, video, pdf',
-    },
     {
       id: 'category',
       label: 'Category',

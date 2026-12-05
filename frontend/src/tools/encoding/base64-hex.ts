@@ -40,7 +40,7 @@ const tool: TextToolDefinition = {
       ],
     },
     {
-      id: 'hexStyle',
+      id: 'hexStyle', showWhen: { option: 'mode', is: ['auto', 'b64-hex'] },
       label: 'Hex style',
       type: 'select',
       defaultValue: 'plain',
@@ -52,7 +52,7 @@ const tool: TextToolDefinition = {
         { value: '0x', label: '0xab, 0xcd' },
       ],
     },
-    { id: 'urlSafe', label: 'Base64URL output', type: 'boolean', defaultValue: false },
+    { id: 'urlSafe', showWhen: { option: 'mode', is: ['auto', 'hex-b64'] }, label: 'Base64URL output', type: 'boolean', defaultValue: false },
   ],
   run(input: string, options: ToolOptionValues) {
     const t = input.trim();

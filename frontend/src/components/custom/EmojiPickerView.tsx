@@ -75,7 +75,7 @@ export default function EmojiPickerView() {
         <div className="cmd-toolbar-row">
           <label className="cmd-search">
             <Search size={15} aria-hidden="true" />
-            <input type="text" value={query} placeholder={`Search ${total.toLocaleString()} emoji: heart, thumbs, rocket, flag india…`} onChange={(e) => setQuery(e.target.value)} aria-label="Search emoji" />
+            <input type="text" value={query} placeholder={`Search ${total.toLocaleString()} emoji: heart, rocket…`} onChange={(e) => setQuery(e.target.value)} aria-label="Search emoji" />
             {query && (
               <button type="button" className="btn-icon" aria-label="Clear search" onClick={() => setQuery('')}>
                 <X size={14} />

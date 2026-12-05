@@ -10,6 +10,8 @@ const tool: TextToolDefinition = {
   description: 'Pick random port numbers for a new service, skipping well-known ports (0–1023) and ports popular apps already use (3000, 5432, 8080…).',
   keywords: ['Random Port Number Generator', 'random port generator', 'port', 'free port', 'dev server', 'ephemeral'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   allowSwap: false,
   options: [

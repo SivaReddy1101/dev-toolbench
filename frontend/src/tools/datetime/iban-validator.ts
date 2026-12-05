@@ -48,6 +48,7 @@ const tool: TextToolDefinition = {
   description: 'Check bank account numbers (IBAN) for the right length and check digits, and split them into country, check digits and BBAN. One IBAN per line. Nothing leaves your computer.',
   keywords: ['IBAN Validator & Parser', 'iban validator', 'iban', 'bank account', 'bban', 'mod 97', 'sepa', 'swift'],
   kind: 'text',
+  resultView: { kind: 'cards' },
   inputMode: 'compact',
   inputPlaceholder: 'GB82 WEST 1234 5698 7654 32',
   examples: [

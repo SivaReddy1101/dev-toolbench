@@ -7,6 +7,7 @@ const shuffleLinesTool: TextToolDefinition = {
   description: 'Randomly shuffle lines using the Fisher-Yates algorithm.',
   keywords: ['Shuffle Lines', 'shuffle', 'random', 'randomize', 'lines', 'fisher-yates'],
   kind: 'text',
+  random: true,
   inputPlaceholder: 'Paste lines to shuffle...',
   outputPlaceholder: 'Shuffled lines will appear here...',
   options: [],

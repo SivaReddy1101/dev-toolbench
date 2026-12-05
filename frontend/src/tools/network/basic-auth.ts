@@ -16,6 +16,7 @@ const tool: TextToolDefinition = {
   description: 'Build an HTTP "Authorization: Basic …" header from user:password, or decode one back. Runs locally.',
   keywords: ['Basic Auth Header Encode / Decode', 'basic auth header', 'basic auth', 'authorization', 'header', 'http', 'base64', 'credentials', 'decode'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   inputPlaceholder: 'user:password   or   Basic dXNlcjpwYXNzd29yZA==',
   options: [],

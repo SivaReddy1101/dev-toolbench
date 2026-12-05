@@ -105,6 +105,7 @@ const tool: TextToolDefinition = {
   description: 'Everyday Git commands with what each does: set up, commit, branch, remote, history, undo, stash and tags. Type to filter.',
   keywords: ['Git Commands Cheat Sheet', 'git cheatsheet', 'git', 'commands', 'undo commit', 'stash', 'rebase', 'reset', 'branch', 'reflog'],
   kind: 'text',
+  resultView: { kind: 'commands' },
   generatorMode: true,
   allowSwap: false,
   inputMode: 'line',

@@ -103,7 +103,7 @@ export default function PgpToolView() {
             </>
           )}
           {(showPrivate || tab === 'generate') && (
-            <input className="option-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} placeholder={tab === 'generate' ? 'Passphrase to protect the private key (recommended)' : 'Private key passphrase'} autoComplete="new-password" aria-label="Passphrase" />
+            <input className="option-input" type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} placeholder={tab === 'generate' ? 'Passphrase for the private key (recommended)' : 'Private key passphrase'} autoComplete="new-password" aria-label="Passphrase" />
           )}
           {tab !== 'generate' && tab !== 'inspect' && (
             <>

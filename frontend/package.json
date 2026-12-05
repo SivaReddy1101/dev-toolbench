@@ -38,6 +38,8 @@
     "gpt-tokenizer": "^4.1.2",
     "jose": "^6.2.19",
     "libphonenumber-js": "^1.13.18",
+    "libxml2-wasm": "^0.7.2",
+    "libxslt-wasm": "^0.0.20",
     "lucide-react": "^0.468.0",
     "marked": "^18.4.0",
     "mermaid": "^12.4.1",
@@ -61,6 +63,7 @@
     "ua-parser-js": "^2.0.10",
     "unicode-emoji-json": "^0.9.0",
     "xpath": "^0.1.0",
+    "xslt-processor": "^5.1.3",
     "yaml": "^2.9.1",
     "zxing-wasm": "^3.1.8"
   },

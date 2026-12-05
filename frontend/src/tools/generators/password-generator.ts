@@ -55,6 +55,8 @@ const passwordGeneratorTool: TextToolDefinition = {
   description: 'Generate cryptographically random passwords with configurable character sets and entropy.',
   keywords: ['password', 'passphrase', 'random', 'crypto', 'security', 'entropy'],
   kind: 'text',
+  resultView: { kind: 'list' },
+  random: true,
   generatorMode: true,
   outputLabel: 'Generated Passwords',
   options: [

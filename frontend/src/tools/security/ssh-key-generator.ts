@@ -42,6 +42,7 @@ const sshKeyGeneratorTool: TextToolDefinition = {
     'Generate Ed25519 or ECDSA P-256 SSH public keys and PKCS#8 PEM private keys using WebCrypto.',
   keywords: ['ssh', 'ed25519', 'ecdsa', 'nistp256', 'public key', 'keygen', 'pkcs8'],
   kind: 'text',
+  random: true,
   generatorMode: true,
   allowSwap: false,
   outputLabel: 'SSH Public Key & PKCS#8 Private Key',

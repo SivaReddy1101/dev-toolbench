@@ -91,6 +91,7 @@ const contextWindowTool: TextToolDefinition = {
     'Compare input token count against major LLM context windows (128k, 200k, 1M, 2M) and estimate API cost.',
   keywords: ['Will My Text Fit? (Context Window & Cost)', 'context window & cost checker', 'context', 'window', '128k', '200k', '1m', '2m', 'tokens', 'cost', 'llm', 'budget'],
   kind: 'text',
+  resultView: { kind: 'table' },
   inputPlaceholder: 'Paste prompt or context text here...',
   outputPlaceholder: 'Context window fit and estimated API cost will appear here...',
   options: [

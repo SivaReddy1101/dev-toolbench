@@ -171,6 +171,7 @@ const specificityCalculator: TextToolDefinition = {
   description: 'Calculate CSS selector specificity as (ID, Class/Attr/Pseudo-class, Element/Pseudo-element).',
   keywords: ['Which CSS Rule Wins? (Specificity)', 'css specificity calculator', 'css', 'specificity', 'selector', 'cascade', 'weight', 'id', 'class'],
   kind: 'text',
+  resultView: { kind: 'cards' },
   reference: SPECIFICITY_REFERENCE,
   inputMode: 'compact',
   inputLabel: 'CSS Selectors (one per line or comma-separated)',

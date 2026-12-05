@@ -99,7 +99,7 @@ export default function FluentIconsView() {
             </button>
           ))}
         </div>
-        <input className="option-input" style={{ maxWidth: 260 }} type="search" placeholder="Search name or code (e.g. save, E74E)" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input className="option-input" style={{ width: 300, maxWidth: "100%" }} type="search" placeholder="Search name or code (e.g. save, E74E)" value={query} onChange={(e) => setQuery(e.target.value)} />
         <label className="zpl-inline">
           <input type="checkbox" checked={onlyNamed} onChange={(e) => setOnlyNamed(e.target.checked)} /> only named
         </label>

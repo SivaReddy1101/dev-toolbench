@@ -43,6 +43,7 @@ const crc32Adler32Tool: TextToolDefinition = {
   description: 'Compute IEEE 802.3 CRC32 and RFC 1950 Adler-32 checksums of UTF-8 text.',
   keywords: ['CRC32 / Adler-32 Checksum', 'crc32 & adler-32 checksum', 'crc32', 'adler32', 'checksum', 'crc', 'hash'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   allowSwap: false,
   inputPlaceholder: 'Enter text to compute CRC32 / Adler-32 checksums...',

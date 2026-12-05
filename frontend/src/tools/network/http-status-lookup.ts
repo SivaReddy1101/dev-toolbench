@@ -1,3 +1,4 @@
+import { httpStatusTone } from '../../utils/result-view';
 import type { TextToolDefinition } from '../types';
 
 interface HttpStatusEntry {
@@ -50,18 +51,12 @@ const tool: TextToolDefinition = {
   description: 'Search and filter HTTP status codes (1xx-5xx) with descriptions.',
   keywords: ['HTTP Status Codes (404, 500…)', 'http status code reference', 'http', 'status', 'code', '404', '500', '200', 'rest', 'api'],
   kind: 'text',
+  resultView: { kind: 'table', tone: httpStatusTone, searchFrom: 8, searchHint: 'e.g. 429, redirect, timeout, forbidden' },
   generatorMode: true,
   allowSwap: false,
   outputLabel: 'HTTP Status Codes',
   outputPlaceholder: 'Matching HTTP status codes will appear here...',
   options: [
-    {
-      id: 'query',
-      label: 'Filter',
-      type: 'text',
-      defaultValue: '',
-      placeholder: 'e.g. 429, redirect, timeout, forbidden',
-    },
     {
       id: 'group',
       label: 'Class',

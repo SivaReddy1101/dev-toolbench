@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { Info, LayoutGrid, Menu, Moon, Search, Star, Sun } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Info, LayoutGrid, Menu, Moon, Search, Star, Sun } from 'lucide-react';
 import { ALL_TOOLS, getToolById, getToolSections } from './tools/registry';
 import { categoryStyle, getCategoryMeta } from './tools/categories';
 import type { CustomToolDefinition, ToolDefinition } from './tools/types';
@@ -92,6 +92,10 @@ export function App() {
   const [allPage, setAllPage] = useState(() => readAllFromHash());
   const [allQuery, setAllQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Where the open tool was opened from, so the Back button returns there (null when opened by link). */
+  const [cameFrom, setCameFrom] = useState<{ kind: 'home' } | { kind: 'all'; cat: string | null } | null>(null);
+  const pageRef = useRef({ allPage, activeToolId });
+  pageRef.current = { allPage, activeToolId };
 
   const sections = useMemo(() => getToolSections(), []);
 
@@ -138,6 +142,9 @@ export function App() {
   }, []);
 
   const handleSelectTool = useCallback((id: string) => {
+    const { allPage: from, activeToolId: current } = pageRef.current;
+    // tool → tool (search, related) keeps the original page to go back to
+    if (!current) setCameFrom(from ? { kind: 'all', cat: from.cat } : { kind: 'home' });
     setActiveToolId(id);
     window.location.hash = `tool=${encodeURIComponent(id)}`;
     setRecentIds((prev) => {
@@ -150,6 +157,8 @@ export function App() {
   const handleOpenAll = useCallback((cat?: string | null) => {
     setActiveToolId(null);
     setAllPage({ cat: cat ?? null });
+    // a new category (or the header button) starts a fresh search, so an old query can't hide everything
+    setAllQuery('');
     setMenuOpen(false);
     window.location.hash = cat ? `all&cat=${encodeURIComponent(cat)}` : 'all';
   }, []);
@@ -258,12 +267,35 @@ export function App() {
             <div className="tool-container">
               <div className="tool-header">
                 <div>
-                  <div className="tool-breadcrumb" style={categoryStyle(activeTool.category)}>
-                    {(() => {
-                      const Icon = getCategoryMeta(activeTool.category).icon;
-                      return <Icon size={13} />;
-                    })()}
-                    <span>{activeTool.category}</span>
+                  <div className="tool-nav">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm tool-back"
+                      onClick={() => {
+                        if (cameFrom?.kind === 'home') handleGoHome();
+                        else handleOpenAll(cameFrom?.kind === 'all' ? cameFrom.cat : activeTool.category);
+                      }}
+                    >
+                      <ArrowLeft size={15} />
+                      {cameFrom?.kind === 'home'
+                        ? 'Back to Home'
+                        : cameFrom?.kind === 'all'
+                          ? `Back to ${cameFrom.cat ?? 'All tools'}`
+                          : `All ${activeTool.category} tools`}
+                    </button>
+                    <button
+                      type="button"
+                      className="tool-breadcrumb"
+                      style={categoryStyle(activeTool.category)}
+                      onClick={() => handleOpenAll(activeTool.category)}
+                      title={`See all ${activeTool.category} tools`}
+                    >
+                      {(() => {
+                        const Icon = getCategoryMeta(activeTool.category).icon;
+                        return <Icon size={13} />;
+                      })()}
+                      <span>{activeTool.category}</span>
+                    </button>
                   </div>
                   <h1 className="tool-title">{activeTool.name}</h1>
                   <p className="tool-description">{activeTool.description}</p>
@@ -294,6 +326,7 @@ export function App() {
                 onQueryChange={setAllQuery}
                 onCategoryChange={handleOpenAll}
                 onSelectTool={handleSelectTool}
+                onHome={handleGoHome}
               />
             ) : (
               <HomeView sections={sections} favourites={favourites} recent={recent} onSelectTool={handleSelectTool} onOpenAll={handleOpenAll} />

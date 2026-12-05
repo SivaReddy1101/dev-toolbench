@@ -29,6 +29,7 @@ const tool: TextToolDefinition = {
     'Make a random 12–24 word BIP39 recovery phrase, check whether a phrase is valid (checksum), convert phrase ↔ entropy, and show the seed. Ten word lists. For learning and testing: never type a real wallet phrase into any website or tool.',
   keywords: ['BIP39 Recovery Phrase (Mnemonic) Generator & Checker', 'bip39', 'mnemonic', 'seed phrase', 'recovery phrase', 'wallet words', '12 words', '24 words', 'entropy', 'bip-39 checker'],
   kind: 'text',
+  random: true,
   inputMode: 'compact',
   inputPlaceholder: 'Paste a phrase (12–24 words) or entropy hex — or choose “Generate” and leave this empty',
   options: [
@@ -44,7 +45,7 @@ const tool: TextToolDefinition = {
       ],
     },
     {
-      id: 'words',
+      id: 'words', showWhen: { option: 'action', is: ['generate'] },
       label: 'Number of words',
       type: 'select',
       defaultValue: '12',

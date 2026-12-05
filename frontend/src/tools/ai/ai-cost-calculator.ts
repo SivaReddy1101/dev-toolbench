@@ -38,6 +38,7 @@ const aiCostCalculatorTool: TextToolDefinition = {
   description: 'Compare API costs across major LLMs and a custom editable pricing model.',
   keywords: ['AI Usage Cost Calculator', 'ai cost calculator', 'ai', 'cost', 'pricing', 'calculator', 'openai', 'claude', 'gemini', 'tokens', 'budget'],
   kind: 'text',
+  resultView: { kind: 'table' },
   generatorMode: true,
   allowSwap: false,
   outputPlaceholder: 'Cost comparison table will appear here...',

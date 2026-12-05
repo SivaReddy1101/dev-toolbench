@@ -25,6 +25,7 @@ const tool: TextToolDefinition = {
   description: 'Count how often each word appears, most frequent first, with percentages and reading time.',
   keywords: ['Most Used Words', 'word frequency counter', 'word', 'frequency', 'count', 'occurrences', 'keyword', 'density', 'reading time', 'top words'],
   kind: 'text',
+  resultView: { kind: 'table', columns: ['Word', 'Count', 'Share'] },
   allowSwap: false,
   inputPlaceholder: 'Paste text...',
   options: [

@@ -27,14 +27,14 @@ const tool: TextToolDefinition = {
       defaultValue: 'example.com',
     },
     {
-      id: 'upstream',
-      label: 'Upstream URL (for Reverse Proxy)',
+      id: 'upstream', showWhen: { option: 'mode', is: ['proxy'] },
+      label: 'Upstream URL',
       type: 'text',
       defaultValue: 'http://127.0.0.1:3000',
     },
     {
-      id: 'rootPath',
-      label: 'Static Root Path (for SPA)',
+      id: 'rootPath', showWhen: { option: 'mode', is: ['spa'] },
+      label: 'Static root path',
       type: 'text',
       defaultValue: '/var/www/app/dist',
     },

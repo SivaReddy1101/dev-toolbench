@@ -16,6 +16,7 @@ const blake2Tool: TextToolDefinition = {
   description: 'Compute BLAKE2b (512-bit) and BLAKE2s (256-bit) cryptographic digests.',
   keywords: ['BLAKE2 Hash', 'blake2b / blake2s hash', 'blake2', 'blake2b', 'blake2s', 'hash', 'digest'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   generatorMode: true,
   allowSwap: false,
   inputPlaceholder: 'Enter text to hash with BLAKE2...',

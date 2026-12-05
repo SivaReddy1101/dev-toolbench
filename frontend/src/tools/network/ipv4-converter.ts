@@ -28,6 +28,7 @@ const tool: TextToolDefinition = {
   description: 'Show an IPv4 address as a decimal number, hex, binary, IPv6-mapped address and reverse-DNS name. Accepts dotted, decimal or 0x hex input.',
   keywords: ['IPv4 Address Converter (Decimal, Hex, Binary, IPv6)', 'ipv4 address converter', 'ip to decimal', 'ip to hex', 'ip to binary', 'ipv6 mapped', 'reverse dns', 'in-addr.arpa', 'long ip'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   inputLabel: 'IPv4',
   inputPlaceholder: '192.168.1.1  or  3232235777  or  0xC0A80101',

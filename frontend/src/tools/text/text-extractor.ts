@@ -34,8 +34,8 @@ const tool: TextToolDefinition = {
         { value: 'custom', label: 'Custom regex' },
       ],
     },
-    { id: 'start', label: 'Start marker / regex', type: 'text', defaultValue: '', placeholder: 'e.g. id=" or \\d+' },
-    { id: 'end', label: 'End marker', type: 'text', defaultValue: '', placeholder: 'e.g. "' },
+    { id: 'start', showWhen: { option: 'what', is: ['between', 'custom'] }, label: 'Start marker / regex', type: 'text', defaultValue: '', placeholder: 'e.g. id=" or \\d+' },
+    { id: 'end', showWhen: { option: 'what', is: ['between'] }, label: 'End marker', type: 'text', defaultValue: '', placeholder: 'e.g. "' },
     { id: 'unique', label: 'Remove duplicates', type: 'boolean', defaultValue: true },
     { id: 'sort', label: 'Sort A → Z', type: 'boolean', defaultValue: false },
     {

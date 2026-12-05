@@ -22,11 +22,26 @@ export function makePrettierTool(spec: Spec): TextToolDefinition {
   if (spec.langs.length > 1) {
     options.push({ id: 'lang', label: 'Language', type: 'select', defaultValue: spec.langs[0].value, choices: spec.langs });
   }
+  // In Markdown the line width only matters when paragraphs are re-wrapped, so it is shown only then.
+  const markdown = spec.langs.every((l) => l.value === 'markdown');
+  if (markdown) {
+    options.push({ id: 'proseWrap', label: 'Re-wrap long paragraphs', type: 'boolean', defaultValue: false, group: 'Layout' });
+  }
   options.push(
-    { id: 'printWidth', label: 'Wrap lines at', type: 'number', defaultValue: 100, min: 40, max: 240, group: 'Layout' },
+    {
+      id: 'printWidth',
+      label: markdown ? 'Wrap paragraphs at' : 'Wrap lines at',
+      type: 'number',
+      defaultValue: markdown ? 80 : 100,
+      min: 40,
+      max: 240,
+      group: 'Layout',
+      ...(markdown ? { showWhen: { option: 'proseWrap', is: [true] } } : {}),
+    },
     { id: 'tabWidth', label: 'Indent size', type: 'number', defaultValue: spec.tabWidth ?? 2, min: 1, max: 8, group: 'Layout' },
-    { id: 'useTabs', label: 'Indent with tabs', type: 'boolean', defaultValue: false, group: 'Layout' },
   );
+  // Prettier always indents Markdown with spaces, so the tabs switch would do nothing there
+  if (!markdown) options.push({ id: 'useTabs', label: 'Indent with tabs', type: 'boolean', defaultValue: false, group: 'Layout' });
   if (spec.jsOptions) {
     options.push(
       { id: 'semi', label: 'Semicolons', type: 'boolean', defaultValue: true, group: 'Style' },
@@ -66,6 +81,7 @@ export function makePrettierTool(spec: Spec): TextToolDefinition {
           semi: o.semi === undefined ? true : Boolean(o.semi),
           singleQuote: Boolean(o.singleQuote),
           trailingComma: (o.trailingComma as 'all' | 'es5' | 'none') ?? 'all',
+          proseWrap: o.proseWrap ? 'always' : 'preserve',
         });
         return { output, info: 'Formatted with Prettier' };
       } catch (err) {

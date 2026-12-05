@@ -119,7 +119,7 @@ const jsonCsvTool: TextToolDefinition = {
       defaultValue: true,
     },
     {
-      id: 'indent',
+      id: 'indent', showWhen: { option: 'mode', is: ['csv-to-json'] },
       label: 'JSON Indent',
       type: 'number',
       defaultValue: 2,

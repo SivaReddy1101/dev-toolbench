@@ -82,6 +82,7 @@ const passwordStrengthTool: TextToolDefinition = {
   description: 'Analyse password entropy, character classes, common patterns, and estimated crack time offline.',
   keywords: ['How Strong Is My Password?', 'password strength analyser', 'password', 'strength', 'entropy', 'security', 'crack', 'audit'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   allowSwap: false,
   inputLabel: 'Password',

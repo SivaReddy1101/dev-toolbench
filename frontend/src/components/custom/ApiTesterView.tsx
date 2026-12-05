@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { JsonTable } from '../JsonTable';
 import { Check, Copy, Import, Send } from 'lucide-react';
-import { callBackend } from '../../utils/backend';
+import { BackendUnavailableError, callBackend } from '../../utils/backend';
 import { parseCurl } from '../../tools/network/curl-parser';
 
 interface ApiProxyResponse {
@@ -14,6 +14,34 @@ interface ApiProxyResponse {
 }
 
 const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
+
+type SendMode = 'auto' | 'browser' | 'helper';
+
+/** Send straight from this page. Only works when the server allows other websites to call it (CORS). */
+async function sendFromBrowser(method: string, url: string, headers: Record<string, string>, body: string | null): Promise<ApiProxyResponse> {
+  const started = performance.now();
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers, body, redirect: 'follow' });
+  } catch {
+    throw new Error(
+      `The browser could not reach ${url}. Either the server is down, or it does not allow requests from other websites (CORS), which browsers enforce and command-line tools do not. Public test APIs such as httpbin.org or jsonplaceholder.typicode.com allow it; for others use the desktop app, which sends requests without this limit.`,
+    );
+  }
+  const text = method === 'HEAD' ? '' : await res.text();
+  const headersOut: Record<string, string> = {};
+  res.headers.forEach((v, k) => {
+    headersOut[k] = v;
+  });
+  return {
+    status: res.status,
+    reason: res.statusText,
+    headers: headersOut,
+    body: text,
+    elapsed_ms: Math.round(performance.now() - started),
+    final_url: res.url || url,
+  };
+}
 
 function formatBodyPreview(raw: string): string {
   try {
@@ -36,6 +64,8 @@ export default function ApiTesterView() {
   const [showCurlImport, setShowCurlImport] = useState<boolean>(false);
   const [curlInput, setCurlInput] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const [mode, setMode] = useState<SendMode>('auto');
+  const [via, setVia] = useState<'browser' | 'helper' | null>(null);
   /** Parsed JSON body, when the response is JSON (enables the Table view). */
   const responseJson = useMemo(() => {
     if (!response?.body) return undefined;
@@ -71,12 +101,20 @@ export default function ApiTesterView() {
 
     setLoading(true);
     try {
-      const res = await callBackend<ApiProxyResponse>('/api/network/request', {
-        method,
-        url: url.trim(),
-        headers: parsedHeaders,
-        body: method === 'GET' || method === 'HEAD' || !body ? null : body,
-      });
+      const sendBody = method === 'GET' || method === 'HEAD' || !body ? null : body;
+      let res: ApiProxyResponse | null = null;
+      if (mode !== 'browser') {
+        try {
+          res = await callBackend<ApiProxyResponse>('/api/network/request', { method, url: url.trim(), headers: parsedHeaders, body: sendBody });
+          setVia('helper');
+        } catch (err) {
+          if (!(err instanceof BackendUnavailableError) || mode === 'helper') throw err;
+        }
+      }
+      if (!res) {
+        res = await sendFromBrowser(method, url.trim(), parsedHeaders, sendBody);
+        setVia('browser');
+      }
       setResponse(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Request failed.');
@@ -125,7 +163,7 @@ export default function ApiTesterView() {
   return (
     <div className="tool-view">
       <div className="options-bar" style={{ gap: '8px' }}>
-        <div style={{ display: 'flex', flex: 1, gap: '8px', alignItems: 'center', minWidth: '280px' }}>
+        <div style={{ display: 'flex', flex: 1, gap: '8px', alignItems: 'center', minWidth: 'min(280px, 100%)' }}>
           <select
             className="option-input"
             value={method}
@@ -150,7 +188,12 @@ export default function ApiTesterView() {
             }}
           />
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
+          <select className="option-input" value={mode} onChange={(e) => setMode(e.target.value as SendMode)} aria-label="Send from" title="Where the request is sent from">
+            <option value="auto">Send from: automatic</option>
+            <option value="browser">Send from: this browser</option>
+            <option value="helper">Send from: desktop helper</option>
+          </select>
           <button
             type="button"
             className="btn btn-sm"
@@ -244,7 +287,9 @@ export default function ApiTesterView() {
                   <span style={{ fontWeight: 600, fontSize: '12px', color: statusColor }}>
                     {response.status} {response.reason}
                   </span>
-                  <span className="pane-info">{response.elapsed_ms} ms</span>
+                  <span className="pane-info">
+                    {response.elapsed_ms} ms · {via === 'browser' ? 'sent from this browser' : 'sent by the desktop helper'}
+                  </span>
                 </>
               )}
             </div>
@@ -285,7 +330,9 @@ export default function ApiTesterView() {
           {!response ? (
             <div className="custom-scroll-pane">
               <p className="muted-hint">
-                Send a request via the local Python backend to inspect status, timing, headers, and body.
+                Press Send to see the status, timing, headers and body. In the desktop app the request goes through its
+                helper, so any server works. On the website it is sent from your browser, which works for APIs that
+                allow calls from other websites (CORS); “automatic” picks the helper when it is running.
               </p>
             </div>
           ) : responseTab === 'table' && responseJson !== undefined ? (
@@ -299,6 +346,11 @@ export default function ApiTesterView() {
             />
           ) : (
             <div className="custom-scroll-pane">
+              {via === 'browser' && (
+                <p className="muted-hint" style={{ marginTop: 0 }}>
+                  Browsers only show the headers a server chooses to share, so this list may be shorter than in the desktop app.
+                </p>
+              )}
               {response.final_url !== url.trim() && (
                 <p className="muted-hint" style={{ marginTop: 0 }}>
                   Final URL: <code>{response.final_url}</code>

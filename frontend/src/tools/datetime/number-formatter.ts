@@ -39,6 +39,7 @@ const tool: TextToolDefinition = {
   description: 'Show a number with thousands separators for different countries (1,234,567 / 12,34,567 / 1.234.567), compact, scientific and as currency.',
   keywords: ['Number Formatting by Country (1,234,567)', 'number formatter', 'number', 'format', 'thousands', 'separator', 'comma', 'lakh', 'currency', 'locale', 'compact'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   inputPlaceholder: '1234567.891',
   options: [

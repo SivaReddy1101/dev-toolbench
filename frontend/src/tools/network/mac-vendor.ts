@@ -17,6 +17,7 @@ const tool: TextToolDefinition = {
     'Find the manufacturer of a network card or device from its MAC address, using the IEEE OUI list (offline, ~38,000 vendors). Also says if the address is random/locally set (common on phones) or a multicast address. One MAC per line, any format.',
   keywords: ['MAC Address Vendor Lookup (Who Made This Device?)', 'mac vendor lookup', 'oui lookup', 'mac address manufacturer', 'who made this device', 'ieee oui', 'mac lookup', 'arp table vendor'],
   kind: 'text',
+  resultView: { kind: 'cards' },
   inputMode: 'compact',
   inputPlaceholder: '00:1A:2B:3C:4D:5E\nf4-92-bf-12-34-56\n3c52.821a.7b90',
   options: [],

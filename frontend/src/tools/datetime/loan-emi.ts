@@ -14,6 +14,7 @@ const tool: TextToolDefinition = {
   description: 'Monthly instalment (EMI), total interest and a month-by-month or yearly repayment schedule.',
   keywords: ['loan / emi calculator', 'loan', 'emi', 'mortgage', 'interest', 'amortization', 'amortisation', 'instalment', 'repayment'],
   kind: 'text',
+  resultView: { kind: 'table' },
   generatorMode: true,
   outputLabel: 'Repayment summary',
   options: [

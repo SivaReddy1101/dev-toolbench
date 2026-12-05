@@ -105,7 +105,7 @@ export default function HostsEditorView() {
       </section>
       {status && <div className={status.kind === 'err' ? 'inline-error' : 'badge'} style={{ padding: '8px 12px', width: 'fit-content' }}>{status.msg}</div>}
       {view === 'table' ? (
-        <section className="size-table-card">
+        <section className="size-table-card hosts-table-wrap">
           <table className="data-table hosts-table">
             <thead>
               <tr>

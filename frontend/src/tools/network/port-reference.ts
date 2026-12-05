@@ -54,18 +54,12 @@ const tool: TextToolDefinition = {
   description: 'Search and filter common TCP/UDP network ports and services.',
   keywords: ['Common Port Numbers', 'well-known port reference', 'port', 'tcp', 'udp', 'ssh', 'http', 'https', 'dns', 'postgres', 'redis', 'network'],
   kind: 'text',
+  resultView: { kind: 'table', searchFrom: 8, searchHint: 'e.g. 443, ssh, postgres, mail' },
   generatorMode: true,
   allowSwap: false,
   outputLabel: 'Port Reference',
   outputPlaceholder: 'Matching ports will appear here...',
   options: [
-    {
-      id: 'query',
-      label: 'Filter',
-      type: 'text',
-      defaultValue: '',
-      placeholder: 'e.g. 443, ssh, postgres, mail',
-    },
     {
       id: 'protocol',
       label: 'Protocol',

@@ -711,7 +711,7 @@ export default function RegexRailroadView() {
         </div>
       )}
 
-      <section className="pane" style={{ flex: 1 }}>
+      <section className="pane" style={{ flex: 'none' }}>
         <div className="pane-header">
           <div className="pane-title-group">
             <span className="pane-title">Railroad Diagram</span>
@@ -733,7 +733,7 @@ export default function RegexRailroadView() {
           </div>
         </div>
 
-        <div className="custom-scroll-pane" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="custom-scroll-pane" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', minHeight: 160 }}>
           {!pattern ? (
             <div className="muted-hint">Enter a regular expression above to render its railroad diagram.</div>
           ) : diagram.box ? (
@@ -743,7 +743,8 @@ export default function RegexRailroadView() {
               width={svgWidth}
               height={svgHeight}
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-              style={{ maxWidth: '100%', height: 'auto' }}
+              // grow small diagrams to the box width (up to 1.7×) so they are easy to read
+              style={{ width: '100%', maxWidth: Math.round(svgWidth * 1.7), height: 'auto' }}
             >
               {/* Start node */}
               <circle cx={14} cy={railY} r={5} fill="var(--accent)" />

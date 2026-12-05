@@ -86,6 +86,7 @@ const tool: TextToolDefinition = {
   description: 'Calculate network, broadcast, netmask, wildcard, usable host range, and host count from an IPv4 CIDR.',
   keywords: ['IP Subnet Calculator (CIDR)', 'ipv4 subnet / cidr calculator', 'ip', 'ipv4', 'cidr', 'subnet', 'netmask', 'broadcast', 'wildcard', 'network'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'line',
   allowSwap: false,
   inputLabel: 'IPv4 CIDR or IP + Netmask',

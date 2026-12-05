@@ -61,7 +61,7 @@ export default function SymbolPickerView() {
         </div>
         <div className="sym-collect">
           <span className="option-label">Collection</span>
-          <input className="option-input" value={collected} onChange={(e) => setCollected(e.target.value)} placeholder="Symbols you click are added here" aria-label="Collected symbols" />
+          <input className="option-input" value={collected} onChange={(e) => setCollected(e.target.value)} placeholder="Click symbols to collect them" aria-label="Collected symbols" />
           <CopyButton text={collected} label="Copy" />
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCollected('')} disabled={!collected}>
             Clear

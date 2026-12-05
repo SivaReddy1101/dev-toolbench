@@ -131,6 +131,7 @@ const tool: TextToolDefinition = {
     'Write text in Unicode “fonts” that work anywhere you can paste text (social posts, chat, names): bold, italic, script, gothic, outline, monospace, circled, squared, full-width, small caps, super/subscript, upside down, strikethrough, underline. Or turn such text back into plain letters.',
   keywords: ['Fancy Text / Unicode Fonts (𝐁𝐨𝐥𝐝, 𝘐𝘵𝘢𝘭𝘪𝘤, 𝓢𝓬𝓻𝓲𝓹𝓽)', 'fancy text', 'unicode fonts', 'bold text', 'italic text', 'cursive', 'strikethrough text', 'upside down text', 'small caps', 'instagram fonts', 'linkedin bold', 'superscript', 'plain text from fancy'],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputMode: 'compact',
   inputPlaceholder: 'Hello World 123',
   options: [

@@ -100,6 +100,7 @@ const caseConverterTool: TextToolDefinition = {
     'CONSTANT_CASE',
   ],
   kind: 'text',
+  resultView: { kind: 'fields' },
   inputPlaceholder: 'Enter text or identifier, e.g. myVariableName',
   outputPlaceholder: 'Converted text will appear here...',
   options: [

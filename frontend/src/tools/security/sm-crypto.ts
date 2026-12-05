@@ -43,7 +43,7 @@ const tool: TextToolDefinition = {
         { value: 'sm2-verify', label: 'SM2 verify (public key + signature)' },
       ],
     },
-    { id: 'key', label: 'Key (hex)', type: 'text', defaultValue: '', placeholder: 'SM4: 32 hex chars · SM2: public (04…, 130) or private (64) key' },
+    { id: 'key', label: 'Key (hex)', type: 'text', defaultValue: '', placeholder: 'SM4: 32 hex · SM2: public 130 or private 64 hex', description: 'SM4 needs a 32-character hex key. SM2 needs the 130-character public key (starts with 04) or the 64-character private key.' },
     { id: 'iv', label: 'SM4 IV (hex, CBC)', type: 'text', defaultValue: '', placeholder: '32 hex characters; empty = ECB mode' },
     { id: 'signature', label: 'SM2 signature to verify (hex)', type: 'text', defaultValue: '' },
     {

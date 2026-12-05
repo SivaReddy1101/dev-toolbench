@@ -1,6 +1,9 @@
 /** The optional local helper (FastAPI). Set VITE_BACKEND_URL at build time to point elsewhere. */
 export const BACKEND_URL: string = import.meta.env.VITE_BACKEND_URL ?? 'http://127.0.0.1:8001';
 
+/** Thrown when the desktop helper is not running, so a tool can fall back to doing the job in the browser. */
+export class BackendUnavailableError extends Error {}
+
 export async function callBackend<T>(path: string, body?: unknown): Promise<T> {
   try {
     const res = await fetch(`${BACKEND_URL}${path}`, {
@@ -16,8 +19,8 @@ export async function callBackend<T>(path: string, body?: unknown): Promise<T> {
     return data as T;
   } catch (err) {
     if (err instanceof TypeError) {
-      throw new Error(
-        `This part needs the Dev Toolbench desktop helper (${BACKEND_URL}), which is not running. It is included in the desktop app; on the website, network checks, XSD/XSLT, the hosts editor and raw printing are not available.`,
+      throw new BackendUnavailableError(
+        `This part needs the Dev Toolbench desktop helper (${BACKEND_URL}), which is not running. It is included in the desktop app; on the website, network checks, the hosts editor and raw printing are not available.`,
       );
     }
     throw err;

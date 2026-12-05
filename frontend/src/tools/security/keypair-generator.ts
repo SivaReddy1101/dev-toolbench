@@ -19,6 +19,7 @@ const keypairGeneratorTool: TextToolDefinition = {
     'Generate RSA-2048/4096 or ECDSA P-256/P-384 asymmetric key pairs in SPKI/PKCS#8 PEM format using WebCrypto.',
   keywords: ['Public / Private Key Generator (RSA, EC)', 'key pair generator (pem)', 'keypair', 'rsa', 'ecdsa', 'p256', 'p384', 'pem', 'spki', 'pkcs8', 'generate'],
   kind: 'text',
+  random: true,
   generatorMode: true,
   allowSwap: false,
   outputLabel: 'Generated Key Pair (PEM)',

@@ -56,6 +56,14 @@ def start_server(port: int):
     if dist_dir.exists():
         app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="static")
 
+    @app.middleware("http")
+    async def cross_origin_isolation(request, call_next):
+        # lets the XML workbench run libxslt (WebAssembly with threads) in the window; see frontend/vite.config.ts
+        response = await call_next(request)
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        response.headers["Cross-Origin-Embedder-Policy"] = "credentialless"
+        return response
+
     server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
     )

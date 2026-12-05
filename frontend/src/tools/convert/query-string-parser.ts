@@ -34,7 +34,7 @@ const queryStringParserTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'indent',
+      id: 'indent', showWhen: { option: 'mode', is: ['qs-to-json'] },
       label: 'JSON Indent',
       type: 'number',
       defaultValue: 2,
@@ -43,8 +43,8 @@ const queryStringParserTool: TextToolDefinition = {
       step: 1,
     },
     {
-      id: 'includeQuestionMark',
-      label: 'Prefix with ? (JSON → QS)',
+      id: 'includeQuestionMark', showWhen: { option: 'mode', is: ['json-to-qs'] },
+      label: 'Start with ?',
       type: 'boolean',
       defaultValue: false,
     },

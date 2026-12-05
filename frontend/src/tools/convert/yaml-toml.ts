@@ -21,7 +21,7 @@ const yamlTomlTool: TextToolDefinition = {
       ],
     },
     {
-      id: 'indent',
+      id: 'indent', showWhen: { option: 'mode', is: ['toml-to-yaml'] },
       label: 'YAML Indent',
       type: 'number',
       defaultValue: 2,
