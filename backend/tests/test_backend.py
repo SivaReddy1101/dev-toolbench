@@ -52,3 +52,49 @@ def test_raw_print_unknown_printer():
         headers={"X-Dev-Toolbench": "1"},
     )
     assert res.status_code in (404, 501)
+
+
+def test_network_print_needs_app_header():
+    res = client.post("/api/print/network", json={"host": "127.0.0.1", "data": "^XA^XZ"})
+    assert res.status_code == 403
+
+
+def test_network_print_refuses_internet_hosts():
+    res = client.post(
+        "/api/print/network",
+        json={"host": "8.8.8.8", "data": "^XA^XZ"},
+        headers={"X-Dev-Toolbench": "1"},
+    )
+    assert res.status_code == 400
+    assert "local network" in res.json()["detail"]
+
+
+def test_network_print_sends_bytes_unchanged():
+    import socket
+    import threading
+
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    port = server.getsockname()[1]
+    received = bytearray()
+
+    def accept():
+        conn, _ = server.accept()
+        with conn:
+            while chunk := conn.recv(4096):
+                received.extend(chunk)
+
+    t = threading.Thread(target=accept)
+    t.start()
+    data = "^XA^FDé\xff^FS^XZ"
+    res = client.post(
+        "/api/print/network",
+        json={"host": "127.0.0.1", "port": port, "data": data, "encoding": "latin-1"},
+        headers={"X-Dev-Toolbench": "1"},
+    )
+    t.join(5)
+    server.close()
+    assert res.status_code == 200
+    assert bytes(received) == data.encode("latin-1")
+    assert res.json()["sent"] == len(data)

@@ -433,3 +433,49 @@ def print_raw(payload: RawPrintPayload, request: Request) -> dict[str, Any]:
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Printing failed: {exc}") from exc
     return {"sent": sent, "printer": payload.printer}
+
+
+class NetworkPrintPayload(BaseModel):
+    host: str
+    port: int = 9100
+    data: str
+    encoding: Literal["utf-8", "latin-1"] = "utf-8"
+
+
+def _local_network_address(host: str, port: int) -> str:
+    """Resolve host and allow only printers on this computer or the local network, so the helper can't be
+    used to send data to machines on the internet."""
+    import ipaddress
+
+    try:
+        infos = socket.getaddrinfo(host.strip(), port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise HTTPException(status_code=400, detail=f"Can't find a device called {host!r}.") from exc
+    for info in infos:
+        addr = str(info[4][0])
+        ip = ipaddress.ip_address(addr.split("%")[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local:
+            return addr
+    raise HTTPException(status_code=400, detail="Only printers on your local network can be used (e.g. 192.168.x.x or 10.x.x.x).")
+
+
+@app.post("/api/print/network")
+def print_network(payload: NetworkPrintPayload, request: Request) -> dict[str, Any]:
+    """Send label code straight to a network label printer's raw port (9100 on Zebra, TSC, Honeywell…)."""
+    if request.headers.get("x-dev-toolbench") != "1":
+        raise HTTPException(status_code=403, detail="Missing app header.")
+    if not 1 <= payload.port <= 65535:
+        raise HTTPException(status_code=400, detail="Port must be between 1 and 65535.")
+    if not payload.data or len(payload.data) > 10_000_000:
+        raise HTTPException(status_code=400, detail="Nothing to print, or the job is too large.")
+    addr = _local_network_address(payload.host, payload.port)
+    data = payload.data.encode(payload.encoding, errors="replace")
+    try:
+        with socket.create_connection((addr, payload.port), timeout=6) as conn:
+            conn.sendall(data)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not reach the printer at {payload.host}:{payload.port} ({exc}). Check that it is on and on the same network.",
+        ) from exc
+    return {"sent": len(data), "printer": f"{payload.host}:{payload.port}"}

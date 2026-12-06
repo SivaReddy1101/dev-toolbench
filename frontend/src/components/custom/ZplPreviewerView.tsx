@@ -21,7 +21,7 @@ import { detectLanguage, parseCsv, toZpl, type LabelLanguage } from '../../utils
 import { commandAt, docsFor, INTROS, lintLabelCode } from '../../utils/label-docs';
 import { convertLabel, DESIGNER_IMPORT_KEY, LABEL_HANDOFF_KEY, takeHandoff } from '../../utils/label-model';
 import { LABEL_TEMPLATES, templatesFor } from '../../data/label-templates';
-import { BACKEND_URL, callBackend } from '../../utils/backend';
+import { LabelSendPanel } from './LabelSendPanel';
 import { findBinary, latin1Bytes } from '../../utils/label-bitmap';
 
 const LANGS: { id: LabelLanguage; name: string; printers: string; ext: string }[] = [
@@ -166,8 +166,6 @@ export default function ZplPreviewerView() {
   const [helpTab, setHelpTab] = useState<'command' | 'all' | 'intro'>('command');
   const [refQuery, setRefQuery] = useState('');
   const [csv, setCsv] = useState('');
-  const [printers, setPrinters] = useState<string[] | null>(null);
-  const [printer, setPrinter] = useState('');
   const csvFileRef = useRef<HTMLInputElement>(null);
 
   const widthDots = toDots(settings.width, settings.unit, settings.dpmm);
@@ -394,37 +392,6 @@ export default function ZplPreviewerView() {
     };
     if (doc.readyState === 'complete') window.setTimeout(go, 50);
     else frame.onload = go;
-  };
-
-  const loadPrinters = async () => {
-    try {
-      const r = await callBackend<{ printers: string[]; error?: string }>('/api/printers');
-      setPrinters(r.printers);
-      const zebraLike = r.printers.find((p) => /zebra|zdesigner|tsc|godex|tsc|label|zd\d|gk|gx|tlp/i.test(p));
-      setPrinter((cur) => cur || zebraLike || r.printers[0] || '');
-      if (!r.printers.length) setNotice(r.error ? `No printers: ${r.error}` : 'No printers are installed in Windows.');
-    } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Could not list printers.');
-    }
-  };
-
-  /** Send the code unchanged to a label printer installed in Windows (via the local backend). */
-  const printRaw = async () => {
-    if (!printer) return;
-    const code = filledSource.join('\n');
-    if (!window.confirm(`Send ${labels.length} label${labels.length === 1 ? '' : 's'} (${effLang.toUpperCase()}) to “${printer}”?`)) return;
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/print/raw`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Dev-Toolbench': '1' },
-        body: JSON.stringify({ printer, data: code, encoding: hasBinary(code, effLang) ? 'latin-1' : 'utf-8' }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Backend error (${res.status})`);
-      setNotice(`Sent ${data.sent} bytes to ${printer}.`);
-    } catch (e) {
-      setNotice(e instanceof TypeError ? 'The local backend is not running, so raw printing is not available. Use Print instead.' : e instanceof Error ? e.message : 'Printing failed.');
-    }
   };
 
   const warnings = [
@@ -831,24 +798,13 @@ export default function ZplPreviewerView() {
               <Printer size={14} /> Print
             </button>
           </div>
-          <div className="zpl-toolbar">
-            {printers === null ? (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={loadPrinters} title="Send the code itself to a Zebra / TSC printer installed in Windows">
-                <Printer size={14} /> Send to a label printer…
-              </button>
-            ) : (
-              <>
-                <select className="option-input" style={{ maxWidth: 240 }} value={printer} onChange={(e) => setPrinter(e.target.value)} aria-label="Printer">
-                  {printers.map((p) => (
-                    <option key={p} value={p}>{p}</option>
-                  ))}
-                </select>
-                <button type="button" className="btn btn-primary btn-sm" onClick={printRaw} disabled={!printer}>
-                  <Printer size={14} /> Send {effLang.toUpperCase()}
-                </button>
-              </>
-            )}
-          </div>
+          <LabelSendPanel
+            code={filledSource.join('\n')}
+            lang={effLang}
+            labelCount={labels.length}
+            binary={hasBinary(filledSource.join('\n'), effLang)}
+            onNotice={setNotice}
+          />
 
           <section className="zpl-help zpl-convert">
             <h3 className="zpl-help-title">

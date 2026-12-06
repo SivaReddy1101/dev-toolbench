@@ -3177,3 +3177,10 @@ select.option-input { max-width: 100%; text-overflow: ellipsis; }
   .tt-options:has(.option-stacked > .option-input:not(select)) { position: relative; }
   .tt-options:has(.option-stacked > .option-input:not(select)) > .options-reset { position: absolute; top: 4px; right: 6px; }
 }
+
+/* Label previewer: send to a label printer (Windows / network IP / Zebra Browser Print) */
+.label-send { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.label-send-hint { font-size: 12.5px; margin: 0; }
+.label-send-msg { font-size: 12.5px; margin: 0; padding: 6px 10px; border-radius: 8px; }
+.label-send-msg.ok { color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.label-send-msg.err { color: var(--danger-text); background: color-mix(in srgb, var(--danger-text) 10%, transparent); }

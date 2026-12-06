@@ -20,7 +20,7 @@ export async function callBackend<T>(path: string, body?: unknown): Promise<T> {
   } catch (err) {
     if (err instanceof TypeError) {
       throw new BackendUnavailableError(
-        `This part needs the Dev Toolbench desktop helper (${BACKEND_URL}), which is not running. It is included in the desktop app; on the website, network checks, the hosts editor and raw printing are not available.`,
+        `This part needs the Dev Toolbench desktop helper (${BACKEND_URL}), which is not running. It is included in the desktop app; on the website, network checks, saving the hosts file and raw printing (except through Zebra Browser Print) are not available.`,
       );
     }
     throw err;

@@ -200,6 +200,11 @@
     "license": "MIT"
   },
   {
+    "name": "qz-tray",
+    "version": "2.3.0",
+    "license": "LGPL-2.1"
+  },
+  {
     "name": "react",
     "version": "19.3.1",
     "license": "MIT"
