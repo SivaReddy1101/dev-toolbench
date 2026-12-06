@@ -47,15 +47,16 @@ export default function FaviconView() {
   }, [source, text, fg, bg, radius, font, image, imgBg, pad]);
 
   useEffect(() => {
-    if (!master) return;
     for (const s of [16, 32, 48, 180]) {
       const cv = previewRefs.current[s];
       if (!cv) continue;
       cv.width = cv.height = s;
       const ctx = cv.getContext('2d')!;
       ctx.clearRect(0, 0, s, s);
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(squareCanvas(master, s), 0, 0);
+      if (master) {
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(squareCanvas(master, s), 0, 0);
+      }
     }
   }, [master]);
 

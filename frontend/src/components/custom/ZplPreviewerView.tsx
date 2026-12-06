@@ -161,6 +161,7 @@ export default function ZplPreviewerView() {
   const imageRef = useRef<HTMLInputElement>(null);
 
   const [lang, setLang] = useState<LabelLanguage>(initial.state.lang ?? detectLanguage(initial.state.zpl));
+  const [monospaceBitmap, setMonospaceBitmap] = useState(true);
   const [convertTo, setConvertTo] = useState<LabelLanguage | null>(null);
   const [helpTab, setHelpTab] = useState<'command' | 'all' | 'intro'>('command');
   const [refQuery, setRefQuery] = useState('');
@@ -184,9 +185,9 @@ export default function ZplPreviewerView() {
     [zpl, vars, csvRows, batch],
   );
   const { resolved, convertWarnings } = useMemo(() => {
-    const parts = filledSource.map((src) => toZpl(src, effLang, settings.dpmm));
+    const parts = filledSource.map((src) => toZpl(src, effLang, settings.dpmm, { monospaceBitmap }));
     return { resolved: parts.map((p) => p.zpl).join('\n'), convertWarnings: [...new Set(parts.flatMap((p) => p.warnings))] };
-  }, [filledSource, effLang, settings.dpmm]);
+  }, [filledSource, effLang, settings.dpmm, monospaceBitmap]);
   const labels = useMemo(() => splitLabels(resolved), [resolved]);
   const safeIndex = Math.min(labelIndex, Math.max(0, labels.length - 1));
 
@@ -645,6 +646,21 @@ export default function ZplPreviewerView() {
                 </label>
               </div>
             </div>
+            {(effLang === 'epl' || effLang === 'tspl') && (
+              <label className="zpl-setting-row option-checkbox">
+                <span className="option-label">Monospace bitmap font</span>
+                <span className="zpl-inline">
+                  <input
+                    type="checkbox"
+                    checked={monospaceBitmap}
+                    onChange={(e) => setMonospaceBitmap(e.target.checked)}
+                  />
+                  <span className="muted">
+                    {effLang === 'epl' ? 'EPL2 fonts 1–5' : 'TSPL bitmap fonts 1–8'}
+                  </span>
+                </span>
+              </label>
+            )}
             <label className="zpl-setting-row option-checkbox">
               <span className="option-label">Remember my last label</span>
               <span className="zpl-inline">

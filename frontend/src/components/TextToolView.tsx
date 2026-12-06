@@ -111,7 +111,19 @@ export function TextToolView({ tool }: TextToolViewProps) {
     setFileInfo(null); // loadFile sets it again right after
   };
 
-  const onInputKeyDown = (e: React.KeyboardEvent) => {
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const next = input.slice(0, start) + '\t' + input.slice(end);
+      typeInput(next);
+      window.requestAnimationFrame(() => {
+        el.setSelectionRange(start + 1, start + 1);
+      });
+      return;
+    }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       revealError();
@@ -434,7 +446,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
       {!input && !output && !error && mode !== 'generator' ? (
         <div className="out-empty">
           <p>
-            {mode === 'line' || mode === 'compact' ? 'Type above' : 'Paste or type on the left'} and the result appears here straight away.
+            {mode === 'line' || mode === 'compact' ? 'Type above' : 'Paste or type in the Input box'} and the result appears here straight away.
           </p>
           {sample && (
             <button
@@ -497,7 +509,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
       )}
 
       {tool.options.length > 0 && (
-        <section className="options-panel" aria-label="Tool options">
+        <section className="options-panel tt-options" aria-label="Tool options">
           <div className="options-groups">
             {optionGroups.map((g) => (
               <div key={g.name || 'default'} className="options-group">

@@ -9,19 +9,34 @@ const KEYS = {
 
 export type Theme = 'light' | 'dark';
 
-export function loadTheme(): Theme {
+/** The theme Windows / the browser is set to. */
+export function systemTheme(): Theme {
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+/** A theme the user picked that differs from the system, or null when following the system. */
+export function loadSavedTheme(): Theme | null {
   try {
     const saved = localStorage.getItem(KEYS.theme);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // ignore storage errors
   }
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return null;
 }
 
+export function loadTheme(): Theme {
+  return loadSavedTheme() ?? systemTheme();
+}
+
+/**
+ * Remembers a picked theme only while it differs from the system theme. Picking the system's own
+ * theme clears it, so the app goes back to following the system (e.g. Windows switching at night).
+ */
 export function saveTheme(theme: Theme): void {
   try {
-    localStorage.setItem(KEYS.theme, theme);
+    if (theme === systemTheme()) localStorage.removeItem(KEYS.theme);
+    else localStorage.setItem(KEYS.theme, theme);
   } catch {
     // ignore
   }

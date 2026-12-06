@@ -59,6 +59,17 @@ describe('label language conversion', () => {
     expect(zpl).toContain('^PQ3');
   });
 
+  it('renders EPL2 and TSPL bitmap fonts as monospace ^AD when monospaceBitmap is enabled', () => {
+    const eplMono = eplToZpl(EPL, { monospaceBitmap: true });
+    expect(eplMono.zpl).toContain('^FO50,50^ADN,24,14^FDShip to: ACME^FS');
+    expect(eplMono.zpl).toContain('^FO50,100^ADN,40,24^FR^FDPRIORITY^FS');
+
+    const tsplWithScalableAndBitmap = `SIZE 4,6\nCLS\nTEXT 44,40,"0",0,20,20,"TITLE"\nTEXT 44,150,"3",0,1,1,"MONO"\nPRINT 1`;
+    const tsplMono = tsplToZpl(tsplWithScalableAndBitmap, 8, { monospaceBitmap: true });
+    expect(tsplMono.zpl).toContain('^A0N,56,56^FDTITLE^FS');
+    expect(tsplMono.zpl).toContain('^ADN,24,16^FDMONO^FS');
+  });
+
   it('reports unknown commands', () => {
     expect(tsplToZpl('CLS\nFROB 1,2\nPRINT 1').warnings[0]).toMatch(/FROB/);
   });

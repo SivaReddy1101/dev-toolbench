@@ -12,6 +12,11 @@ export interface ConvertResult {
   warnings: string[];
 }
 
+export interface ConvertOptions {
+  /** Render EPL2 fonts 1-5 and TSPL bitmap fonts 1-8 using ZPL monospace ^AD instead of proportional ^A0. */
+  monospaceBitmap?: boolean;
+}
+
 export function detectLanguage(src: string): LabelLanguage {
   if (/\^XA/i.test(src)) return 'zpl';
   if (/^\s*(SIZE|CLS|TEXT|BARCODE|QRCODE|PRINT\s+\d|GAP|DIRECTION)\b/im.test(src)) return 'tspl';
@@ -83,7 +88,7 @@ function eplBarcode(type: string, o: string, h: number, human: boolean): string 
   return null;
 }
 
-export function eplToZpl(src: string): ConvertResult {
+export function eplToZpl(src: string, options: ConvertOptions = {}): ConvertResult {
   const warnings: string[] = [];
   const labels: string[] = [];
   let body: string[] = [];
@@ -143,14 +148,18 @@ export function eplToZpl(src: string): ConvertResult {
         const [x, y, r, font, hm, vm, rev, data] = a;
         const [fw, fh] = EPL_FONTS[font] ?? [12, 20];
         if (!EPL_FONTS[font]) warnings.push(`Line ${li + 1}: EPL font "${font}" shown with a standard font.`);
+        const hScale = Math.max(1, n(hm, 1));
+        const vScale = Math.max(1, n(vm, 1));
         if (rev === 'R') {
           // EPL reverse prints the text cells black with white text: draw the black cells, then XOR the text
-          const len = unquote(data).length * fw * Math.max(1, n(hm, 1));
-          const tall = fh * Math.max(1, n(vm, 1));
+          const len = unquote(data).length * fw * hScale;
+          const tall = fh * vScale;
           const side = n(r) % 2 === 1;
           body.push(`^FO${n(x)},${n(y)}^GB${side ? tall : len},${side ? len : tall},${tall}^FS`);
         }
-        body.push(`^FO${n(x)},${n(y)}^A0${rotEpl(r)},${fh * Math.max(1, n(vm, 1))},${bitmapWidth(fw * Math.max(1, n(hm, 1)))}${rev === 'R' ? '^FR' : ''}${fd(unquote(data))}`);
+        const zplFont = options.monospaceBitmap ? 'D' : '0';
+        const charW = options.monospaceBitmap ? fw * hScale : bitmapWidth(fw * hScale);
+        body.push(`^FO${n(x)},${n(y)}^A${zplFont}${rotEpl(r)},${fh * vScale},${charW}${rev === 'R' ? '^FR' : ''}${fd(unquote(data))}`);
         break;
       }
       case 'B': {
@@ -231,7 +240,7 @@ function tsplBarcode(type: string, o: string, h: number, human: number): string 
   return null;
 }
 
-export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
+export function tsplToZpl(src: string, dpmm = 8, options: ConvertOptions = {}): ConvertResult {
   const warnings: string[] = [];
   const labels: string[] = [];
   const dpi = dpmm * 25.4;
@@ -285,9 +294,16 @@ export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
         const f = unquote(font);
         let w: number;
         let h: number;
+        let zplFont = '0';
         if (TSPL_FONTS[f]) {
           [w, h] = TSPL_FONTS[f];
-          w = bitmapWidth(w * Math.max(1, n(xm, 1)));
+          const xScale = Math.max(1, n(xm, 1));
+          if (options.monospaceBitmap) {
+            zplFont = 'D';
+            w = w * xScale;
+          } else {
+            w = bitmapWidth(w * xScale);
+          }
           h *= Math.max(1, n(ym, 1));
         } else {
           // "0" and .TTF fonts are scalable; the multipliers are point sizes
@@ -300,18 +316,27 @@ export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
           const half = Math.max(1, Math.min(n(x), 800));
           const x0 = align === 2 ? n(x) - half : 0;
           const width = align === 2 ? half * 2 : Math.max(1, n(x));
-          body.push(`^FO${x0},${n(y)}^A0${rotDeg(r)},${h},${w}^FB${width},1,0,${align === 2 ? 'C' : 'R'}${fd(data)}`);
-        } else body.push(`^FO${n(x)},${n(y)}^A0${rotDeg(r)},${h},${w}${fd(data)}`);
+          body.push(`^FO${x0},${n(y)}^A${zplFont}${rotDeg(r)},${h},${w}^FB${width},1,0,${align === 2 ? 'C' : 'R'}${fd(data)}`);
+        } else body.push(`^FO${n(x)},${n(y)}^A${zplFont}${rotDeg(r)},${h},${w}${fd(data)}`);
         break;
       }
       case 'BLOCK': {
         const [x, y, w, h, font, r, xm, ym, ...rest] = a;
         const data = unquote(rest.pop());
         const f = unquote(font);
-        const [fw, fh] = TSPL_FONTS[f] ? [bitmapWidth(TSPL_FONTS[f][0] * n(xm, 1)), TSPL_FONTS[f][1] * n(ym, 1)] : [Math.round(n(xm, 10) * dpi / 72), Math.round(n(ym, 10) * dpi / 72)];
+        const isBitmap = Boolean(TSPL_FONTS[f]);
+        const zplFont = isBitmap && options.monospaceBitmap ? 'D' : '0';
+        const [fw, fh] = isBitmap
+          ? [
+              options.monospaceBitmap
+                ? TSPL_FONTS[f][0] * Math.max(1, n(xm, 1))
+                : bitmapWidth(TSPL_FONTS[f][0] * Math.max(1, n(xm, 1))),
+              TSPL_FONTS[f][1] * Math.max(1, n(ym, 1)),
+            ]
+          : [Math.round(n(xm, 10) * dpi / 72), Math.round(n(ym, 10) * dpi / 72)];
         const lines = Math.max(1, Math.floor(n(h) / Math.max(1, fh)));
         const align = ['L', 'L', 'C', 'R'][n(rest[1], 0)] ?? 'L';
-        body.push(`^FO${n(x)},${n(y)}^A0${rotDeg(r)},${fh},${fw}^FB${n(w)},${lines},${n(rest[0], 0)},${align}${fd(data.replace(/\\\[L\]|\\n/g, '\\&'))}`);
+        body.push(`^FO${n(x)},${n(y)}^A${zplFont}${rotDeg(r)},${fh},${fw}^FB${n(w)},${lines},${n(rest[0], 0)},${align}${fd(data.replace(/\\\[L\]|\\n/g, '\\&'))}`);
         break;
       }
       case 'BARCODE': {
@@ -412,9 +437,9 @@ export function tsplToZpl(src: string, dpmm = 8): ConvertResult {
   return { zpl: labels.join('\n\n'), warnings };
 }
 
-export function toZpl(src: string, lang: LabelLanguage, dpmm = 8): ConvertResult {
-  if (lang === 'epl') return eplToZpl(src);
-  if (lang === 'tspl') return tsplToZpl(src, dpmm);
+export function toZpl(src: string, lang: LabelLanguage, dpmm = 8, options: ConvertOptions = {}): ConvertResult {
+  if (lang === 'epl') return eplToZpl(src, options);
+  if (lang === 'tspl') return tsplToZpl(src, dpmm, options);
   return { zpl: src, warnings: [] };
 }
 

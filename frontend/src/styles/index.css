@@ -3153,3 +3153,27 @@ select.option-input { max-width: 100%; text-overflow: ellipsis; }
 @media (max-width: 820px) {
   .rg-step .rg-kind { width: calc(100% - 32px); }
 }
+
+/* Boilerplate tools: file list beside the code; stacked on phones */
+.panes.bp-panes { grid-template-columns: 260px minmax(0, 1fr); }
+.bp-panes > .pane:first-child { align-self: start; }
+@media (max-width: 820px) {
+  .panes.bp-panes { grid-template-columns: minmax(0, 1fr); }
+  .bp-panes > .pane:last-child .code-textarea { field-sizing: content; min-height: 120px; max-height: 70vh; }
+}
+
+/* Text tool settings stay one compact row on narrow screens: settings wrap on the left, Reset on the right.
+   Only text boxes take a full line on phones; short dropdowns and checkboxes sit side by side. */
+@media (max-width: 820px) {
+  .tool-view > .options-panel.tt-options { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; }
+  .options-panel.tt-options > .options-reset { align-self: flex-start; }
+}
+@media (max-width: 640px) {
+  .tt-options .options-grid > .option-stacked:has(> select) { flex: 0 1 auto; }
+  .tt-options > .options-reset span { display: none; }
+}
+@media (max-width: 640px) {
+  /* panels with a full-width text box: Reset sits in the top-right corner, beside the labels, so the box keeps the full width */
+  .tt-options:has(.option-stacked > .option-input:not(select)) { position: relative; }
+  .tt-options:has(.option-stacked > .option-input:not(select)) > .options-reset { position: absolute; top: 4px; right: 6px; }
+}

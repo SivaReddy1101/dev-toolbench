@@ -12,6 +12,7 @@ import {
   Database,
   Dices,
   FileCode2,
+  FolderKanban,
   Globe,
   Hash,
   Image,
@@ -61,7 +62,7 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
       { name: 'Data Conversion', icon: ArrowLeftRight, blurb: 'Convert between JSON, YAML, XML, CSV, TOML, .env, .properties, query strings and PHP output.' },
       { name: 'HTML, Markdown & Tables', icon: Table2, blurb: 'Make HTML and Markdown tables from data, convert HTML to Markdown or JSX, and edit Markdown and rich text.' },
       { name: 'Code Formatters', icon: AlignLeft, blurb: 'Format and minify SQL, HTML, CSS, JavaScript, TypeScript, Python, Java, PHP, C#, YAML and more.' },
-      { name: 'Code Generation', icon: Code2, blurb: 'Classes and types from JSON, code arrays from lists, escaped strings, Go struct tags and substring code.' },
+      { name: 'Code Generation', icon: Code2, blurb: 'Classes and types from JSON, code arrays from lists, escaped strings, Go struct tags, substring code and Excel formulas from examples.' },
     ],
   },
   {
@@ -73,7 +74,7 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
       { name: 'Text Analysis & Compare', icon: GitCompare, blurb: 'Compare texts and lists, count words, find duplicates and hidden characters, pull out emails and links.' },
       { name: 'Characters & Symbols', icon: Smile, blurb: 'Symbols, bullets, emoji, fancy fonts, Unicode, the ASCII table, ASCII art, Chinese pinyin and dummy text.' },
       { name: 'Encoding & Decoding', icon: Binary, blurb: 'Base64, URL, HTML entities, hex, binary, GZip, Morse, Punycode, slugs and more.' },
-      { name: 'Regex', icon: Regex, blurb: 'Test, explain and draw regular expressions, escape text, and copy ready-made patterns.' },
+      { name: 'Regex', icon: Regex, blurb: 'Test, explain and draw regular expressions, make them from examples (including find & replace), escape text, and copy ready-made patterns.' },
     ],
   },
   {
@@ -84,6 +85,14 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
       { name: 'SQL', icon: Database, blurb: 'Build queries and tables, make IN lists and INSERTs, convert data to and from SQL, and map types between databases.' },
       { name: 'Shell, Git & Scheduling', icon: TerminalSquare, blurb: 'Windows and Linux commands, cron schedules, file permissions, Git, version numbers and the hosts file.' },
       { name: 'Config File Generators', icon: Container, blurb: 'Dockerfile, Docker Compose, Kubernetes, GitHub Actions, Nginx, systemd, SSH, .gitignore and more.' },
+    ],
+  },
+  {
+    id: 'boilerplates',
+    hue: 100,
+    title: 'Boilerplates',
+    categories: [
+      { name: 'Tech Stack Boilerplates', icon: FolderKanban, blurb: 'Ready-to-run starter projects to download as a ZIP: HTML, React, Next.js, Node.js, Python, Go, Rust, Java, Spring Boot, C, C++, .NET and Chrome extensions.' },
     ],
   },
   {

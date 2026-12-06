@@ -6,10 +6,12 @@ import type { CustomToolDefinition, ToolDefinition } from './tools/types';
 import {
   loadFavourites,
   loadRecent,
+  loadSavedTheme,
   loadTheme,
   saveFavourites,
   saveRecent,
   saveTheme,
+  systemTheme,
   type Theme,
 } from './utils/storage';
 import { Sidebar } from './components/Sidebar';
@@ -47,14 +49,27 @@ function ThemeToggle() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
-  const toggle = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+  const apply = (next: Theme) => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
     root.setAttribute('data-theme', next);
-    saveTheme(next);
     setTheme(next);
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+  };
+  // Follow the system theme live (Windows light/dark, night schedules) unless the user picked the other one.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
+    if (!mq) return;
+    const onChange = () => {
+      if (!loadSavedTheme()) apply(systemTheme());
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(next);
+    apply(next);
   };
   return (
     <button
