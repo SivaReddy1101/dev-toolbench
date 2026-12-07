@@ -4,6 +4,10 @@
 {
   "name": "dev-toolbench",
   "compatibility_date": "2026-12-01",
+  // The site lives at tools.ssrtechlabs.com (custom domain, set in the dashboard). No duplicate copy on
+  // *.workers.dev; set both to true to get preview links for branches again.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./frontend/dist",
     // /json-formatter serves json-formatter.html (the per-tool pages written by seo-pages.ts)
