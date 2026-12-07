@@ -1,0 +1,14 @@
+// Cloudflare deploy settings: the website is static files served by Cloudflare (Workers static assets).
+// Build: `cd frontend && npm ci && npm run build:web`, then `npx wrangler deploy` uploads frontend/dist.
+// `frontend/public/_headers` (security headers, caching) is applied from the built folder.
+{
+  "name": "dev-toolbench",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./frontend/dist",
+    // /json-formatter serves json-formatter.html (the per-tool pages written by seo-pages.ts)
+    "html_handling": "auto-trailing-slash",
+    // unknown addresses get 404.html, which shows the app's "Page not found" view
+    "not_found_handling": "404-page"
+  }
+}
