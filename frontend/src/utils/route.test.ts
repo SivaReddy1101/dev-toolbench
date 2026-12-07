@@ -9,6 +9,8 @@ describe('routes', () => {
     expect(at('/').route).toEqual({ kind: 'home' });
     expect(at('/all').route).toEqual({ kind: 'all', cat: null });
     expect(at('/all', '?cat=JSON%20Tools').route).toEqual({ kind: 'all', cat: 'JSON Tools' });
+    expect(at('/privacy')).toEqual({ route: { kind: 'privacy' } });
+    expect(at('/privacy.html')).toEqual({ route: { kind: 'privacy' }, redirect: '/privacy' });
     expect(at('/json-formatter')).toEqual({ route: { kind: 'tool', id: 'json-formatter' } });
   });
 

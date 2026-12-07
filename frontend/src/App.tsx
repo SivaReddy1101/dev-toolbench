@@ -17,13 +17,14 @@ import {
 import { Sidebar } from './components/Sidebar';
 import { SearchModal } from './components/SearchModal';
 import { AboutModal } from './components/AboutModal';
+import { PrivacyView } from './components/PrivacyView';
 import { TextToolView } from './components/TextToolView';
 import { HomeView } from './components/HomeView';
 import { AllToolsView } from './components/AllToolsView';
 import { ReferencePanel } from './components/ReferencePanel';
 import { ToolErrorBoundary } from './components/ToolErrorBoundary';
 import { BRAND } from './brand';
-import { allPath, isModifiedClick, navigate, NAVIGATE_EVENT, parseLocation, toolPath, type Route } from './utils/route';
+import { allPath, isModifiedClick, navigate, NAVIGATE_EVENT, parseLocation, PRIVACY_PATH, toolPath, type Route } from './utils/route';
 
 /** Reads the address (see utils/route.ts); old "#tool=" links and "x.html" are rewritten in place. */
 function readRoute(): Route {
@@ -137,6 +138,7 @@ export function App() {
   const [initialRoute] = useState(readRoute);
   const [activeToolId, setActiveToolId] = useState<string | null>(initialRoute.kind === 'tool' ? initialRoute.id : null);
   const [notFound, setNotFound] = useState<string | null>(initialRoute.kind === 'not-found' ? initialRoute.path : null);
+  const [privacy, setPrivacy] = useState(initialRoute.kind === 'privacy');
   const [favouriteIds, setFavouriteIds] = useState<string[]>(() => loadFavourites());
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
   const [searchOpen, setSearchOpen] = useState(false);
@@ -179,6 +181,7 @@ export function App() {
       setActiveToolId(route.kind === 'tool' ? route.id : null);
       setAllPage(route.kind === 'all' ? { cat: route.cat } : null);
       setNotFound(route.kind === 'not-found' ? route.path : null);
+      setPrivacy(route.kind === 'privacy');
       setMenuOpen(false);
     };
     const onHash = () => {
@@ -250,12 +253,14 @@ export function App() {
     const site = `${BRAND.product} · ${BRAND.studio}`;
     document.title = notFound
       ? `Page not found · ${site}`
+      : privacy
+      ? `Privacy · ${site}`
       : activeTool
       ? `${activeTool.name} · ${site}`
       : allPage
         ? `${allPage.cat ? `${allPage.cat} tools` : 'All tools'} · ${site}`
         : site;
-  }, [activeTool, allPage, notFound]);
+  }, [activeTool, allPage, notFound, privacy]);
 
   return (
     <div className="app-shell">
@@ -343,7 +348,7 @@ export function App() {
           onSelectTool={handleSelectTool}
           onGoHome={handleGoHome}
           onOpenAll={() => handleOpenAll()}
-          isHome={!activeTool && !allPage && !notFound}
+          isHome={!activeTool && !allPage && !notFound && !privacy}
           isAll={!activeTool && !!allPage}
           mobileOpen={menuOpen}
           onCloseMobile={() => setMenuOpen(false)}
@@ -411,6 +416,8 @@ export function App() {
                 onSelectTool={handleSelectTool}
                 onHome={handleGoHome}
               />
+            ) : privacy ? (
+              <PrivacyView onSelectTool={handleSelectTool} />
             ) : notFound ? (
               <div className="not-found" role="alert">
                 <h1 className="tool-title">Page not found</h1>
@@ -439,6 +446,10 @@ export function App() {
         open={aboutOpen}
         toolCount={ALL_TOOLS.length}
         onClose={() => setAboutOpen(false)}
+        onOpenPrivacy={() => {
+          setAboutOpen(false);
+          navigate(PRIVACY_PATH);
+        }}
       />
     </div>
   );

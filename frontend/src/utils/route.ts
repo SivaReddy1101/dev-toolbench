@@ -1,10 +1,17 @@
 /**
- * Addresses: "/" home, "/all" and "/all?cat=JSON%20Tools" for the tool list, "/<tool-id>" for a tool (e.g.
+ * Addresses: "/" home, "/privacy" the privacy page, "/all" and "/all?cat=JSON%20Tools" for the tool list, "/<tool-id>" for a tool (e.g.
  * "/json-formatter"). A tool may keep its own state after "#" (e.g. "/zpl-previewer#zpl=…"). Old links of the form
  * "#tool=<id>&…" and "#all&cat=…" still work: they are rewritten to the new address.
  */
 
-export type Route = { kind: 'home' } | { kind: 'all'; cat: string | null } | { kind: 'tool'; id: string } | { kind: 'not-found'; path: string };
+export type Route =
+  | { kind: 'home' }
+  | { kind: 'all'; cat: string | null }
+  | { kind: 'tool'; id: string }
+  | { kind: 'privacy' }
+  | { kind: 'not-found'; path: string };
+
+export const PRIVACY_PATH = '/privacy';
 
 export function toolPath(id: string): string {
   return `/${encodeURIComponent(id)}`;
@@ -40,6 +47,7 @@ export function parseLocation(loc: Where, isTool: (id: string) => boolean): { ro
   path = cleaned;
 
   if (path === '/' || path === '') return { route: { kind: 'home' }, redirect };
+  if (path === PRIVACY_PATH) return { route: { kind: 'privacy' }, redirect };
   if (path === '/all') return { route: { kind: 'all', cat: new URLSearchParams(loc.search).get('cat') || null }, redirect };
   let id: string;
   try {

@@ -1,7 +1,8 @@
 /**
  * Website build only (`vite build --mode web`): after the app is built, write one HTML page per tool
  * (`dist/<tool-id>.html`, served at `/<tool-id>` by Cloudflare Pages, Netlify and Vercel with clean URLs) with its
- * own title, description, canonical link, share tags and structured data, plus `all.html`, `404.html`,
+ * own title, description, canonical link, share tags (with the share image `/og-image.png`) and structured data,
+ * plus `all.html`, `privacy.html`, `404.html`,
  * `sitemap.xml` and `robots.txt`. Every page loads the same app; only the head differs, so search engines and link
  * previews see the right text before any script runs.
  */
@@ -25,6 +26,9 @@ interface PageHead {
   jsonLd?: Record<string, unknown>;
 }
 
+/** The share image (public/og-image.png, 1200×630) shown in link previews. */
+export const SHARE_IMAGE = { path: '/og-image.png', width: 1200, height: 630 };
+
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -38,7 +42,12 @@ export function renderHead(template: string, site: string, siteName: string, hea
     `<meta property="og:title" content="${escapeHtml(head.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(head.description)}" />`,
     url && `<meta property="og:url" content="${escapeHtml(url)}" />`,
-    '<meta name="twitter:card" content="summary" />',
+    `<meta property="og:image" content="${escapeHtml(site + SHARE_IMAGE.path)}" />`,
+    `<meta property="og:image:width" content="${SHARE_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${SHARE_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(siteName)}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+    `<meta name="twitter:image" content="${escapeHtml(site + SHARE_IMAGE.path)}" />`,
     // "<" is escaped so a description can never close the script element.
     head.jsonLd && `<script type="application/ld+json">${JSON.stringify(head.jsonLd).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean);
@@ -90,6 +99,14 @@ export function seoPages({ site, siteName, product }: { site: string; siteName: 
         }),
       );
       write(
+        'privacy.html',
+        renderHead(template, base, siteName, {
+          title: `Privacy${suffix}`,
+          description: `How ${product} handles your data: every tool runs in your browser, nothing you paste is uploaded or stored, and no cookies are set.`,
+          path: '/privacy',
+        }),
+      );
+      write(
         '404.html',
         renderHead(template, base, siteName, { title: `Page not found${suffix}`, description: 'There is no page at this address.', noindex: true }),
       );
@@ -116,7 +133,7 @@ export function seoPages({ site, siteName, product }: { site: string; siteName: 
         );
       }
       const today = new Date().toISOString().slice(0, 10);
-      write('sitemap.xml', sitemap(base, ['/', '/all', ...tools.map((t) => `/${t.id}`)], today));
+      write('sitemap.xml', sitemap(base, ['/', '/all', '/privacy', ...tools.map((t) => `/${t.id}`)], today));
       write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
     },
   };
