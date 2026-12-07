@@ -4,3 +4,8 @@ dist/
 __pycache__/
 packaging/build/
 *.tsbuildinfo
+.claude/
+.env
+.env.local
+*.pfx
+*.pem
