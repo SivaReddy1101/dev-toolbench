@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Globe, Lock, Network, ShieldCheck } from 'lucide-react';
-import { callBackend } from '../../utils/backend';
+import { Globe, Lock, Monitor, Network, ShieldCheck } from 'lucide-react';
+import { BackendUnavailableError, callBackend, DESKTOP_ONLY_REASON, isWebBuild } from '../../utils/backend';
+import { dohLookup } from '../../utils/doh';
 
 type DiagnosticTab = 'dns' | 'port' | 'tls' | 'headers';
 
@@ -9,6 +10,22 @@ interface DnsResponse {
   record_type: string;
   records: string[];
   error?: string;
+  /** Set when the lookup went over DNS-over-HTTPS from the browser (e.g. "Cloudflare"). */
+  provider?: string;
+}
+
+/** Shown in place of a tab's form on the website. */
+function DesktopOnly({ what }: { what: string }) {
+  return (
+    <div className="pane">
+      <div className="custom-scroll-pane">
+        <p className="muted-hint">
+          <Monitor size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          <strong>{what} needs the desktop app.</strong> {DESKTOP_ONLY_REASON}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 interface PortResponse {
@@ -40,6 +57,7 @@ interface SecurityHeadersResponse {
 }
 
 export default function NetworkDiagnosticsView() {
+  const web = isWebBuild();
   const [activeTab, setActiveTab] = useState<DiagnosticTab>('dns');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -67,11 +85,15 @@ export default function NetworkDiagnosticsView() {
     setError(undefined);
     setLoading(true);
     try {
-      const res = await callBackend<DnsResponse>('/api/network/dns', {
-        host: dnsHost.trim(),
-        record_type: dnsType,
-      });
-      setDnsResult(res);
+      let res: DnsResponse | null = null;
+      if (!web) {
+        try {
+          res = await callBackend<DnsResponse>('/api/network/dns', { host: dnsHost.trim(), record_type: dnsType });
+        } catch (err) {
+          if (!(err instanceof BackendUnavailableError)) throw err;
+        }
+      }
+      setDnsResult(res ?? (await dohLookup(dnsHost, dnsType)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'DNS lookup failed.');
     } finally {
@@ -218,13 +240,16 @@ export default function NetworkDiagnosticsView() {
               <span className="pane-title">DNS Records</span>
               {dnsResult && (
                 <span className="pane-info">
-                  {dnsResult.host} ({dnsResult.record_type})
+                  {dnsResult.host} ({dnsResult.record_type}){dnsResult.provider ? ` · via ${dnsResult.provider} DNS-over-HTTPS` : ''}
                 </span>
               )}
             </div>
             <div className="custom-scroll-pane">
               {!dnsResult ? (
-                <p className="muted-hint">Enter a hostname and click Lookup.</p>
+                <p className="muted-hint">
+                  Enter a hostname and click Lookup.{' '}
+                  {web ? 'The lookup goes from your browser to Cloudflare’s public DNS over HTTPS (Google’s if that fails).' : ''}
+                </p>
               ) : dnsResult.error ? (
                 <div className="inline-error">{dnsResult.error}</div>
               ) : dnsResult.records.length === 0 ? (
@@ -243,7 +268,9 @@ export default function NetworkDiagnosticsView() {
         </>
       )}
 
-      {activeTab === 'port' && (
+      {activeTab === 'port' && web && <DesktopOnly what="A TCP port check" />}
+
+      {activeTab === 'port' && !web && (
         <>
           <div className="options-bar">
             <div className="options-grid" style={{ flex: 1 }}>
@@ -313,7 +340,9 @@ export default function NetworkDiagnosticsView() {
         </>
       )}
 
-      {activeTab === 'tls' && (
+      {activeTab === 'tls' && web && <DesktopOnly what="Reading a TLS certificate" />}
+
+      {activeTab === 'tls' && !web && (
         <>
           <div className="options-bar">
             <div className="options-grid" style={{ flex: 1 }}>
@@ -356,7 +385,7 @@ export default function NetworkDiagnosticsView() {
             </div>
             <div className="custom-scroll-pane">
               {!tlsResult ? (
-                <p className="muted-hint">Inspect a TLS/SSL server certificate via the local backend.</p>
+                <p className="muted-hint">Inspect a server’s TLS/SSL certificate (sent by the desktop helper).</p>
               ) : (
                 <div className="hash-table">
                   <div>
@@ -395,7 +424,9 @@ export default function NetworkDiagnosticsView() {
         </>
       )}
 
-      {activeTab === 'headers' && (
+      {activeTab === 'headers' && web && <DesktopOnly what="Checking another site’s headers" />}
+
+      {activeTab === 'headers' && !web && (
         <>
           <div className="options-bar">
             <label className="option-item" style={{ flex: 1 }}>

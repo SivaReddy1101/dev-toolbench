@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download, HardDriveDownload, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { CopyButton } from '../CopyButton';
-import { BACKEND_URL, callBackend } from '../../utils/backend';
+import { BACKEND_URL, callBackend, isWebBuild } from '../../utils/backend';
 import { parseHosts, validateEntry, writeHosts, type HostsLine } from '../../utils/hosts-file';
 
 const SAMPLE = `# Hosts file sample
@@ -11,6 +11,7 @@ const SAMPLE = `# Hosts file sample
 # 10.0.0.5      staging.internal`;
 
 export default function HostsEditorView() {
+  const web = isWebBuild();
   const [lines, setLines] = useState<HostsLine[]>(() => parseHosts(SAMPLE));
   const [view, setView] = useState<'table' | 'text'>('table');
   const [text, setText] = useState('');
@@ -83,9 +84,11 @@ export default function HostsEditorView() {
   return (
     <div className="tool-view">
       <section className="options-panel cmd-toolbar">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={loadFromComputer} disabled={busy}>
-          <HardDriveDownload size={14} /> Load this computer’s hosts file
-        </button>
+        {!web && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={loadFromComputer} disabled={busy}>
+            <HardDriveDownload size={14} /> Load this computer’s hosts file
+          </button>
+        )}
         <label className="btn btn-ghost btn-sm">
           <Upload size={14} /> Open file
           <input type="file" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { load(await f.text()); setPath(''); setStatus({ kind: 'ok', msg: `Opened ${f.name}` }); } }} />
@@ -99,9 +102,11 @@ export default function HostsEditorView() {
         <button type="button" className="btn btn-ghost btn-sm" onClick={download}>
           <Download size={14} /> Download
         </button>
-        <button type="button" className="btn btn-primary btn-sm" onClick={saveToComputer} disabled={busy}>
-          <Save size={14} /> Save to this computer
-        </button>
+        {!web && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={saveToComputer} disabled={busy}>
+            <Save size={14} /> Save to this computer
+          </button>
+        )}
       </section>
       {status && <div className={status.kind === 'err' ? 'inline-error' : 'badge'} style={{ padding: '8px 12px', width: 'fit-content' }}>{status.msg}</div>}
       {view === 'table' ? (
@@ -148,7 +153,10 @@ export default function HostsEditorView() {
         </section>
       )}
       <p className="muted" style={{ fontSize: 12 }}>
-        Windows: C:\Windows\System32\drivers\etc\hosts · macOS/Linux: /etc/hosts. Saving needs the local backend and administrator permission; without them, download the file and copy it into place.
+        Windows: C:\Windows\System32\drivers\etc\hosts · macOS/Linux: /etc/hosts.{' '}
+        {web
+          ? 'A website can’t read or change that file: open it here with Open file, edit, then Download and copy it into place as an administrator. The desktop app can load and save it directly.'
+          : 'Saving needs the local backend and administrator permission; without them, download the file and copy it into place.'}
       </p>
     </div>
   );

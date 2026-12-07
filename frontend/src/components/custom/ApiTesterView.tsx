@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { JsonTable } from '../JsonTable';
 import { Check, Copy, Import, Send } from 'lucide-react';
-import { BackendUnavailableError, callBackend } from '../../utils/backend';
+import { BackendUnavailableError, callBackend, isWebBuild } from '../../utils/backend';
 import { parseCurl } from '../../tools/network/curl-parser';
 
 interface ApiProxyResponse {
@@ -103,7 +103,7 @@ export default function ApiTesterView() {
     try {
       const sendBody = method === 'GET' || method === 'HEAD' || !body ? null : body;
       let res: ApiProxyResponse | null = null;
-      if (mode !== 'browser') {
+      if (mode !== 'browser' && !isWebBuild()) {
         try {
           res = await callBackend<ApiProxyResponse>('/api/network/request', { method, url: url.trim(), headers: parsedHeaders, body: sendBody });
           setVia('helper');
@@ -189,11 +189,13 @@ export default function ApiTesterView() {
           />
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
-          <select className="option-input" value={mode} onChange={(e) => setMode(e.target.value as SendMode)} aria-label="Send from" title="Where the request is sent from">
-            <option value="auto">Send from: automatic</option>
-            <option value="browser">Send from: this browser</option>
-            <option value="helper">Send from: desktop helper</option>
-          </select>
+          {!isWebBuild() && (
+            <select className="option-input" value={mode} onChange={(e) => setMode(e.target.value as SendMode)} aria-label="Send from" title="Where the request is sent from">
+              <option value="auto">Send from: automatic</option>
+              <option value="browser">Send from: this browser</option>
+              <option value="helper">Send from: desktop helper</option>
+            </select>
+          )}
           <button
             type="button"
             className="btn btn-sm"
@@ -330,9 +332,9 @@ export default function ApiTesterView() {
           {!response ? (
             <div className="custom-scroll-pane">
               <p className="muted-hint">
-                Press Send to see the status, timing, headers and body. In the desktop app the request goes through its
-                helper, so any server works. On the website it is sent from your browser, which works for APIs that
-                allow calls from other websites (CORS); “automatic” picks the helper when it is running.
+                {isWebBuild()
+                  ? 'Press Send to see the status, timing, headers and body. The request is sent from your browser, so it works for APIs that allow calls from other websites (CORS). The desktop app can reach any server.'
+                  : 'Press Send to see the status, timing, headers and body. In the desktop app the request goes through its helper, so any server works. In a browser it is sent from the page, which works for APIs that allow calls from other websites (CORS); “automatic” picks the helper when it is running.'}
               </p>
             </div>
           ) : responseTab === 'table' && responseJson !== undefined ? (

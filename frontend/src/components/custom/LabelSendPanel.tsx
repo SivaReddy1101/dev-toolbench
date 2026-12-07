@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Printer, RefreshCw } from 'lucide-react';
-import { BACKEND_URL, callBackend } from '../../utils/backend';
+import { BACKEND_URL, callBackend, isWebBuild } from '../../utils/backend';
 import { listZebraPrinters, sendToZebra, type ZebraDevice } from '../../utils/zebra-browser-print';
 import { listQzPrinters, sendToQz } from '../../utils/qz-tray';
 
@@ -14,16 +14,21 @@ interface Prefs {
   port: number;
 }
 
+/** Routes that need the desktop helper; the website doesn't offer them. */
+const DESKTOP_VIAS: Via[] = ['windows', 'network'];
+
 function loadPrefs(): Prefs {
+  const fallback: Via = isWebBuild() ? 'zebra' : 'windows';
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') as Partial<Prefs>;
+    const saved = p.via === 'windows' || p.via === 'network' || p.via === 'zebra' || p.via === 'qz' ? p.via : fallback;
     return {
-      via: p.via === 'network' || p.via === 'zebra' || p.via === 'qz' ? p.via : 'windows',
+      via: isWebBuild() && DESKTOP_VIAS.includes(saved) ? fallback : saved,
       host: typeof p.host === 'string' ? p.host : '',
       port: typeof p.port === 'number' ? p.port : 9100,
     };
   } catch {
-    return { via: 'windows', host: '', port: 9100 };
+    return { via: fallback, host: '', port: 9100 };
   }
 }
 
@@ -170,7 +175,7 @@ export function LabelSendPanel({ code, lang, labelCount, binary, onNotice }: Pro
   return (
     <div className="label-send">
       <div className="seg" role="radiogroup" aria-label="Send through">
-        {VIAS.map((v) => (
+        {VIAS.filter((v) => !isWebBuild() || !DESKTOP_VIAS.includes(v.id)).map((v) => (
           <button
             key={v.id}
             type="button"
