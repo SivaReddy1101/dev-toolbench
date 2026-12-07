@@ -6,7 +6,7 @@
  *  - every value of every select option must run without throwing.
  */
 import { describe, expect, it } from 'vitest';
-import { ALL_TOOLS } from './registry';
+import { FULL_TOOLS as ALL_TOOLS } from './all-tools';
 import { getDefaultOptions, type TextToolDefinition, type ToolOptionValues } from './types';
 
 const AWKWARD = [

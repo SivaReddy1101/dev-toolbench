@@ -100,6 +100,7 @@ export default function JsonTreeView() {
           <textarea
             className="code-textarea"
             value={input}
+            aria-label="JSON input"
             onChange={(e) => setInput(e.target.value)}
             placeholder="Paste JSON here..."
             spellCheck={false}

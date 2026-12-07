@@ -60,6 +60,7 @@ export default function JsonDiffView() {
           <textarea
             className="code-textarea"
             value={left}
+            aria-label="Original JSON"
             onChange={(e) => setLeft(e.target.value)}
             spellCheck={false}
           />
@@ -71,6 +72,7 @@ export default function JsonDiffView() {
           <textarea
             className="code-textarea"
             value={right}
+            aria-label="Changed JSON"
             onChange={(e) => setRight(e.target.value)}
             spellCheck={false}
           />

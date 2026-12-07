@@ -297,7 +297,8 @@ export function TextToolView({ tool }: TextToolViewProps) {
 
   const inputActions = (
     <div className="pane-actions">
-      <input ref={fileInputRef} type="file" className="sr-only" onChange={handleLoadFile} />
+      {/* Opened by the Load file button below, so it stays out of the tab order and away from screen readers. */}
+      <input ref={fileInputRef} type="file" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={handleLoadFile} />
       <button
         type="button"
         className="btn btn-ghost btn-sm"

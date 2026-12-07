@@ -56,11 +56,11 @@ export default function WifiQrView() {
         <section className="options-panel zpl-settings">
           <div className="zpl-setting-row">
             <span className="option-label">Network name (SSID)</span>
-            <input className="option-input" value={ssid} onChange={(e) => setSsid(e.target.value)} />
+            <input className="option-input" aria-label="Network name (SSID)" value={ssid} onChange={(e) => setSsid(e.target.value)} />
           </div>
           <div className="zpl-setting-row">
             <span className="option-label">Security</span>
-            <select className="option-input" value={security} onChange={(e) => setSecurity(e.target.value as Security)}>
+            <select className="option-input" aria-label="Security" value={security} onChange={(e) => setSecurity(e.target.value as Security)}>
               <option value="WPA">WPA / WPA2 (most networks)</option>
               <option value="SAE">WPA3 only</option>
               <option value="WEP">WEP (old)</option>
@@ -71,7 +71,7 @@ export default function WifiQrView() {
             <div className="zpl-setting-row">
               <span className="option-label">Password</span>
               <div className="zpl-size">
-                <input className="option-input" style={{ width: 220 }} type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" />
+                <input className="option-input" style={{ width: 220 }} type={show ? 'text' : 'password'} aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" />
                 <label className="zpl-inline">
                   <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> show
                 </label>
@@ -87,7 +87,7 @@ export default function WifiQrView() {
           <div className="zpl-setting-row">
             <span className="option-label">Size & colours</span>
             <div className="zpl-size">
-              <input className="option-input" type="number" min={128} max={2048} step={32} value={size} onChange={(e) => setSize(Math.max(128, Number(e.target.value) || 320))} />
+              <input className="option-input" aria-label="Size in pixels" type="number" min={128} max={2048} step={32} value={size} onChange={(e) => setSize(Math.max(128, Number(e.target.value) || 320))} />
               <span className="muted">px</span>
               <input type="color" className="bc-colour" value={fg} onChange={(e) => setFg(e.target.value)} aria-label="Foreground" />
               <input type="color" className="bc-colour" value={bg} onChange={(e) => setBg(e.target.value)} aria-label="Background" />

@@ -84,6 +84,7 @@ export default function QrGeneratorView() {
           <textarea
             className="code-textarea"
             value={text}
+            aria-label="URL or text"
             onChange={(e) => setText(e.target.value)}
             placeholder="Enter URL or text for QR code..."
           />

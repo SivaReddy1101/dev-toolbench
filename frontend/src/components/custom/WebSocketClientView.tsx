@@ -118,6 +118,7 @@ export default function WebSocketClientView() {
             className="option-input"
             style={{ flex: 1 }}
             value={url}
+            aria-label="Server URL"
             onChange={(e) => setUrl(e.target.value)}
             placeholder="ws://localhost:8080 or wss://..."
             disabled={status === 'connected' || status === 'connecting'}
@@ -168,6 +169,7 @@ export default function WebSocketClientView() {
           <textarea
             className="code-textarea"
             value={outgoing}
+            aria-label="Message to send"
             onChange={(e) => setOutgoing(e.target.value)}
             onKeyDown={(e) => {
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && status === 'connected') {

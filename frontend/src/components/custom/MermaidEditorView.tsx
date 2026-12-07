@@ -192,6 +192,8 @@ export default function MermaidEditorView() {
                 type="file"
                 accept=".mmd,.mermaid,.txt,.md"
                 className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
                 onChange={handleLoadFile}
               />
               <button
@@ -266,7 +268,10 @@ export default function MermaidEditorView() {
                 dangerouslySetInnerHTML={{ __html: svg }}
               />
             ) : (
-              <span className="muted-hint">Enter Mermaid syntax to render diagram...</span>
+              // The preview follows the diagram theme, not the app theme, so the hint picks its own readable grey.
+              <span className="muted-hint" style={{ color: theme === 'dark' ? '#9ca3af' : '#4b5563' }}>
+                Enter Mermaid syntax to render diagram...
+              </span>
             )}
           </div>
         </section>

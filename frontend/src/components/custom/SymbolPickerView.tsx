@@ -74,7 +74,7 @@ export default function SymbolPickerView() {
           {groups.length === 0 && <div className="search-empty">No symbol matches “{query}”.</div>}
           {groups.map((g) => (
             <section key={g.id} className="sym-group">
-              <h3 className="size-heading">{g.title}</h3>
+              <h2 className="size-heading">{g.title}</h2>
               <div className="sym-grid">
                 {g.symbols.map((s) => (
                   <button

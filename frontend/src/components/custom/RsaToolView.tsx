@@ -99,7 +99,7 @@ export default function RsaToolView() {
           {tab === 'generate' && (
             <div className="zpl-setting-row">
               <span className="option-label">Key size</span>
-              <select className="option-input" value={bits} onChange={(e) => setBits(Number(e.target.value) as 2048)}>
+              <select className="option-input" aria-label="Key size" value={bits} onChange={(e) => setBits(Number(e.target.value) as 2048)}>
                 <option value={2048}>2048 bits (standard)</option>
                 <option value={3072}>3072 bits</option>
                 <option value={4096}>4096 bits (slower)</option>
@@ -109,7 +109,7 @@ export default function RsaToolView() {
           {(tab === 'encrypt' || tab === 'decrypt') && (
             <div className="zpl-setting-row">
               <span className="option-label">Padding</span>
-              <select className="option-input" value={padding} onChange={(e) => setPadding(e.target.value as RsaPadding)}>
+              <select className="option-input" aria-label="Padding" value={padding} onChange={(e) => setPadding(e.target.value as RsaPadding)}>
                 <option value="oaep-sha256">OAEP with SHA-256 (recommended)</option>
                 <option value="oaep-sha1">OAEP with SHA-1 (OpenSSL default)</option>
                 <option value="pkcs1">PKCS#1 v1.5 (old systems)</option>

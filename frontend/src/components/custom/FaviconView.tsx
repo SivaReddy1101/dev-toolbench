@@ -148,7 +148,7 @@ export default function FaviconView() {
               </div>
               <div className="zpl-setting-row">
                 <span className="option-label">Font</span>
-                <select className="option-input" value={font} onChange={(e) => setFont(e.target.value)}>
+                <select className="option-input" aria-label="Font" value={font} onChange={(e) => setFont(e.target.value)}>
                   <option value="system-ui, sans-serif">Sans-serif</option>
                   <option value="Georgia, serif">Serif</option>
                   <option value="ui-monospace, Consolas, monospace">Monospace</option>
@@ -193,7 +193,7 @@ export default function FaviconView() {
           )}
           <div className="zpl-setting-row">
             <span className="option-label">App name (manifest)</span>
-            <input className="option-input" value={appName} onChange={(e) => setAppName(e.target.value)} />
+            <input className="option-input" aria-label="App name (manifest)" value={appName} onChange={(e) => setAppName(e.target.value)} />
           </div>
         </section>
         <section className="pane fav-preview">

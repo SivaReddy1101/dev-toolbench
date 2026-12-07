@@ -208,7 +208,7 @@ export default function BarcodeGeneratorView() {
             <div className="zpl-setting-row">
               <span className="option-label">{linear ? 'Module width' : 'Module size'}</span>
               <div className="zpl-size">
-                <input className="option-input" type="number" min={1} max={20} value={settings.scale} onChange={(e) => set({ scale: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
+                <input className="option-input" type="number" min={1} max={20} aria-label="Module size" value={settings.scale} onChange={(e) => set({ scale: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })} />
                 <span className="muted">× (pixels per bar/module)</span>
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function BarcodeGeneratorView() {
               <div className="zpl-setting-row">
                 <span className="option-label">Bar height</span>
                 <div className="zpl-size">
-                  <input className="option-input" type="number" min={2} max={200} value={settings.heightMm} onChange={(e) => set({ heightMm: Math.max(2, Number(e.target.value) || 2) })} />
+                  <input className="option-input" type="number" min={2} max={200} aria-label="Bar height (mm)" value={settings.heightMm} onChange={(e) => set({ heightMm: Math.max(2, Number(e.target.value) || 2) })} />
                   <span className="muted">mm (at 72 dpi)</span>
                 </div>
               </div>
@@ -236,7 +236,7 @@ export default function BarcodeGeneratorView() {
             </div>
             <div className="zpl-setting-row">
               <span className="option-label">Rotation</span>
-              <select className="option-input" value={settings.rotation} onChange={(e) => set({ rotation: e.target.value as Rotation })}>
+              <select className="option-input" aria-label="Rotation" value={settings.rotation} onChange={(e) => set({ rotation: e.target.value as Rotation })}>
                 <option value="N">0°</option>
                 <option value="R">90°</option>
                 <option value="I">180°</option>
@@ -261,7 +261,7 @@ export default function BarcodeGeneratorView() {
               <>
                 <div className="zpl-setting-row">
                   <span className="option-label">Human-readable text</span>
-                  <select className="option-input" value={settings.textPos} onChange={(e) => set({ textPos: e.target.value as TextPos })}>
+                  <select className="option-input" aria-label="Human-readable text position" value={settings.textPos} onChange={(e) => set({ textPos: e.target.value as TextPos })}>
                     <option value="below">Below the bars</option>
                     <option value="above">Above the bars</option>
                     <option value="none">None</option>
@@ -271,7 +271,7 @@ export default function BarcodeGeneratorView() {
                   <div className="zpl-setting-row">
                     <span className="option-label">Font</span>
                     <div className="zpl-size">
-                      <select className="option-input" value={settings.font} onChange={(e) => set({ font: e.target.value })}>
+                      <select className="option-input" aria-label="Font" value={settings.font} onChange={(e) => set({ font: e.target.value })}>
                         <option value="OCR-B">OCR-B</option>
                         <option value="OCR-A">OCR-A</option>
                       </select>
@@ -335,7 +335,7 @@ export default function BarcodeGeneratorView() {
           </p>
 
           <section className="zpl-help">
-            <h3 className="zpl-help-title">{type.name} fact sheet</h3>
+            <h2 className="zpl-help-title">{type.name} fact sheet</h2>
             <dl className="bc-facts">
               {facts
                 .filter(([, v]) => v)
@@ -350,7 +350,7 @@ export default function BarcodeGeneratorView() {
 
           {zpl && (
             <section className="zpl-help">
-              <h3 className="zpl-help-title">Print it on a Zebra printer (ZPL)</h3>
+              <h2 className="zpl-help-title">Print it on a Zebra printer (ZPL)</h2>
               <pre className="size-math">{zpl}</pre>
               <div className="zpl-toolbar" style={{ marginTop: 8 }}>
                 <CopyButton text={zpl} label="Copy ZPL" />

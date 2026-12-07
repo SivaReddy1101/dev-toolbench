@@ -60,7 +60,7 @@ function Stopwatch() {
 
   return (
     <section className="size-working timer-card">
-      <h3 className="size-heading">Stopwatch</h3>
+      <h2 className="size-heading">Stopwatch</h2>
       <div className="timer-display">{fmt(elapsed)}</div>
       <div className="zpl-toolbar timer-buttons">
         <button type="button" className="btn btn-primary" onClick={toggle}>
@@ -117,8 +117,9 @@ function Countdown() {
         setRemaining(0);
         setRunning(false);
         beep();
+        const title = document.title;
         document.title = '⏰ Time is up';
-        window.setTimeout(() => (document.title = 'Dev Toolbench'), 5000);
+        window.setTimeout(() => (document.title = title), 5000);
       } else setRemaining(left);
     }, 50);
     return () => window.clearInterval(id);
@@ -134,7 +135,7 @@ function Countdown() {
 
   return (
     <section className="size-working timer-card">
-      <h3 className="size-heading">Countdown timer</h3>
+      <h2 className="size-heading">Countdown timer</h2>
       <div className={`timer-display ${remaining === 0 ? 'timer-done' : ''}`}>{remaining === null ? fmt((minutes * 60 + seconds) * 1000, false) : fmt(remaining, false)}</div>
       {!running && (
         <div className="zpl-size timer-inputs">

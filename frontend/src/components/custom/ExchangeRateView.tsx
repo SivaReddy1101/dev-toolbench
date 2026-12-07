@@ -101,7 +101,7 @@ export default function ExchangeRateView() {
         <div className="zpl-setting-row">
           <span className="option-label">Rate (1 {from} = ? {to})</span>
           <div className="zpl-size">
-            <input className="option-input" style={{ maxWidth: 180 }} inputMode="decimal" placeholder={auto ? auto.toPrecision(6) : 'type a rate'} value={manual} onChange={(e) => setManual(e.target.value)} />
+            <input className="option-input" style={{ maxWidth: 180 }} inputMode="decimal" aria-label="Exchange rate" placeholder={auto ? auto.toPrecision(6) : 'type a rate'} value={manual} onChange={(e) => setManual(e.target.value)} />
             <span className="muted">{manual.trim() ? 'your own rate' : auto ? 'from ECB rates; type to override' : 'no rate yet: fetch rates or type one'}</span>
           </div>
         </div>

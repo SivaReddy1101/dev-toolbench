@@ -73,6 +73,7 @@ export default function ListComparerView() {
           <textarea
             className="code-textarea"
             value={listA}
+            aria-label="List A"
             onChange={(e) => setListA(e.target.value)}
             spellCheck={false}
           />
@@ -84,6 +85,7 @@ export default function ListComparerView() {
           <textarea
             className="code-textarea"
             value={listB}
+            aria-label="List B"
             onChange={(e) => setListB(e.target.value)}
             spellCheck={false}
           />
@@ -95,19 +97,19 @@ export default function ListComparerView() {
           <div className="pane-header">
             <span className="pane-title">In A only ({comparison.onlyA.length})</span>
           </div>
-          <textarea className="code-textarea" readOnly value={comparison.onlyA.join('\n')} />
+          <textarea className="code-textarea" aria-label="In A only" readOnly value={comparison.onlyA.join('\n')} />
         </section>
         <section className="pane">
           <div className="pane-header">
             <span className="pane-title">In Both ({comparison.both.length})</span>
           </div>
-          <textarea className="code-textarea" readOnly value={comparison.both.join('\n')} />
+          <textarea className="code-textarea" aria-label="In both" readOnly value={comparison.both.join('\n')} />
         </section>
         <section className="pane">
           <div className="pane-header">
             <span className="pane-title">In B only ({comparison.onlyB.length})</span>
           </div>
-          <textarea className="code-textarea" readOnly value={comparison.onlyB.join('\n')} />
+          <textarea className="code-textarea" aria-label="In B only" readOnly value={comparison.onlyB.join('\n')} />
         </section>
       </div>
     </div>

@@ -126,7 +126,7 @@ export function JsonTable({ data, initialPath }: { data: Json; initialPath?: str
           {shown.length}
           {shown.length !== rows.length ? ` of ${rows.length}` : ''} row{rows.length === 1 ? '' : 's'} · {columns.length} column{columns.length === 1 ? '' : 's'}
         </span>
-        <input className="option-input jt-filter" type="search" placeholder="Filter rows" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className="option-input jt-filter" type="search" aria-label="Filter rows" placeholder="Filter rows" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <label className="zpl-inline" title="Show nested fields as their own columns (address.city)">
           <input type="checkbox" checked={flatten} onChange={(e) => setFlatten(e.target.checked)} /> flatten
         </label>

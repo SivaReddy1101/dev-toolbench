@@ -445,6 +445,7 @@ export default function RegexReplaceGenView() {
             className="code-textarea"
             style={{ minHeight: 130 }}
             value={testText}
+            aria-label="Lines to test"
             onChange={(e) => setTestText(e.target.value)}
             onKeyDown={(e) => handleTextareaTab(e, testText, setTestText)}
             placeholder="Paste lines to test the generated Find & Replace..."
@@ -469,6 +470,7 @@ export default function RegexReplaceGenView() {
             className="code-textarea"
             style={{ minHeight: 130 }}
             value={testResult.output}
+            aria-label="Transformed output"
             readOnly
             spellCheck={false}
           />

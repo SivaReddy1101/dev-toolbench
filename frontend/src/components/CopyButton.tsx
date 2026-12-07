@@ -9,6 +9,9 @@ export function CopyButton({ text, label = 'Copy', primary = false }: { text: st
       type="button"
       className={`btn btn-sm ${primary ? 'btn-primary' : 'btn-ghost'}`}
       disabled={!text}
+      // Some screens pass an empty label for an icon-only button; it still needs a name for screen readers.
+      aria-label={label ? undefined : copied ? 'Copied' : 'Copy'}
+      title={label ? undefined : 'Copy'}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -20,7 +23,7 @@ export function CopyButton({ text, label = 'Copy', primary = false }: { text: st
       }}
     >
       {copied ? <Check size={14} /> : <Copy size={14} />}
-      <span>{copied ? 'Copied' : label}</span>
+      {label && <span>{copied ? 'Copied' : label}</span>}
     </button>
   );
 }

@@ -127,9 +127,9 @@ export default function HostsEditorView() {
                 return (
                   <tr key={i} className={l.enabled ? '' : 'hosts-off'}>
                     <td><input type="checkbox" checked={l.enabled} onChange={(e) => update(i, { enabled: e.target.checked })} aria-label="Enabled" /></td>
-                    <td><input className="option-input" value={l.ip} onChange={(e) => update(i, { ip: e.target.value.trim() })} aria-invalid={!!err} title={err} /></td>
-                    <td><input className="option-input" value={l.hosts} onChange={(e) => update(i, { hosts: e.target.value })} aria-invalid={!!err} title={err} /></td>
-                    <td><input className="option-input" value={l.comment} onChange={(e) => update(i, { comment: e.target.value })} /></td>
+                    <td><input className="option-input" aria-label={`IP address, line ${i + 1}`} value={l.ip} onChange={(e) => update(i, { ip: e.target.value.trim() })} aria-invalid={!!err} title={err} /></td>
+                    <td><input className="option-input" aria-label={`Host names, line ${i + 1}`} value={l.hosts} onChange={(e) => update(i, { hosts: e.target.value })} aria-invalid={!!err} title={err} /></td>
+                    <td><input className="option-input" aria-label={`Comment, line ${i + 1}`} value={l.comment} onChange={(e) => update(i, { comment: e.target.value })} /></td>
                     <td>
                       <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Remove line" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>
                         <Trash2 size={14} />

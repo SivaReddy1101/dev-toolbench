@@ -45,6 +45,7 @@ export default function TextDiffView() {
           <textarea
             className="code-textarea"
             value={left}
+            aria-label="Original text"
             onChange={(e) => setLeft(e.target.value)}
             placeholder="Original text..."
             spellCheck={false}
@@ -57,6 +58,7 @@ export default function TextDiffView() {
           <textarea
             className="code-textarea"
             value={right}
+            aria-label="Changed text"
             onChange={(e) => setRight(e.target.value)}
             placeholder="Modified text..."
             spellCheck={false}

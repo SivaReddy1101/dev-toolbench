@@ -87,6 +87,7 @@ export default function ColourBlindnessView() {
             className="code-textarea"
             rows={3}
             value={paste}
+            aria-label="Colours to simulate"
             onChange={(e) => setPaste(e.target.value)}
             placeholder="#e74c3c, rgb(46 204 113), hsl(204 70% 53%), gold"
             spellCheck={false}

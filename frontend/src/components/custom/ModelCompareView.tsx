@@ -54,8 +54,9 @@ export default function ModelCompareView() {
       </button>
     </th>
   );
+  const NUM_LABELS = { context: 'Context window', maxOutput: 'Max output tokens', inputPer1M: 'Input price per 1M tokens', outputPer1M: 'Output price per 1M tokens' };
   const num = (i: number, key: 'context' | 'maxOutput' | 'inputPer1M' | 'outputPer1M', value: number, step = 'any') => (
-    <input className="option-input mc-num" type="number" min={0} step={step} value={value} onChange={(e) => update(i, { [key]: Number(e.target.value) } as Partial<AiModel>)} />
+    <input className="option-input mc-num" type="number" min={0} step={step} value={value} aria-label={`${NUM_LABELS[key]}, ${models[i]?.name || `row ${i + 1}`}`} onChange={(e) => update(i, { [key]: Number(e.target.value) } as Partial<AiModel>)} />
   );
 
   const csv = ['provider,name,context,max_output,input_per_1m,output_per_1m,vision,notes', ...models.map((m) => [m.provider, m.name, m.context, m.maxOutput, m.inputPer1M, m.outputPer1M, m.vision, `"${m.notes.replace(/"/g, '""')}"`].join(','))].join('\n');
@@ -63,10 +64,10 @@ export default function ModelCompareView() {
   return (
     <div className="tool-view">
       <section className="options-panel cmd-toolbar">
-        <label className="zpl-inline">Input tokens <input className="option-input mc-num" type="number" min={0} value={inTok} onChange={(e) => setInTok(Number(e.target.value))} /></label>
-        <label className="zpl-inline">Output tokens <input className="option-input mc-num" type="number" min={0} value={outTok} onChange={(e) => setOutTok(Number(e.target.value))} /></label>
-        <label className="zpl-inline">× calls <input className="option-input mc-num" type="number" min={1} value={calls} onChange={(e) => setCalls(Number(e.target.value))} /></label>
-        <input className="option-input" style={{ maxWidth: 200 }} type="search" placeholder="Filter models" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <label className="zpl-inline">Input tokens <input className="option-input mc-num" type="number" min={0} aria-label="Input tokens" value={inTok} onChange={(e) => setInTok(Number(e.target.value))} /></label>
+        <label className="zpl-inline">Output tokens <input className="option-input mc-num" type="number" min={0} aria-label="Output tokens" value={outTok} onChange={(e) => setOutTok(Number(e.target.value))} /></label>
+        <label className="zpl-inline">× calls <input className="option-input mc-num" type="number" min={1} aria-label="Number of calls" value={calls} onChange={(e) => setCalls(Number(e.target.value))} /></label>
+        <input className="option-input" style={{ maxWidth: 200 }} type="search" aria-label="Filter models" placeholder="Filter models" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <span style={{ flex: 1 }} />
         <CopyButton text={csv} label="Copy CSV" />
         <CopyButton text={JSON.stringify(models, null, 2)} label="Copy JSON" />
@@ -93,8 +94,8 @@ export default function ModelCompareView() {
           <tbody>
             {rows.map(({ m, i }) => (
               <tr key={i}>
-                <td><input className="option-input" value={m.provider} onChange={(e) => update(i, { provider: e.target.value })} /></td>
-                <td><input className="option-input" value={m.name} onChange={(e) => update(i, { name: e.target.value })} /></td>
+                <td><input className="option-input" aria-label={`Provider, row ${i + 1}`} value={m.provider} onChange={(e) => update(i, { provider: e.target.value })} /></td>
+                <td><input className="option-input" aria-label={`Model name, row ${i + 1}`} value={m.name} onChange={(e) => update(i, { name: e.target.value })} /></td>
                 <td title={fmtTokens(m.context)}>{num(i, 'context', m.context, '1000')}</td>
                 <td title={fmtTokens(m.maxOutput)}>{num(i, 'maxOutput', m.maxOutput, '1000')}</td>
                 <td>{num(i, 'inputPer1M', m.inputPer1M)}</td>
@@ -104,7 +105,7 @@ export default function ModelCompareView() {
                   {inTok > m.context && <div className="inline-error" style={{ fontSize: 11 }}>input exceeds context</div>}
                 </td>
                 <td><input type="checkbox" checked={m.vision} onChange={(e) => update(i, { vision: e.target.checked })} aria-label="Accepts images" /></td>
-                <td><input className="option-input" value={m.notes} onChange={(e) => update(i, { notes: e.target.value })} /></td>
+                <td><input className="option-input" aria-label={`Notes, ${m.name || `row ${i + 1}`}`} value={m.notes} onChange={(e) => update(i, { notes: e.target.value })} /></td>
                 <td>
                   <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Remove model" onClick={() => setModels((ms) => ms.filter((_, j) => j !== i))}>
                     <Trash2 size={14} />

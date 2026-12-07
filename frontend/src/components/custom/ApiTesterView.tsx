@@ -181,6 +181,7 @@ export default function ApiTesterView() {
             className="option-input"
             style={{ flex: 1, minWidth: '180px' }}
             value={url}
+            aria-label="Request URL"
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://api.example.com/endpoint"
             onKeyDown={(e) => {
@@ -255,6 +256,7 @@ export default function ApiTesterView() {
               className="code-textarea"
               style={{ minHeight: '120px' }}
               value={headersJson}
+              aria-label="Headers (JSON)"
               onChange={(e) => setHeadersJson(e.target.value)}
               spellCheck={false}
               placeholder='{"Authorization": "Bearer ..."}'
@@ -272,6 +274,7 @@ export default function ApiTesterView() {
               className="code-textarea"
               style={{ minHeight: '120px' }}
               value={body}
+              aria-label="Request body"
               onChange={(e) => setBody(e.target.value)}
               disabled={method === 'GET' || method === 'HEAD'}
               spellCheck={false}

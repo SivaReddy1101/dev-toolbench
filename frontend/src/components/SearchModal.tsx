@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { searchTools } from '../tools/registry';
+import { useDialog } from '../utils/useDialog';
 
 interface SearchModalProps {
   open: boolean;
@@ -12,6 +13,8 @@ export function SearchModal({ open, onClose, onSelectTool }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useDialog(open, boxRef, onClose);
 
   const results = useMemo(() => searchTools(query), [query]);
 
@@ -30,10 +33,7 @@ export function SearchModal({ open, onClose, onSelectTool }: SearchModalProps) {
   if (!open) return null;
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-    } else if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((i) => (results.length > 0 ? (i + 1) % results.length : 0));
     } else if (e.key === 'ArrowUp') {
@@ -49,8 +49,8 @@ export function SearchModal({ open, onClose, onSelectTool }: SearchModalProps) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Search tools">
-      <div className="search-modal" onClick={(e) => e.stopPropagation()} onKeyDown={handleKeyDown}>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div ref={boxRef} className="search-modal" role="dialog" aria-modal="true" aria-label="Search tools" onClick={(e) => e.stopPropagation()} onKeyDown={handleKeyDown}>
         <div className="search-input-row">
           <Search size={18} className="search-icon" />
           <input

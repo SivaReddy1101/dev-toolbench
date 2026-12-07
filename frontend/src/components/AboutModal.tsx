@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { ExternalLink, Globe, Linkedin, ShieldCheck, WifiOff, X, Zap } from 'lucide-react';
 import licences from '../data/licences.json';
 import { BRAND } from '../brand';
+import { useDialog } from '../utils/useDialog';
 
 interface AboutModalProps {
   open: boolean;
@@ -9,11 +11,13 @@ interface AboutModalProps {
 }
 
 export function AboutModal({ open, toolCount, onClose }: AboutModalProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  useDialog(open, boxRef, onClose);
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`About ${BRAND.product}`}>
-      <div className="search-modal about-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div ref={boxRef} className="search-modal about-modal" role="dialog" aria-modal="true" aria-label={`About ${BRAND.product}`} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="search-input-row">
           <strong style={{ flex: 1 }}>About</strong>
           <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close about">

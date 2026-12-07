@@ -1,8 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Info, LayoutGrid, Menu, Moon, Search, Star, Sun } from 'lucide-react';
-import { ALL_TOOLS, getToolById, getToolSections } from './tools/registry';
+import { ALL_TOOLS, getToolById, getToolSections, loadTool } from './tools/registry';
 import { categoryStyle, getCategoryMeta } from './tools/categories';
-import type { CustomToolDefinition, ToolDefinition } from './tools/types';
+import type { CustomToolDefinition, ToolDefinition, ToolSummary } from './tools/types';
 import {
   loadFavourites,
   loadRecent,
@@ -84,6 +84,49 @@ function ThemeToggle() {
   );
 }
 
+/** Loads the open tool's code (the catalogue only has its name and description), then shows it. */
+function LoadedToolView({ summary }: { summary: ToolSummary }) {
+  const [state, setState] = useState<{ tool: ToolDefinition } | { error: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setState(null);
+    loadTool(summary.id).then(
+      (tool) => live && setState({ tool }),
+      (e: unknown) => live && setState({ error: e instanceof Error ? e.message : String(e) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [summary.id, attempt]);
+
+  if (!state) {
+    return (
+      <div className="loading-state" role="status" aria-live="polite">
+        Loading {summary.name}…
+      </div>
+    );
+  }
+  if ('error' in state) {
+    return (
+      <div className="inline-error" role="alert">
+        {summary.name} could not be loaded ({state.error}). Check your connection and{' '}
+        <button type="button" className="btn btn-sm" onClick={() => setAttempt((n) => n + 1)}>
+          try again
+        </button>
+      </div>
+    );
+  }
+  const tool = state.tool;
+  return tool.kind === 'text' ? (
+    <ToolErrorBoundary key={tool.id} toolName={tool.name}>
+      <TextToolView tool={tool} />
+    </ToolErrorBoundary>
+  ) : (
+    <CustomToolView tool={tool} />
+  );
+}
+
 function CustomToolView({ tool }: { tool: CustomToolDefinition }) {
   const LazyComponent = useMemo(() => lazy(tool.component), [tool]);
   return (
@@ -123,7 +166,7 @@ export function App() {
     () =>
       favouriteIds
         .map((id) => getToolById(id))
-        .filter((t): t is ToolDefinition => t !== undefined),
+        .filter((t): t is ToolSummary => t !== undefined),
     [favouriteIds],
   );
 
@@ -131,7 +174,7 @@ export function App() {
     () =>
       recentIds
         .map((id) => getToolById(id))
-        .filter((t): t is ToolDefinition => t !== undefined),
+        .filter((t): t is ToolSummary => t !== undefined),
     [recentIds],
   );
 
@@ -197,8 +240,29 @@ export function App() {
 
   const isFavourite = activeTool ? favouriteIds.includes(activeTool.id) : false;
 
+  // Each page gets its own title (WCAG 2.4.2), so tabs, history and screen readers say where you are.
+  useEffect(() => {
+    const site = `${BRAND.product} · ${BRAND.studio}`;
+    document.title = activeTool
+      ? `${activeTool.name} · ${site}`
+      : allPage
+        ? `${allPage.cat ? `${allPage.cat} tools` : 'All tools'} · ${site}`
+        : site;
+  }, [activeTool, allPage]);
+
   return (
     <div className="app-shell">
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(e) => {
+          // A plain #main-content link would change the hash, which this app uses for routing.
+          e.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
       <header className="topbar">
         <div className="topbar-left">
           <button
@@ -207,6 +271,7 @@ export function App() {
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Menu"
             aria-expanded={menuOpen}
+            aria-controls="tool-nav"
           >
             <Menu size={18} />
           </button>
@@ -277,7 +342,7 @@ export function App() {
           onCloseMobile={() => setMenuOpen(false)}
         />
 
-        <main className="main-content">
+        <main id="main-content" className="main-content" tabIndex={-1}>
           {activeTool ? (
             <div className="tool-container">
               <div className="tool-header">
@@ -326,11 +391,7 @@ export function App() {
                 </button>
               </div>
 
-              {activeTool.kind === 'text' ? (
-                <ToolErrorBoundary key={activeTool.id} toolName={activeTool.name}><TextToolView tool={activeTool} /></ToolErrorBoundary>
-              ) : (
-                <CustomToolView tool={activeTool} />
-              )}
+              <LoadedToolView key={activeTool.id} summary={activeTool} />
             </div>
           ) : (
             allPage ? (

@@ -531,7 +531,7 @@ export default function ZplPreviewerView() {
           <section className="options-panel zpl-settings" aria-label="Label settings">
             <div className="zpl-setting-row">
               <span className="option-label">Print density</span>
-              <select className="option-input" value={settings.dpmm} onChange={(e) => update({ dpmm: Number(e.target.value) })}>
+              <select className="option-input" aria-label="Print density" value={settings.dpmm} onChange={(e) => update({ dpmm: Number(e.target.value) })}>
                 <option value={6}>6 dpmm (152 dpi)</option>
                 <option value={8}>8 dpmm (203 dpi)</option>
                 <option value={12}>12 dpmm (300 dpi)</option>
@@ -540,7 +540,7 @@ export default function ZplPreviewerView() {
             </div>
             <div className="zpl-setting-row">
               <span className="option-label">Print quality</span>
-              <select className="option-input" value={settings.quality} onChange={(e) => update({ quality: e.target.value as Quality })}>
+              <select className="option-input" aria-label="Print quality" value={settings.quality} onChange={(e) => update({ quality: e.target.value as Quality })}>
                 <option value="grayscale">Grayscale (smooth)</option>
                 <option value="bitonal">Black & white (like the printer)</option>
               </select>
@@ -652,7 +652,7 @@ export default function ZplPreviewerView() {
             </div>
             {helpTab === 'intro' ? (
               <div className="zpl-intro">
-                <h3 className="zpl-help-title">{INTROS[lang].title}</h3>
+                <h2 className="zpl-help-title">{INTROS[lang].title}</h2>
                 <p>{INTROS[lang].summary}</p>
                 {INTROS[lang].sections.map((s) => (
                   <p key={s.heading}>
@@ -695,10 +695,10 @@ export default function ZplPreviewerView() {
               </div>
             ) : helpDoc ? (
               <>
-                <h3 className="zpl-help-title">
+                <h2 className="zpl-help-title">
                   <code>{helpDoc.code}</code> {helpDoc.name}
                   {helpDoc.previewed === false && <span className="badge badge-warn">not drawn in preview</span>}
-                </h3>
+                </h2>
                 <p>{helpDoc.description}</p>
                 {helpDoc.params && helpDoc.params.length > 0 && (
                   <ol className="zpl-help-params">
@@ -807,9 +807,9 @@ export default function ZplPreviewerView() {
           />
 
           <section className="zpl-help zpl-convert">
-            <h3 className="zpl-help-title">
+            <h2 className="zpl-help-title">
               <ArrowRightLeft size={14} /> Convert to another language
-            </h3>
+            </h2>
             <p className="muted" style={{ fontSize: 12.5 }}>
               Your {langInfo.name} stays as it is; conversion only happens when you ask for it here.
             </p>
@@ -842,7 +842,7 @@ export default function ZplPreviewerView() {
           </section>
 
           <section className={`zpl-lint ${warnings.length ? 'zpl-lint-warn' : ''}`}>
-            <h3 className="zpl-help-title">Linter warnings ({warnings.length})</h3>
+            <h2 className="zpl-help-title">Linter warnings ({warnings.length})</h2>
             {warnings.length === 0 && infos.length === 0 && <p className="muted">None</p>}
             <ul>
               {warnings.map((w, i) => (

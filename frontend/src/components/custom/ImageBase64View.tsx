@@ -60,6 +60,7 @@ export default function ImageBase64View() {
             <span className="pane-title">Base64 / Data URL</span>
           </div>
           <textarea
+            aria-label="Base64 or data URL"
             className="code-textarea"
             value={dataUrl}
             onChange={(e) => setDataUrl(e.target.value)}

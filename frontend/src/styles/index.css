@@ -16,7 +16,7 @@
   --border-strong: #353948;
   --text: #e8e9ee;
   --text-muted: #9097a7;
-  --text-faint: #646b7b;
+  --text-faint: #868d9e; /* 4.6:1 or more on every dark surface (WCAG AA) */
   --accent: #7c8cff;
   --accent-hover: #6a7bff;
   --accent-text: #0c0e1a;
@@ -48,7 +48,7 @@
   --border-strong: #cdd1da;
   --text: #15171c;
   --text-muted: #5b6272;
-  --text-faint: #8b91a0;
+  --text-faint: #626877; /* 4.7:1 or more on every light surface (WCAG AA) */
   --accent: #4f5bd5;
   --accent-hover: #4350c4;
   --accent-text: #ffffff;
@@ -57,7 +57,7 @@
   --danger-bg: rgba(220, 38, 38, 0.06);
   --danger-border: rgba(220, 38, 38, 0.3);
   --danger-text: #b91c1c;
-  --success: #16a34a;
+  --success: #15803d; /* 4.5:1 on white for text */
   --warn: #b45309;
   --fav: #d97706;
   --scroll-thumb: #d3d6de;
@@ -111,6 +111,48 @@ pre,
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* Keyboard users can jump past the header and sidebar (WCAG 2.4.1). Hidden until focused. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* "Open file" buttons are labels round a visually hidden file input: show the focus ring on the label. */
+label:has(> input.sr-only:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The main area takes focus from the skip link; an outline round the whole page would only distract. */
+.main-content:focus {
+  outline: none;
+}
+
+/* People who ask their system for less motion get no animations or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- Scrollbars: thin, themed, everywhere ---------- */
@@ -1163,7 +1205,7 @@ textarea.option-input {
   background: var(--bg-subtle);
 }
 
-.reference-card h3 {
+.reference-card h2 {
   margin: 0 0 8px;
   font-size: 13px;
   font-weight: 650;
@@ -2317,7 +2359,7 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appe
 .kb-key, .kb-gap { height: 34px; flex-shrink: 0; }
 .kb-key { display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-muted); user-select: none; white-space: nowrap; padding: 0 4px; }
 .kb-key.is-tested, .kb-legend.is-tested { background: color-mix(in srgb, #22c55e 22%, var(--bg-subtle)); border-color: #22c55e; color: var(--text); }
-.kb-key.is-down, .kb-legend.is-down { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kb-key.is-down, .kb-legend.is-down { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .kb-legend { padding: 0 5px; border-radius: 4px; border: 1px solid; }
 .mouse-pad { position: relative; height: 320px; border-radius: 14px; border: 1px dashed var(--border-strong); background: var(--bg-elevated); display: grid; place-items: center; user-select: none; overflow: hidden; cursor: crosshair; }
 .mouse-trail { position: absolute; inset: 0; pointer-events: none; }
@@ -2733,7 +2775,7 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appe
 .gx-dirs { display: grid; grid-template-columns: repeat(3, 28px); gap: 4px; }
 .gx-dir { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
 .gx-dir:hover { color: var(--text); background: var(--bg-hover); }
-.gx-dir.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.gx-dir.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .gx-centres { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .gx-paste { display: flex; gap: 6px; }
 .gx-paste .option-input { flex: 1; min-width: 0; }

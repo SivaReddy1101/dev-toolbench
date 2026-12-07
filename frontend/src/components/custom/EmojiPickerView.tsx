@@ -115,7 +115,7 @@ export default function EmojiPickerView() {
           {groups.length > 0 && !visible.length && <div className="search-empty">No emoji matches “{query}”.</div>}
           {visible.map((g) => (
             <section key={g.slug} className="sym-group">
-              <h3 className="size-heading">{g.name}</h3>
+              <h2 className="size-heading">{g.name}</h2>
               <div className="emoji-grid">
                 {g.emojis.map((e) => (
                   <button key={e.slug} type="button" className="emoji-cell" title={e.name} aria-label={e.name} onClick={() => pick(e)}>

@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "dev:web": "vite --mode web",
-    "build": "tsc -b && vite build",
-    "build:web": "tsc -b && vite build --mode web",
+    "catalogue": "vitest run src/tools/catalogue.test.ts -u",
+    "build": "npm run catalogue && tsc -b && vite build",
+    "build:web": "npm run catalogue && tsc -b && vite build --mode web",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

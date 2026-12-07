@@ -105,6 +105,7 @@ export default function RegexTesterView() {
             <span className="pane-info">{result.matches.length} match(es)</span>
           </div>
           <textarea
+            aria-label="Test string"
             className="code-textarea"
             value={testText}
             onChange={(e) => setTestText(e.target.value)}

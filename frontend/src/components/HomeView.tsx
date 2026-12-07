@@ -4,13 +4,13 @@ import { ToolCard, toolMatches } from './ToolCard';
 import type { SectionGroup } from '../tools/registry';
 import { getToolById } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
-import type { ToolDefinition } from '../tools/types';
+import type { ToolSummary } from '../tools/types';
 import { BRAND } from '../brand';
 
 interface HomeViewProps {
   sections: SectionGroup[];
-  favourites: ToolDefinition[];
-  recent: ToolDefinition[];
+  favourites: ToolSummary[];
+  recent: ToolSummary[];
   onSelectTool: (id: string) => void;
   /** Opens the All tools page, optionally on one category. */
   onOpenAll: (category?: string) => void;
@@ -157,7 +157,7 @@ export function HomeView({ sections, favourites, recent, onSelectTool, onOpenAll
   );
 }
 
-function MiniTool({ tool, onSelect }: { tool: ToolDefinition; onSelect: (id: string) => void }) {
+function MiniTool({ tool, onSelect }: { tool: ToolSummary; onSelect: (id: string) => void }) {
   const Icon = getCategoryMeta(tool.category).icon;
   return (
     <button type="button" className="mini-tool" style={categoryStyle(tool.category)} onClick={() => onSelect(tool.id)}>

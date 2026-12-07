@@ -404,6 +404,7 @@ export default function JwtToolkitView() {
               <textarea
                 className="code-textarea"
                 value={payloadText}
+                aria-label="Payload (JSON)"
                 onChange={(e) => setPayloadText(e.target.value)}
                 spellCheck={false}
               />
@@ -439,6 +440,7 @@ export default function JwtToolkitView() {
               <textarea
                 className="code-textarea"
                 value={signedToken}
+                aria-label="Signed JWT"
                 readOnly
                 placeholder="Click Sign JWT to generate a token..."
                 spellCheck={false}

@@ -26,7 +26,7 @@ export function ReferencePanel({ sections }: { sections: ReferenceSection[] }) {
         <div className="reference-grid">
           {sections.map((section) => (
             <div key={section.title} className="reference-card">
-              <h3>{section.title}</h3>
+              <h2>{section.title}</h2>
               <table className="reference-table">
                 {section.columns && (
                   <thead>

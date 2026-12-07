@@ -148,6 +148,18 @@ export interface CustomToolDefinition {
 
 export type ToolDefinition = TextToolDefinition | CustomToolDefinition;
 
+/** What lists and search need before a tool is opened (from the generated catalogue). */
+export interface ToolSummary {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  keywords: string[];
+  kind: ToolDefinition['kind'];
+  /** Module path of the full definition, e.g. "./json/json-formatter.ts". */
+  path: string;
+}
+
 export function getDefaultOptions(tool: ToolDefinition): ToolOptionValues {
   const defaults: ToolOptionValues = {};
   for (const opt of tool.options) {

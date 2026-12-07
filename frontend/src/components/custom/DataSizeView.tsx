@@ -53,7 +53,7 @@ function Working({ value, unit }: { value: number; unit: SizeUnit }) {
 
   return (
     <section className="size-working">
-      <h3 className="size-heading">How it’s calculated</h3>
+      <h2 className="size-heading">How it’s calculated</h2>
       <ol className="size-steps">
         {steps.map((s) => (
           <li key={s.label}>

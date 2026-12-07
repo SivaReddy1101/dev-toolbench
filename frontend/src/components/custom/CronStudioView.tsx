@@ -115,7 +115,7 @@ export default function CronStudioView() {
             <div className="zpl-setting-row">
               <span className="option-label">Every</span>
               <div className="zpl-size">
-                <input className="option-input" type="number" min={1} max={freq === 'minutes' ? 59 : 23} value={every} onChange={(e) => applyBuilder({ every: Math.max(1, Number(e.target.value) || 1) })} style={{ maxWidth: 90 }} />
+                <input className="option-input" type="number" min={1} max={freq === 'minutes' ? 59 : 23} aria-label="Every" value={every} onChange={(e) => applyBuilder({ every: Math.max(1, Number(e.target.value) || 1) })} style={{ maxWidth: 90 }} />
                 <span className="muted">{freq}</span>
               </div>
             </div>
@@ -123,13 +123,13 @@ export default function CronStudioView() {
           {freq === 'hours' && (
             <div className="zpl-setting-row">
               <span className="option-label">At minute</span>
-              <input className="option-input" type="number" min={0} max={59} value={Number(time.split(':')[1])} onChange={(e) => applyBuilder({ time: `${time.split(':')[0]}:${String(Math.min(59, Math.max(0, Number(e.target.value) || 0))).padStart(2, '0')}` })} style={{ maxWidth: 90 }} />
+              <input className="option-input" type="number" min={0} max={59} aria-label="At minute" value={Number(time.split(':')[1])} onChange={(e) => applyBuilder({ time: `${time.split(':')[0]}:${String(Math.min(59, Math.max(0, Number(e.target.value) || 0))).padStart(2, '0')}` })} style={{ maxWidth: 90 }} />
             </div>
           )}
           {showTime && (
             <div className="zpl-setting-row">
               <span className="option-label">At</span>
-              <input className="option-input" type="time" value={time} onChange={(e) => e.target.value && applyBuilder({ time: e.target.value })} style={{ maxWidth: 140 }} />
+              <input className="option-input" type="time" aria-label="Time of day" value={time} onChange={(e) => e.target.value && applyBuilder({ time: e.target.value })} style={{ maxWidth: 140 }} />
             </div>
           )}
           {freq === 'weekly' && (
@@ -147,13 +147,13 @@ export default function CronStudioView() {
           {(freq === 'monthly' || freq === 'yearly') && (
             <div className="zpl-setting-row">
               <span className="option-label">Day of month</span>
-              <input className="option-input" type="number" min={1} max={31} value={dom} onChange={(e) => applyBuilder({ dom: Math.min(31, Math.max(1, Number(e.target.value) || 1)) })} style={{ maxWidth: 90 }} />
+              <input className="option-input" type="number" min={1} max={31} aria-label="Day of month" value={dom} onChange={(e) => applyBuilder({ dom: Math.min(31, Math.max(1, Number(e.target.value) || 1)) })} style={{ maxWidth: 90 }} />
             </div>
           )}
           {freq === 'yearly' && (
             <div className="zpl-setting-row">
               <span className="option-label">Month</span>
-              <select className="option-input" value={month} onChange={(e) => applyBuilder({ month: Number(e.target.value) })} style={{ maxWidth: 160 }}>
+              <select className="option-input" aria-label="Month" value={month} onChange={(e) => applyBuilder({ month: Number(e.target.value) })} style={{ maxWidth: 160 }}>
                 {Array.from({ length: 12 }, (_, i) => (
                   <option key={i} value={i + 1}>{new Date(2000, i, 1).toLocaleString(undefined, { month: 'long' })}</option>
                 ))}
@@ -162,13 +162,13 @@ export default function CronStudioView() {
           )}
           <div className="zpl-setting-row">
             <span className="option-label">Time zone for next runs</span>
-            <select className="option-input" value={tz} onChange={(e) => setTz(e.target.value)} style={{ maxWidth: 220 }}>
+            <select className="option-input" aria-label="Time zone for next runs" value={tz} onChange={(e) => setTz(e.target.value)} style={{ maxWidth: 220 }}>
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
           <div className="zpl-setting-row">
             <span className="option-label">Command (for crontab)</span>
-            <input className="option-input" value={command} onChange={(e) => setCommand(e.target.value)} />
+            <input className="option-input" aria-label="Command for crontab" value={command} onChange={(e) => setCommand(e.target.value)} />
           </div>
           <div className="pane-header" style={{ padding: '8px 0 0' }}>
             <span className="pane-title">Use it</span>

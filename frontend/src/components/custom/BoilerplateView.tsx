@@ -183,6 +183,7 @@ export default function BoilerplateView({ defaultStack }: BoilerplateViewProps) 
           <textarea
             className="code-textarea"
             value={activeFile?.content ?? ''}
+            aria-label={`Contents of ${activeFile?.path ?? 'file'}`}
             readOnly
             wrap="off"
             spellCheck={false}

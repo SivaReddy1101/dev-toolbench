@@ -216,6 +216,7 @@ export default function ImageToolsView() {
             type="file"
             accept="image/*"
             className="sr-only"
+            aria-label="Choose an image"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) loadImageFile(file);

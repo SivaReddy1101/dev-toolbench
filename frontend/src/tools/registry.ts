@@ -1,4 +1,5 @@
-import type { ToolDefinition } from './types';
+import type { ToolDefinition, ToolSummary } from './types';
+import { CATALOGUE } from './catalogue.generated';
 import { CATEGORY_SECTIONS, categoryOrder } from './categories';
 
 interface ToolModule {
@@ -6,41 +7,46 @@ interface ToolModule {
   tool?: ToolDefinition;
 }
 
-const modules = import.meta.glob<ToolModule>(
-  ['./*/*.ts', '!./*/*.test.ts'],
-  { eager: true },
-);
+/** Each tool's code, loaded only when the tool is opened (so the first download stays small). */
+const loaders = import.meta.glob<ToolModule>(['./*/*.ts', '!./*/*.test.ts']);
 
-function collectTools(): ToolDefinition[] {
-  const list: ToolDefinition[] = [];
-  const seenIds = new Set<string>();
+/** Every tool's name, category, keywords and description: enough for lists and search. */
+export const ALL_TOOLS: ToolSummary[] = CATALOGUE;
 
-  for (const [path, mod] of Object.entries(modules)) {
-    const def = mod.default ?? mod.tool;
-    if (!def) continue;
-    if (seenIds.has(def.id)) {
-      throw new Error(`Duplicate tool id "${def.id}" found at ${path}`);
-    }
-    seenIds.add(def.id);
-    list.push(def);
-  }
+const byId = new Map(ALL_TOOLS.map((t) => [t.id, t]));
 
-  return list.sort((a, b) => a.name.localeCompare(b.name));
+export function getToolById(id: string): ToolSummary | undefined {
+  return byId.get(id);
 }
 
-export const ALL_TOOLS: ToolDefinition[] = collectTools();
+const loaded = new Map<string, Promise<ToolDefinition>>();
 
-export function getToolById(id: string): ToolDefinition | undefined {
-  return ALL_TOOLS.find((t) => t.id === id);
+/** The full tool (options, run function or component). Cached, so opening a tool again is instant. */
+export function loadTool(id: string): Promise<ToolDefinition> {
+  const summary = byId.get(id);
+  if (!summary) return Promise.reject(new Error(`Unknown tool "${id}"`));
+  let p = loaded.get(id);
+  if (!p) {
+    const load = loaders[summary.path];
+    if (!load) return Promise.reject(new Error(`Tool "${id}" has no module at ${summary.path}; run npm run catalogue.`));
+    p = load().then((mod) => {
+      const def = mod.default ?? mod.tool;
+      if (!def || def.id !== id) throw new Error(`${summary.path} does not define tool "${id}"; run npm run catalogue.`);
+      return def;
+    });
+    p.catch(() => loaded.delete(id));
+    loaded.set(id, p);
+  }
+  return p;
 }
 
 export interface CategoryGroup {
   category: string;
-  tools: ToolDefinition[];
+  tools: ToolSummary[];
 }
 
 export function getToolsByCategory(): CategoryGroup[] {
-  const map = new Map<string, ToolDefinition[]>();
+  const map = new Map<string, ToolSummary[]>();
   for (const tool of ALL_TOOLS) {
     const existing = map.get(tool.category);
     if (existing) {
@@ -79,12 +85,12 @@ export function getToolSections(): SectionGroup[] {
   return sections;
 }
 
-export function searchTools(query: string): ToolDefinition[] {
+export function searchTools(query: string): ToolSummary[] {
   const q = query.trim().toLowerCase();
   if (!q) return ALL_TOOLS;
 
   const terms = q.split(/\s+/);
-  const scored: { tool: ToolDefinition; score: number }[] = [];
+  const scored: { tool: ToolSummary; score: number }[] = [];
   for (const tool of ALL_TOOLS) {
     const name = tool.name.toLowerCase();
     const keywords = tool.keywords.join(' ').toLowerCase();

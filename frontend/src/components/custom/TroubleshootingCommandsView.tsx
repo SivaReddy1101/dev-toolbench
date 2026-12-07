@@ -79,7 +79,7 @@ function CommandCard({
   return (
     <article className="cmd-card" id={`cmd-${entry.id}`}>
       <header className="cmd-card-header">
-        <h3 className="cmd-card-title">{entry.task}</h3>
+        <h2 className="cmd-card-title">{entry.task}</h2>
         <span className="badge">{entry.topic}</span>
       </header>
       <p className="cmd-explain">{entry.explain}</p>
@@ -241,7 +241,7 @@ export default function TroubleshootingCommandsView() {
           {PLAYBOOKS.map((pb) => (
             <article key={pb.id} className="cmd-card">
               <header className="cmd-card-header">
-                <h3 className="cmd-card-title">{pb.title}</h3>
+                <h2 className="cmd-card-title">{pb.title}</h2>
               </header>
               <p className="cmd-explain">{pb.symptom}</p>
               <ol className="playbook-steps">

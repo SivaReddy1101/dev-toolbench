@@ -32,6 +32,7 @@ export default function MarkdownPreviewView() {
           <textarea
             className="code-textarea"
             value={markdown}
+            aria-label="Markdown"
             onChange={(e) => setMarkdown(e.target.value)}
             placeholder="Write Markdown here..."
             spellCheck={false}

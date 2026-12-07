@@ -5,7 +5,7 @@
  * option never changes the output, error or preview.
  */
 import { describe, expect, it } from 'vitest';
-import { ALL_TOOLS } from './registry';
+import { FULL_TOOLS as ALL_TOOLS } from './all-tools';
 import { getDefaultOptions, optionVisible, type TextToolDefinition, type ToolOption, type ToolOptionValues } from './types';
 
 const INPUTS = [
