@@ -8,6 +8,7 @@
   // *.workers.dev; set both to true to get preview links for branches again.
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "tools.ssrtechlabs.com", "custom_domain": true }],
   "assets": {
     "directory": "./frontend/dist",
     // /json-formatter serves json-formatter.html (the per-tool pages written by seo-pages.ts)
