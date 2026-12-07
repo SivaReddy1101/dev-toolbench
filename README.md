@@ -40,3 +40,7 @@ npm run build:web   # production build in frontend/dist
 ## Author
 
 Built by **Sai Siva Reddy Tadi** ([SSR Tech Labs](https://ssrtechlabs.com)). Contact: contact@ssrtechlabs.com.
+
+---
+
+© 2026 Sai Siva Reddy Tadi. All rights reserved. The source is public to read; it is not licensed for reuse.

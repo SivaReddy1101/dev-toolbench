@@ -9,3 +9,10 @@ packaging/build/
 .env.local
 *.pfx
 *.pem
+
+# Private working notes (kept locally, not published)
+PLAN.md
+HANDOFF.md
+TOOLS.md
+LAUNCH.md
+RESUME.md
