@@ -1,4 +1,5 @@
 # Dev Toolbench
 
-Before anything else, read `HANDOFF.md` (status and next step), then `PLAN.md` and `TOOLS.md` as needed.
-Update HANDOFF.md's RESUME HERE block and tick TOOLS.md after each piece of work.
+Read `RESUME.md` first (short status, next step, rules). Open HANDOFF.md, LAUNCH.md, PLAN.md or TOOLS.md only
+for the section the task needs (grep, then read that range).
+After each piece of work, update RESUME.md's "Now" block and tick LAUNCH.md / TOOLS.md.

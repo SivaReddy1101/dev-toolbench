@@ -1,12 +1,26 @@
-import Ajv from 'ajv';
+import { Validator, type OutputUnit, type SchemaDraft } from '@cfworker/json-schema';
+
+/** Draft named by the schema's `$schema`, else 2020-12. */
+function draftOf(schema: Record<string, unknown>): SchemaDraft {
+  const id = typeof schema.$schema === 'string' ? schema.$schema : '';
+  if (id.includes('draft-04')) return '4';
+  if (id.includes('draft-07') || id.includes('draft-06')) return '7';
+  if (id.includes('2019-09')) return '2019-09';
+  return '2020-12';
+}
+
+/** Keep only the errors that say what is wrong, not the "property does not match" wrappers above them. */
+function leafErrors(errors: OutputUnit[]): OutputUnit[] {
+  return errors.filter((e) => !errors.some((o) => o !== e && o.keywordLocation.startsWith(`${e.keywordLocation}/`)));
+}
 import type { TextToolDefinition, ToolOptionValues } from '../types';
 
 const jsonSchemaValidatorTool: TextToolDefinition = {
   id: 'json-schema-validator',
   name: 'JSON Schema Validator',
   category: 'JSON Tools',
-  description: 'Validate JSON data against a JSON Schema using Ajv.',
-  keywords: ['Validate JSON Against a Schema', 'json schema validator', 'json', 'schema', 'validate', 'ajv', 'lint', 'check'],
+  description: 'Validate JSON data against a JSON Schema (draft 4, 7, 2019-09 or 2020-12).',
+  keywords: ['Validate JSON Against a Schema', 'json schema validator', 'json', 'schema', 'validate', 'lint', 'check'],
   kind: 'text',
   inputPlaceholder: 'Paste JSON data to validate...',
   outputPlaceholder: 'Validation result will appear here...',
@@ -56,20 +70,20 @@ const jsonSchemaValidatorTool: TextToolDefinition = {
     }
 
     try {
-      const ajv = new Ajv({ allErrors: true, strict: false });
-      const validate = ajv.compile(schemaObj as Record<string, unknown>);
-      const valid = validate(data);
+      const schema = schemaObj as Record<string, unknown>;
+      // Runs without eval / new Function, so the website can keep a strict Content-Security-Policy.
+      const result = new Validator(schema, draftOf(schema), false).validate(data);
 
-      if (valid) {
+      if (result.valid) {
         return {
           output: 'Valid: JSON matches the provided schema.',
           info: 'Validation passed',
         };
       }
 
-      const errors = (validate.errors ?? []).map((err) => {
-        const path = err.instancePath || '/';
-        return `- ${path}: ${err.message ?? 'Validation error'}`;
+      const errors = leafErrors(result.errors).map((err) => {
+        const path = err.instanceLocation.replace(/^#/, '') || '/';
+        return `- ${path}: ${err.error}`;
       });
 
       return {

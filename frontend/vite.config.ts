@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -10,6 +11,27 @@ const isolation = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'credentialless',
 };
+
+/** The headers the live site sends (`public/_headers`, the `/*` block), so `vite preview` behaves the same. */
+function siteHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
+  let inAll = false;
+  const lines = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      inAll = line.trim() === '/*';
+      continue;
+    }
+    const at = line.indexOf(':');
+    if (inAll && at > 0) headers[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+  }
+  // Local preview is plain http: HSTS would be ignored there, and upgrading requests to https would break it.
+  delete headers['Strict-Transport-Security'];
+  const csp = headers['Content-Security-Policy'];
+  if (csp) headers['Content-Security-Policy'] = csp.replace(/;\s*upgrade-insecure-requests/, '');
+  return headers;
+}
 
 export default defineConfig(({ mode }) => ({
   // The website build also writes a page per tool, a sitemap and robots.txt (seo-pages.ts).
@@ -34,7 +56,7 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     headers: isolation,
   },
-  preview: { headers: isolation },
+  preview: { headers: { ...isolation, ...siteHeaders() } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],

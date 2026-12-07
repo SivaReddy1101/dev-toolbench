@@ -1,6 +1,17 @@
-# Netlify and Cloudflare Pages read this file. These two headers make the page "cross-origin isolated",
-# which the XML workbench's XSLT engine (libxslt-wasm, uses threads) needs. "credentialless" still lets
-# images and other files from other sites load (without cookies).
+# Cloudflare Pages (and Netlify) read this file. `vite preview` applies it too (vite.config.ts), so a local
+# preview of the website build behaves like the live site.
+#
+# COOP/COEP make the page "cross-origin isolated", which the XML workbench's XSLT engine (libxslt-wasm, uses
+# threads) needs; "credentialless" still lets images from other sites load (without cookies).
+#
+# CSP: no inline or eval'd script ('wasm-unsafe-eval' only lets WebAssembly compile). connect-src allows any
+# https address because the API tester, DNS lookup and exchange rates call other sites from the browser.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https: data: blob:; worker-src 'self' blob:; frame-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
+  X-Frame-Options: DENY

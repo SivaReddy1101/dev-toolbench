@@ -2654,14 +2654,13 @@ export const CATALOGUE: ToolSummary[] = [
     "id": "json-schema-validator",
     "name": "JSON Schema Validator",
     "category": "JSON Tools",
-    "description": "Validate JSON data against a JSON Schema using Ajv.",
+    "description": "Validate JSON data against a JSON Schema (draft 4, 7, 2019-09 or 2020-12).",
     "keywords": [
       "Validate JSON Against a Schema",
       "json schema validator",
       "json",
       "schema",
       "validate",
-      "ajv",
       "lint",
       "check"
     ],
