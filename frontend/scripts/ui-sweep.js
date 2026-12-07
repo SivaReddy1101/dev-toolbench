@@ -102,7 +102,7 @@ window.__uiSweep = async function uiSweep({ wait = 900, only = null, tryExample 
   for (const t of tools) {
     window.__sweepAt = `${from + n++}/${from + tools.length} ${t.id}`;
     errors.length = 0;
-    location.hash = 'tool=' + encodeURIComponent(t.id);
+    history.pushState(null, '', '/' + encodeURIComponent(t.id)); window.dispatchEvent(new Event('devtoolbench:navigate'));
     await sleep(wait);
     const probs = check(t.id);
     if (tryExample) {

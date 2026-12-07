@@ -186,7 +186,7 @@
     const report = {};
     const tools = ALL_TOOLS.filter((t) => !only || only.includes(t.id)).slice(from, to);
     for (const t of tools) {
-      location.hash = `tool=${encodeURIComponent(t.id)}`;
+      history.pushState(null, '', '/' + encodeURIComponent(t.id)); window.dispatchEvent(new Event('devtoolbench:navigate'));
       await new Promise((r) => setTimeout(r, wait));
       const main = document.querySelector('main') || document.body;
       const res = window.__a11yCheck(main);

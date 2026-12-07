@@ -21,6 +21,7 @@ import { detectLanguage, parseCsv, toZpl, type LabelLanguage } from '../../utils
 import { commandAt, docsFor, INTROS, lintLabelCode } from '../../utils/label-docs';
 import { convertLabel, DESIGNER_IMPORT_KEY, LABEL_HANDOFF_KEY, takeHandoff } from '../../utils/label-model';
 import { LABEL_TEMPLATES, templatesFor } from '../../data/label-templates';
+import { navigate, toolPath } from '../../utils/route';
 import { LabelSendPanel } from './LabelSendPanel';
 import { findBinary, latin1Bytes } from '../../utils/label-bitmap';
 
@@ -291,7 +292,7 @@ export default function ZplPreviewerView() {
   const openInDesigner = () => {
     const block = splitLabels(resolved)[safeIndex]?.zpl ?? resolved;
     localStorage.setItem(DESIGNER_IMPORT_KEY, JSON.stringify({ zpl: block, widthDots, heightDots, dpmm: settings.dpmm }));
-    window.location.hash = 'tool=label-designer';
+    navigate(toolPath('label-designer'));
   };
 
   const insertAtCaret = (text: string) => {
@@ -338,7 +339,7 @@ export default function ZplPreviewerView() {
 
   const copyPermalink = async () => {
     const encoded = encodeState({ zpl, vars, settings, lang });
-    const url = `${window.location.origin}${window.location.pathname}#tool=zpl-previewer&zpl=${encoded}`;
+    const url = `${window.location.origin}${toolPath('zpl-previewer')}#zpl=${encoded}`;
     try {
       await navigator.clipboard.writeText(url);
       setNotice('Link copied. It holds the whole label, so anyone with it sees the same preview.');

@@ -45,8 +45,20 @@ def start_server(port: int):
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     import uvicorn
     from fastapi.staticfiles import StaticFiles
+    from starlette.exceptions import HTTPException as StarletteHTTPException
 
     from backend.main import app
+
+    class SpaStaticFiles(StaticFiles):
+        """Tool addresses such as /json-formatter are pages of the app: serve index.html for them on reload."""
+
+        async def get_response(self, path, scope):
+            try:
+                return await super().get_response(path, scope)
+            except StarletteHTTPException as exc:
+                if exc.status_code == 404 and "." not in Path(path).name:
+                    return await super().get_response("index.html", scope)
+                raise
 
     dist_dir = (
         Path(getattr(sys, "_MEIPASS", "")) / "frontend" / "dist"
@@ -54,7 +66,7 @@ def start_server(port: int):
         else Path(__file__).resolve().parent.parent / "frontend" / "dist"
     )
     if dist_dir.exists():
-        app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="static")
+        app.mount("/", SpaStaticFiles(directory=str(dist_dir), html=True), name="static")
 
     @app.middleware("http")
     async def cross_origin_isolation(request, call_next):

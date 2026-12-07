@@ -414,6 +414,17 @@ label:has(> input.sr-only:focus-visible) {
   margin-bottom: 1px;
 }
 
+/* tool links are <a> (so they open in a new tab); look the same as the buttons they replaced */
+:where(a.nav-item, a.tool-card, a.mini-tool, a.quick-task) {
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+  font: inherit;
+}
+:where(a.nav-item, a.quick-task, a.mini-tool) {
+  color: var(--text);
+}
+
 .nav-category-toggle,
 .nav-item {
   width: 100%;
@@ -3226,3 +3237,6 @@ select.option-input { max-width: 100%; text-overflow: ellipsis; }
 .label-send-msg { font-size: 12.5px; margin: 0; padding: 6px 10px; border-radius: 8px; }
 .label-send-msg.ok { color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
 .label-send-msg.err { color: var(--danger-text); background: color-mix(in srgb, var(--danger-text) 10%, transparent); }
+
+/* The logo is a link home. */
+:where(a.brand-btn) { color: inherit; text-decoration: none; }

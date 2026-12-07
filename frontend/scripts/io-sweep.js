@@ -41,7 +41,7 @@ window.__ioSweep = async function ioSweep({ only = null, wait = 700 } = {}) {
   const report = {};
   const tools = ALL_TOOLS.filter((t) => !only || only.includes(t.id));
   for (const t of tools) {
-    location.hash = `#tool=${t.id}`;
+    history.pushState(null, '', '/' + encodeURIComponent(t.id)); window.dispatchEvent(new Event('devtoolbench:navigate'));
     await sleep(wait + 300);
     const problems = [];
     // sample buttons

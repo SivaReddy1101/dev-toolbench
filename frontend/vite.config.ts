@@ -1,5 +1,7 @@
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { seoPages } from './seo-pages';
 
 // libxslt-wasm (XSLT in the XML workbench) is built with threads, so it needs shared memory, which browsers allow only
 // on a cross-origin isolated page. "credentialless" keeps images and other files from other sites loading (sent
@@ -9,8 +11,14 @@ const isolation = {
   'Cross-Origin-Embedder-Policy': 'credentialless',
 };
 
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  // The website build also writes a page per tool, a sitemap and robots.txt (seo-pages.ts).
+  plugins: [
+    react(),
+    ...(mode === 'web'
+      ? [seoPages({ site: loadEnv(mode, process.cwd(), '').VITE_SITE_URL || 'https://tools.ssrtechlabs.com', siteName: 'SSR Tech Labs', product: 'Dev Toolbench' })]
+      : []),
+  ],
   // the XML engines (libxml2-wasm, libxslt-wasm) use top-level await
   build: { target: 'es2022' },
   // libxslt-wasm starts its threads as module workers
@@ -31,4 +39,4 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
   },
-});
+}));

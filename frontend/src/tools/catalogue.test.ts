@@ -26,9 +26,16 @@ function render(): string {
   ].join('\n');
 }
 
+/** Names and descriptions for the per-tool web pages and the sitemap (read by `seo-pages.ts` at build time). */
+function renderPages(): string {
+  const rows = LOADED_TOOLS.map(({ tool }) => ({ id: tool.id, name: tool.name, category: tool.category, description: tool.description }));
+  return `${JSON.stringify(rows, null, 1)}\n`;
+}
+
 describe('tool catalogue', () => {
   it('matches the tools', async () => {
     await expect(render()).toMatchFileSnapshot('./catalogue.generated.ts');
+    await expect(renderPages()).toMatchFileSnapshot('./catalogue.pages.json');
   });
 
   it('lists every tool once, and each loads to the same tool', async () => {

@@ -23,21 +23,13 @@ import { AllToolsView } from './components/AllToolsView';
 import { ReferencePanel } from './components/ReferencePanel';
 import { ToolErrorBoundary } from './components/ToolErrorBoundary';
 import { BRAND } from './brand';
+import { allPath, isModifiedClick, navigate, NAVIGATE_EVENT, parseLocation, toolPath, type Route } from './utils/route';
 
-/** "#all" or "#all&cat=JSON%20Tools" opens the All tools page. */
-function readAllFromHash(): { cat: string | null } | null {
-  const hash = window.location.hash;
-  if (hash !== '#all' && !hash.startsWith('#all&')) return null;
-  const cat = new URLSearchParams(hash.slice(1).split('&').slice(1).join('&')).get('cat');
-  return { cat: cat || null };
-}
-
-function readToolIdFromHash(): string | null {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#tool=')) return null;
-  // Tools may append their own state after '&' (e.g. #tool=zpl-previewer&zpl=...).
-  const id = decodeURIComponent(hash.slice('#tool='.length).split('&')[0]);
-  return getToolById(id) ? id : null;
+/** Reads the address (see utils/route.ts); old "#tool=" links and "x.html" are rewritten in place. */
+function readRoute(): Route {
+  const { route, redirect } = parseLocation(window.location, (id) => getToolById(id) !== undefined);
+  if (redirect) history.replaceState(null, '', redirect);
+  return route;
 }
 
 /**
@@ -142,12 +134,14 @@ function CustomToolView({ tool }: { tool: CustomToolDefinition }) {
 }
 
 export function App() {
-  const [activeToolId, setActiveToolId] = useState<string | null>(() => readToolIdFromHash());
+  const [initialRoute] = useState(readRoute);
+  const [activeToolId, setActiveToolId] = useState<string | null>(initialRoute.kind === 'tool' ? initialRoute.id : null);
+  const [notFound, setNotFound] = useState<string | null>(initialRoute.kind === 'not-found' ? initialRoute.path : null);
   const [favouriteIds, setFavouriteIds] = useState<string[]>(() => loadFavourites());
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
   const [searchOpen, setSearchOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [allPage, setAllPage] = useState(() => readAllFromHash());
+  const [allPage, setAllPage] = useState<{ cat: string | null } | null>(initialRoute.kind === 'all' ? { cat: initialRoute.cat } : null);
   const [allQuery, setAllQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   /** Where the open tool was opened from, so the Back button returns there (null when opened by link). */
@@ -178,15 +172,38 @@ export function App() {
     [recentIds],
   );
 
+  // Back/forward, links that change the address from inside a tool (navigate()), and old "#tool=" links typed in.
   useEffect(() => {
-    const onHashChange = () => {
-      setActiveToolId(readToolIdFromHash());
-      setAllPage(readAllFromHash());
+    const follow = () => {
+      const route = readRoute();
+      setActiveToolId(route.kind === 'tool' ? route.id : null);
+      setAllPage(route.kind === 'all' ? { cat: route.cat } : null);
+      setNotFound(route.kind === 'not-found' ? route.path : null);
       setMenuOpen(false);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onHash = () => {
+      if (window.location.hash.startsWith('#tool=') || window.location.hash.startsWith('#all')) follow();
+    };
+    window.addEventListener('popstate', follow);
+    window.addEventListener(NAVIGATE_EVENT, follow);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('popstate', follow);
+      window.removeEventListener(NAVIGATE_EVENT, follow);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
+
+  // A tool opened by address (link, reload, back) also counts as recently used.
+  useEffect(() => {
+    if (!activeToolId) return;
+    setRecentIds((prev) => {
+      if (prev[0] === activeToolId) return prev;
+      const next = [activeToolId, ...prev.filter((x) => x !== activeToolId)].slice(0, 10);
+      saveRecent(next);
+      return next;
+    });
+  }, [activeToolId]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -203,31 +220,19 @@ export function App() {
     const { allPage: from, activeToolId: current } = pageRef.current;
     // tool → tool (search, related) keeps the original page to go back to
     if (!current) setCameFrom(from ? { kind: 'all', cat: from.cat } : { kind: 'home' });
-    setActiveToolId(id);
-    window.location.hash = `tool=${encodeURIComponent(id)}`;
-    setRecentIds((prev) => {
-      const next = [id, ...prev.filter((x) => x !== id)].slice(0, 10);
-      saveRecent(next);
-      return next;
-    });
+    navigate(toolPath(id));
+    document.getElementById('main-content')?.scrollTo?.(0, 0);
+    window.scrollTo(0, 0);
   }, []);
 
   const handleOpenAll = useCallback((cat?: string | null) => {
-    setActiveToolId(null);
-    setAllPage({ cat: cat ?? null });
     // a new category (or the header button) starts a fresh search, so an old query can't hide everything
     setAllQuery('');
-    setMenuOpen(false);
-    window.location.hash = cat ? `all&cat=${encodeURIComponent(cat)}` : 'all';
+    navigate(allPath(cat));
   }, []);
 
   const handleGoHome = useCallback(() => {
-    setActiveToolId(null);
-    setAllPage(null);
-    setMenuOpen(false);
-    if (window.location.hash) {
-      history.pushState(null, '', window.location.pathname + window.location.search);
-    }
+    navigate('/');
   }, []);
 
   const toggleFavourite = useCallback((id: string) => {
@@ -243,12 +248,14 @@ export function App() {
   // Each page gets its own title (WCAG 2.4.2), so tabs, history and screen readers say where you are.
   useEffect(() => {
     const site = `${BRAND.product} · ${BRAND.studio}`;
-    document.title = activeTool
+    document.title = notFound
+      ? `Page not found · ${site}`
+      : activeTool
       ? `${activeTool.name} · ${site}`
       : allPage
         ? `${allPage.cat ? `${allPage.cat} tools` : 'All tools'} · ${site}`
         : site;
-  }, [activeTool, allPage]);
+  }, [activeTool, allPage, notFound]);
 
   return (
     <div className="app-shell">
@@ -275,13 +282,13 @@ export function App() {
           >
             <Menu size={18} />
           </button>
-          <button type="button" className="brand-btn" onClick={handleGoHome}>
+          <a href="/" className="brand-btn" onClick={(e) => { if (isModifiedClick(e)) return; e.preventDefault(); handleGoHome(); }}>
             <span className="brand-mark brand-mark-text">{BRAND.monogram}</span>
             <span className="brand-text">
               <span className="brand-studio">{BRAND.studio}</span>
               <span>{BRAND.product}</span>
             </span>
-          </button>
+          </a>
           <span className="offline-badge" title="Tools run in your browser. What you paste is not uploaded anywhere.">
             Private
           </span>
@@ -336,7 +343,7 @@ export function App() {
           onSelectTool={handleSelectTool}
           onGoHome={handleGoHome}
           onOpenAll={() => handleOpenAll()}
-          isHome={!activeTool && !allPage}
+          isHome={!activeTool && !allPage && !notFound}
           isAll={!activeTool && !!allPage}
           mobileOpen={menuOpen}
           onCloseMobile={() => setMenuOpen(false)}
@@ -404,6 +411,17 @@ export function App() {
                 onSelectTool={handleSelectTool}
                 onHome={handleGoHome}
               />
+            ) : notFound ? (
+              <div className="not-found" role="alert">
+                <h1 className="tool-title">Page not found</h1>
+                <p className="tool-description">
+                  There is no tool at <code>{notFound}</code>. It may have been renamed. Search for it, or{' '}
+                  <a href={allPath(null)} onClick={(e) => { if (isModifiedClick(e)) return; e.preventDefault(); handleOpenAll(null); }}>
+                    browse all tools
+                  </a>
+                  .
+                </p>
+              </div>
             ) : (
               <HomeView sections={sections} favourites={favourites} recent={recent} onSelectTool={handleSelectTool} onOpenAll={handleOpenAll} />
             )

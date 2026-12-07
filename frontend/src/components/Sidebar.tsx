@@ -4,6 +4,7 @@ import type { SectionGroup } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
 import type { ToolSummary } from '../tools/types';
 import { loadExpandedCategories, saveExpandedCategories } from '../utils/storage';
+import { isModifiedClick, toolPath } from '../utils/route';
 
 interface SidebarProps {
   sections: SectionGroup[];
@@ -86,19 +87,21 @@ export function Sidebar({
   );
 
   const renderTool = (tool: ToolSummary, keyPrefix = '') => (
-    <button
+    <a
       key={`${keyPrefix}${tool.id}`}
-      type="button"
+      href={toolPath(tool.id)}
       className={`nav-item ${activeToolId === tool.id ? 'active' : ''}`}
       aria-current={activeToolId === tool.id ? 'page' : undefined}
-      onClick={() => {
+      onClick={(e) => {
+        if (isModifiedClick(e)) return;
+        e.preventDefault();
         onSelectTool(tool.id);
         onCloseMobile();
       }}
       title={tool.description}
     >
       <span className="nav-item-label">{tool.name}</span>
-    </button>
+    </a>
   );
 
   return (

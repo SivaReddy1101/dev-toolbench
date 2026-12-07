@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import bwipjs from 'bwip-js/browser';
 import { Download, FileCode2, Link2, RotateCcw, Search } from 'lucide-react';
 import { CopyButton } from '../CopyButton';
+import { isModifiedClick, navigate, toolPath } from '../../utils/route';
 import { BARCODE_GROUPS, BARCODE_TYPES, is2D, type BarcodeType } from '../../data/barcode-types';
 
 type TextPos = 'below' | 'above' | 'none';
@@ -132,7 +133,7 @@ export default function BarcodeGeneratorView() {
     return q ? BARCODE_TYPES.filter((t) => `${t.name} ${t.usedFor} ${t.id}`.toLowerCase().includes(q)) : BARCODE_TYPES;
   }, [filter]);
 
-  const link = `${window.location.origin}${window.location.pathname}#tool=barcode-generator&type=${encodeURIComponent(type.id)}&data=${encodeURIComponent(text)}`;
+  const link = `${window.location.origin}${toolPath('barcode-generator')}#type=${encodeURIComponent(type.id)}&data=${encodeURIComponent(text)}`;
   const zpl = type.zpl
     ? `^XA\n^FO50,50^BY${Math.min(10, settings.scale)}\n${type.zpl(text, Math.round(settings.heightMm * 8), settings.textPos !== 'none')}\n^XZ`
     : '';
@@ -354,7 +355,15 @@ export default function BarcodeGeneratorView() {
               <pre className="size-math">{zpl}</pre>
               <div className="zpl-toolbar" style={{ marginTop: 8 }}>
                 <CopyButton text={zpl} label="Copy ZPL" />
-                <a className="btn btn-ghost btn-sm" href={`#tool=zpl-previewer`} onClick={() => navigator.clipboard?.writeText(zpl).catch(() => undefined)}>
+                <a className="btn btn-ghost btn-sm" href={toolPath('zpl-previewer')}
+                  onClick={(e) => {
+                    navigator.clipboard?.writeText(zpl).catch(() => undefined);
+                    if (!isModifiedClick(e)) {
+                      e.preventDefault();
+                      navigate(toolPath('zpl-previewer'));
+                    }
+                  }}
+                >
                   Open the ZPL previewer
                 </a>
               </div>

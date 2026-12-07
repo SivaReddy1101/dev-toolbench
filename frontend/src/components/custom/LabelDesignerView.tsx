@@ -45,6 +45,7 @@ import {
   type Rotation,
   type Symbology,
 } from '../../utils/label-model';
+import { navigate, toolPath } from '../../utils/route';
 import { LABEL_TEMPLATES } from '../../data/label-templates';
 import { displayCode, latin1Bytes } from '../../utils/label-bitmap';
 
@@ -535,7 +536,7 @@ export default function LabelDesignerView() {
       LABEL_HANDOFF_KEY,
       JSON.stringify({ code: output.code, lang: outLang, widthIn: Math.round((model.widthDots / dpi) * 100) / 100, heightIn: Math.round((model.heightDots / dpi) * 100) / 100, dpmm }),
     );
-    window.location.hash = 'tool=zpl-previewer';
+    navigate(toolPath('zpl-previewer'));
   };
   // EPL / TSPL images are raw bytes inside the code: save one byte per character and show a note instead
   const binary = hasBinaryImage(model, outLang);

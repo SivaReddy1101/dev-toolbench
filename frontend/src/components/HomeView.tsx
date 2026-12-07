@@ -6,6 +6,7 @@ import { getToolById } from '../tools/registry';
 import { categoryStyle, getCategoryMeta } from '../tools/categories';
 import type { ToolSummary } from '../tools/types';
 import { BRAND } from '../brand';
+import { isModifiedClick, toolPath } from '../utils/route';
 
 interface HomeViewProps {
   sections: SectionGroup[];
@@ -86,14 +87,24 @@ export function HomeView({ sections, favourites, recent, onSelectTool, onOpenAll
         <h2 className="home-section-title">I want to…</h2>
         <div className="quick-tasks">
           {quick.map((t) => (
-            <button key={t.id} type="button" className="quick-task" style={categoryStyle(t.tool!.category)} onClick={() => onSelectTool(t.id)}>
+            <a
+              key={t.id}
+              href={toolPath(t.id)}
+              className="quick-task"
+              style={categoryStyle(t.tool!.category)}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                onSelectTool(t.id);
+              }}
+            >
               {(() => {
                 const Icon = getCategoryMeta(t.tool!.category).icon;
                 return <Icon size={15} />;
               })()}
               <span>{t.label}</span>
               <ArrowRight size={14} className="quick-arrow" />
-            </button>
+            </a>
           ))}
         </div>
       </section>
@@ -160,10 +171,19 @@ export function HomeView({ sections, favourites, recent, onSelectTool, onOpenAll
 function MiniTool({ tool, onSelect }: { tool: ToolSummary; onSelect: (id: string) => void }) {
   const Icon = getCategoryMeta(tool.category).icon;
   return (
-    <button type="button" className="mini-tool" style={categoryStyle(tool.category)} onClick={() => onSelect(tool.id)}>
+    <a
+      href={toolPath(tool.id)}
+      className="mini-tool"
+      style={categoryStyle(tool.category)}
+      onClick={(e) => {
+        if (isModifiedClick(e)) return;
+        e.preventDefault();
+        onSelect(tool.id);
+      }}
+    >
       <Icon size={14} />
       <span>{tool.name}</span>
-    </button>
+    </a>
   );
 }
 
