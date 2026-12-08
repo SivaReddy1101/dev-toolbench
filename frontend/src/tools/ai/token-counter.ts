@@ -41,15 +41,21 @@ const tokenCounterTool: TextToolDefinition = {
       const lines = input.split(/\r?\n/).length;
       const bytes = new TextEncoder().encode(input).length;
 
-      // Heuristic estimates for Claude (~3.8 chars/token) and Gemini (~4.0 chars/token)
-      const estimatedClaude = Math.max(1, Math.ceil(chars / 3.8));
-      const estimatedGemini = Math.max(1, Math.ceil(chars / 4.0));
+      // Claude and Gemini tokenizers are not public, so scale the exact o200k count instead of
+      // dividing characters: that follows code, whitespace and non-English text (where a
+      // chars-per-token guess can be off several times). Claude usually needs more tokens than
+      // o200k for the same text; Gemini about the same.
+      const estimate = (mid: number, low: number, high: number) => {
+        const n = (f: number) => Math.max(1, Math.round(openaiTokens * f)).toLocaleString();
+        return `~${n(mid)} (likely ${n(low)}–${n(high)})`;
+      };
 
       const report = [
         '=== Token Counts ===',
         `OpenAI (o200k_base, exact): ${openaiTokens.toLocaleString()}`,
-        `Claude (estimated):         ~${estimatedClaude.toLocaleString()}`,
-        `Gemini (estimated):         ~${estimatedGemini.toLocaleString()}`,
+        `Claude (estimated):         ${estimate(1.2, 1.1, 1.35)}`,
+        `Gemini (estimated):         ${estimate(1.0, 0.9, 1.1)}`,
+        "Note: Claude/Gemini are estimated from the OpenAI count; exact numbers need the provider's count-tokens API.",
         '',
         '=== Text Statistics ===',
         `Characters (with spaces):   ${chars.toLocaleString()}`,
