@@ -20,4 +20,22 @@ describe('chmod-calculator', () => {
     expect(badRes.error).toBeTruthy();
     expect(badRes.output).toBe('');
   });
+
+  it('shows the leading special digit in symbolic form and the breakdown', async () => {
+    const opts = getDefaultOptions(chmodCalculator);
+    const suid = await chmodCalculator.run('4755', opts);
+    expect(suid.output).toContain('Symbolic: rwsr-xr-x');
+    expect(suid.output).toContain('setuid');
+
+    const tmp = await chmodCalculator.run('1777', opts);
+    expect(tmp.output).toContain('Symbolic: rwxrwxrwt');
+
+    const zero = await chmodCalculator.run('0644', opts);
+    expect(zero.output).toContain('Octal:    644');
+    expect(zero.output).not.toContain('Special');
+
+    const back = await chmodCalculator.run('rwsr-sr-T', opts);
+    expect(back.error).toBeUndefined();
+    expect(back.output).toContain('Octal:    7754');
+  });
 });
