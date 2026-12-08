@@ -131,6 +131,8 @@ export interface TextToolDefinition {
   random?: boolean;
   /** Whether the Swap Input/Output button should be enabled (default: true when not generatorMode). */
   allowSwap?: boolean;
+  /** Keep long output lines on one line (text tables, aligned columns). */
+  noWrapOutput?: boolean;
   run: (input: string, options: ToolOptionValues) => ToolRunResult | Promise<ToolRunResult>;
 }
 

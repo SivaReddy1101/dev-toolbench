@@ -5076,6 +5076,23 @@ export const CATALOGUE: ToolSummary[] = [
     "path": "./text/reverse-text.ts"
   },
   {
+    "id": "text-to-ascii-table",
+    "name": "Text to ASCII Table",
+    "category": "HTML, Markdown & Tables",
+    "description": "Turn CSV, TSV, pipe or space separated text into a plain-text table with ASCII, box-drawing, Markdown or borderless style.",
+    "keywords": [
+      "ascii table generator",
+      "text table",
+      "plain text table",
+      "box drawing table",
+      "csv to table",
+      "tsv",
+      "format table"
+    ],
+    "kind": "text",
+    "path": "./convert/text-to-ascii-table.ts"
+  },
+  {
     "id": "text-binary",
     "name": "Text to Binary Converter",
     "category": "Encoding & Decoding",

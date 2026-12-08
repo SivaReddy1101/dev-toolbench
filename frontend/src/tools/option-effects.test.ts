@@ -89,7 +89,7 @@ function variants(o: ToolOption): unknown[] {
     );
     return [...new Set(out)];
   }
-  return [d ? '' : 'abc', 'x1', '#ff0000', 'id', '$.a', 'banana'];
+  return [d ? '' : 'abc', 'x1', '#ff0000', 'id', '$.a', 'banana', 'r,r'];
 }
 
 async function signature(t: TextToolDefinition, input: string, o: ToolOptionValues): Promise<string> {

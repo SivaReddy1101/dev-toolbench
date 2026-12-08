@@ -471,6 +471,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
         placeholder={tool.outputPlaceholder ?? 'Output will appear here...'}
         spellCheck={false}
         aria-label={tool.outputLabel ?? 'Output'}
+        wrap={tool.noWrapOutput ? 'off' : undefined}
       />
         } />
       ) : (
@@ -481,6 +482,7 @@ export function TextToolView({ tool }: TextToolViewProps) {
         placeholder={tool.outputPlaceholder ?? 'Output will appear here...'}
         spellCheck={false}
         aria-label={tool.outputLabel ?? 'Output'}
+        wrap={tool.noWrapOutput ? 'off' : undefined}
       />
       )}
     </section>

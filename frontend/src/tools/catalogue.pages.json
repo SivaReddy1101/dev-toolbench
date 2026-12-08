@@ -1584,6 +1584,12 @@
   "description": "Reverse characters, words, or lines in text."
  },
  {
+  "id": "text-to-ascii-table",
+  "name": "Text to ASCII Table",
+  "category": "HTML, Markdown & Tables",
+  "description": "Turn CSV, TSV, pipe or space separated text into a plain-text table with ASCII, box-drawing, Markdown or borderless style."
+ },
+ {
   "id": "text-binary",
   "name": "Text to Binary Converter",
   "category": "Encoding & Decoding",

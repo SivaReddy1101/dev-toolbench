@@ -1,6 +1,6 @@
 import type { TextToolDefinition, ToolOptionValues } from '../types';
 
-function parseCsv(input: string, delimiter: string): string[][] {
+export function parseCsv(input: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
