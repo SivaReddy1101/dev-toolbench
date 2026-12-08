@@ -173,8 +173,8 @@ const tool: TextToolDefinition = {
       title: 'Fields (left to right)',
       columns: ['Field', 'Allowed values', 'Notes'],
       rows: [
-        ['Second', '0-59', 'Optional: only in 6-field (Quartz, Spring, node-cron) expressions'],
-        ['Minute', '0-59', ''],
+        ['Second', '0-59', 'Only in 6-field (Quartz, Spring, node-cron) expressions, where it comes first. In standard 5-field cron the first field is Minute'],
+        ['Minute', '0-59', 'First field in standard 5-field cron'],
         ['Hour', '0-23', '0 = midnight, 13 = 1 PM'],
         ['Day of month', '1-31', 'Also L, L-n, nW, LW'],
         ['Month', '1-12 or JAN-DEC', ''],
@@ -314,7 +314,9 @@ const tool: TextToolDefinition = {
     }
 
     const output = [
-      parts.length === 6 ? FIELD_DIAGRAM : FIELD_DIAGRAM.replace(/^.*seconds.*\n/, '').replace(/^\| /gm, ''),
+      parts.length === 6
+        ? FIELD_DIAGRAM
+        : FIELD_DIAGRAM.replace(/^.*seconds.*\n/, '').replace(/^\| /gm, '').replace('* * * * * * command', '* * * * * command'),
       '',
       `Schedule:  ${description}`,
       ...notes.map((n) => `Note:      ${n}`),

@@ -51,7 +51,8 @@ export default function CronStudioView() {
   }, [expr, tz]);
 
   const parts = expr.trim().split(/\s+/);
-  const fiveFields = parts.length === 5;
+  const fiveFields = parts.length === 5 || parts.length === 6;
+  const fieldNames = parts.length === 6 ? ['Second', ...FIELD_NAMES] : FIELD_NAMES;
   const setField = (i: number, v: string) => {
     const p = [...parts];
     p[i] = v.replace(/\s/g, '') || '*';
@@ -93,8 +94,8 @@ export default function CronStudioView() {
           <div className="cron-fields">
             {parts.map((p, i) => (
               <label key={i} className="cron-field">
-                <input className="option-input" value={p} onChange={(e) => setField(i, e.target.value)} aria-label={FIELD_NAMES[i]} />
-                <span>{FIELD_NAMES[i]}</span>
+                <input className="option-input" value={p} onChange={(e) => setField(i, e.target.value)} aria-label={fieldNames[i]} />
+                <span>{fieldNames[i]}</span>
               </label>
             ))}
           </div>
